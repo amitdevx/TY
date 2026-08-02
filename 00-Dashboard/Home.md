@@ -15,7 +15,7 @@ TY/
 ├── 00-Dashboard/      - Master Directory (You are here)
 ├── 01-Semester-V/     - Sem V Subjects
 ├── 02-Semester-VI/    - Sem VI Subjects
-├── 03-Mathematics/    - OR / Discrete Math
+├── 01-Semester-V/CS-341-MN-T-Mathematics/    - OR / Discrete Math
 ├── 04-Labs/           - Practical Journals
 ├── 05-Projects/       - Sem V Project + Sem VI OJT
 ├── 06-Revision/       - Revision Summaries
@@ -32,7 +32,7 @@ TY/
 |---|---|---|
 | **Semester V** | [[01-Semester-V/Semester-V-Dashboard|Semester V Dashboard]] | Core Java, OS, Web Tech I, TCS, Data Science, AI/ML |
 | **Semester VI** | [[02-Semester-VI/Semester-VI-Dashboard|Semester VI Dashboard]] | Advanced Java, Angular, Web Tech II, Compiler, Android, Agile |
-| **Mathematics** | [[03-Mathematics/Mathematics-Dashboard|Mathematics Dashboard]] | Operations Research, Discrete Math |
+| **Mathematics** | [[01-Semester-V/CS-341-MN-T-Mathematics/Mathematics-Dashboard|Mathematics Dashboard]] | Operations Research, Discrete Math |
 | **Labs** | [[04-Labs/Labs-Dashboard|Labs Dashboard]] | Lab manuals, programs, viva questions |
 | **Projects** | [[05-Projects/Projects-Dashboard|Projects Dashboard]] | Project tracking, documentation, OJT |
 | **Revision** | [[06-Revision/Revision-Dashboard|Revision Dashboard]] | Daily, weekly, monthly summaries |

@@ -8,7 +8,7 @@ created: 2026-06-16
 updated: 2026-06-16
 ---
 
-[[00-Dashboard/Home|Home]] | [[03-Mathematics/Mathematics-Dashboard|Mathematics]] | [[Unit-1]] | [[Unit-2]] | [[Unit-3]] | [[Formula-Sheet]] | [[PYQ]]
+[[00-Dashboard/Home|Home]] | [[01-Semester-V/CS-341-MN-T-Mathematics/Mathematics-Dashboard|Mathematics]] | [[Unit-1]] | [[Unit-2]] | [[Unit-3]] | [[Formula-Sheet]] | [[PYQ]]
 
 
 # Mathematics Formula Sheet - TY B.Sc. CS
