@@ -71,7 +71,7 @@ graph TD
     P[Pixel Values] --> E[Edges &<br>Textures]
     E --> P2[Parts<br>nose, eye]
     P2 --> O[Objects<br>face]
-    O --> C[Concept<br>"Person"]
+    O --> C["Concept<br>Person"]
     
     style P fill:#ffcccc
     style E fill:#ffe0cc

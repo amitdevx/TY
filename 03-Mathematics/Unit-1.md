@@ -135,7 +135,8 @@ $$x_1 + x_2 = 4 \implies x_1 + x_2 + A_1 = 4$$
 
 ### Simplex Tableau Structure
 
-$$\begin{array}{c|ccccc|c}
+$$
+\begin{array}{c|ccccc|c}
 \text{Basis} & c_B & x_1 & x_2 & s_1 & s_2 & b \\
 \hline
 s_1 & 0 & 2 & 1 & 1 & 0 & 40 \\
@@ -143,7 +144,8 @@ s_2 & 0 & 1 & 3 & 0 & 1 & 60 \\
 \hline
 z_j & & 0 & 0 & 0 & 0 & 0 \\
 c_j - z_j & & 5 & 4 & 0 & 0 & \\
-\end{array}$$
+\end{array}
+$$
 
 ### Complete Simplex Algorithm
 
