@@ -4,17 +4,17 @@
     "type": "split",
     "children": [
       {
-        "id": "a66082046677c54c",
+        "id": "d274759396f66e86",
         "type": "tabs",
         "children": [
           {
-            "id": "87a0c1a8fe772e84",
+            "id": "4fe7a66420911ed9",
             "type": "leaf",
             "state": {
-              "type": "graph",
+              "type": "empty",
               "state": {},
-              "icon": "lucide-git-fork",
-              "title": "Graph view"
+              "icon": "lucide-file",
+              "title": "New tab"
             }
           }
         ]
@@ -179,15 +179,28 @@
       "bases:Create new base": false
     }
   },
-  "active": "87a0c1a8fe772e84",
+  "active": "4fe7a66420911ed9",
   "lastOpenFiles": [
+    "03-Backlog/MTC-241-MN-T-Mathematics-I-Numerical-Techniques/Formula-Sheet.md",
+    "03-Backlog/MTC-241-MN-T-Mathematics-I-Numerical-Techniques/Mathematics-I-Dashboard.md",
+    "03-Backlog/MTC-291-MN-T-Mathematics-II-Computational-Geometry/Formula-Sheet.md",
+    "03-Backlog/MTC-291-MN-T-Mathematics-II-Computational-Geometry/Unit-4.md",
+    "03-Backlog/MTC-291-MN-T-Mathematics-II-Computational-Geometry/Unit-3.md",
+    "03-Backlog/MTC-291-MN-T-Mathematics-II-Computational-Geometry/Unit-2.md",
+    "03-Backlog/MTC-291-MN-T-Mathematics-II-Computational-Geometry/Unit-1.md",
+    "03-Backlog/MTC-241-MN-T-Mathematics-I-Numerical-Techniques/Unit-4.md",
+    "03-Backlog/MTC-241-MN-T-Mathematics-I-Numerical-Techniques/Unit-3.md",
+    "03-Backlog/MTC-241-MN-T-Mathematics-I-Numerical-Techniques/Unit-2.md",
+    "03-Backlog/MTC-241-MN-T-Mathematics-I-Numerical-Techniques/Unit-1.md",
+    "01-Semester-V/CS-301-MJ-T-Core-Java/Unit-2.md",
+    "01-Semester-V/CS-301-MJ-T-Core-Java/Unit-1.md",
+    "07-Exams/Semester-V/CS-303-Important-Topics.md",
     "01-Semester-V/CS-341-MN-T-Mathematics/Unit-1.md",
     "05-Projects/Semester-V-Project/Progress-Tracker.md",
     "01-Semester-V/CS-341-MN-T-Mathematics/Unit-1.md",
     "01-Semester-V/CS-341-MN-T-Mathematics/Unit-2.md",
     "01-Semester-V/CS-307-MJ-T-Data-Science-Analytics/Unit-1.md",
     "01-Semester-V/CS-304-MJ-T-Theory-of-Computer-Science/Unit-1.md",
-    "01-Semester-V/CS-301-MJ-T-Core-Java/Unit-1.md",
     "01-Semester-V/CS-304-MJ-T-Theory-of-Computer-Science/Unit-2.md",
     "01-Semester-V/CS-304-MJ-T-Theory-of-Computer-Science/md2pdf-Unit-2.pdf",
     "01-Semester-V/CS-304-MJ-T-Theory-of-Computer-Science/Unit-2.pdf",
@@ -198,19 +211,6 @@
     "11-Tracking/Lab-Database.base",
     "11-Tracking/Attendance.md",
     "01-Semester-V/CS-303-MJ-T-Web-Technology-I/Unit-2.md",
-    "01-Semester-V/CS-321-VSC-P-AI-ML/Unit-2.md",
-    "01-Semester-V/CS-321-VSC-P-AI-ML/Unit-1.md",
-    "01-Semester-V/CS-307-MJ-T-Data-Science-Analytics/Unit-2.md",
-    "01-Semester-V/CS-303-MJ-T-Web-Technology-I/Unit-1.md",
-    "01-Semester-V/CS-302-MJ-T-Operating-Systems/Unit-2.md",
-    "01-Semester-V/CS-302-MJ-T-Operating-Systems/Unit-1.md",
-    "01-Semester-V/CS-301-MJ-T-Core-Java/Unit-2.md",
-    "01-Semester-V/CS-302-MJ-T-Operating-Systems/Syllabus.md",
-    "01-Semester-V/CS-301-MJ-T-Core-Java/Syllabus.md",
-    "01-Semester-V/CS-341-MN-T-Mathematics/Unit-3.md",
-    "07-Exams/Semester-V/CS-303-Important-Topics.md",
-    "01-Semester-V/CS-301-MJ-T-Core-Java/Important-Questions.md",
-    "01-Semester-V/CS-301-MJ-T-Core-Java/Interview-Prep.md",
     "10-Canvas/Semester-V-Map.canvas",
     "10-Canvas/AI-ML-Roadmap.canvas",
     "11-Tracking/Subjects-Database.base",

@@ -15,6 +15,7 @@ TY/
 ├── 00-Dashboard/      - Master Directory (You are here)
 ├── 01-Semester-V/     - Sem V Subjects
 ├── 02-Semester-VI/    - Sem VI Subjects
+├── 03-Backlog/        - SY Mathematics Backlog (Maths-I & Maths-II)
 ├── 01-Semester-V/CS-341-MN-T-Mathematics/    - OR / Discrete Math
 ├── 04-Labs/           - Practical Journals
 ├── 05-Projects/       - Sem V Project + Sem VI OJT
@@ -32,6 +33,7 @@ TY/
 |---|---|---|
 | **Semester V** | [[01-Semester-V/Semester-V-Dashboard|Semester V Dashboard]] | Core Java, OS, Web Tech I, TCS, Data Science, AI/ML |
 | **Semester VI** | [[02-Semester-VI/Semester-VI-Dashboard|Semester VI Dashboard]] | Advanced Java, Angular, Web Tech II, Compiler, Android, Agile |
+| **Backlog** | [[03-Backlog/Backlog-Dashboard|Backlog Dashboard]] | S.Y. B.Sc. CS Backlog (Numerical Techniques, Computational Geometry) |
 | **Mathematics** | [[01-Semester-V/CS-341-MN-T-Mathematics/Mathematics-Dashboard|Mathematics Dashboard]] | Operations Research, Discrete Math |
 | **Labs** | [[04-Labs/Labs-Dashboard|Labs Dashboard]] | Lab manuals, programs, viva questions |
 | **Projects** | [[05-Projects/Projects-Dashboard|Projects Dashboard]] | Project tracking, documentation, OJT |

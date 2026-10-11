@@ -183,13 +183,44 @@ date: 2026-06-16
 
 ---
 
+## Backlog Subjects Progress (S.Y. B.Sc. CS)
+
+### MTC-241 - Numerical Techniques (Maths-I)
+| Item | Status | Notes |
+|------|--------|-------|
+| [ ] Unit 1: Roots & Errors |  | Bisection, Regula-Falsi, Newton-Raphson |
+| [ ] Unit 2: Finite Differences & Interpolation |  | Operators, Newton-Gregory, Lagrange |
+| [ ] Unit 3: Numerical Integration |  | Trapezoidal, Simpson 1/3, Simpson 3/8 |
+| [ ] Unit 4: Numerical ODEs |  | Euler, Modified Euler, RK-2, RK-4 |
+| [ ] Formula Sheet |  | Comprehensive formula lookup |
+| [ ] Solved Problems |  | Worked numerical examples |
+| [ ] Revision Notes |  | Lightning revision notes |
+| [ ] Past Year Questions |  | Model exam questions & answers |
+**Completion: 0/8 (0%)**
+
+### MTC-291 - Computational Geometry (Maths-II)
+| Item | Status | Notes |
+|------|--------|-------|
+| [ ] Unit 1: 2D Transformations |  | Matrices, Rotations, Homogeneous coords |
+| [ ] Unit 2: 3D Transformations |  | 3D rotations, Axis rotation, Reflections |
+| [ ] Unit 3: Projections |  | Orthographic, Isometric, Oblique |
+| [ ] Unit 4: Plane Curves |  | Parametric circles & parabolas |
+| [ ] Formula Sheet |  | Transformation matrices cheat sheet |
+| [ ] Solved Problems |  | Worked matrix problems |
+| [ ] Revision Notes |  | Lightning revision notes |
+| [ ] Past Year Questions |  | Model exam questions & answers |
+**Completion: 0/8 (0%)**
+
+---
+
 ## Overall Progress Summary
 
-| Semester | Total Items | Completed | Percentage |
-|----------|------------|-----------|------------|
+| Semester / Course | Total Items | Completed | Percentage |
+|-------------------|------------|-----------|------------|
 | Semester V | 47 items | 0 | **0%** |
 | Semester VI | 48 items | 0 | **0%** |
-| **Total** | **95 items** | **0** | **0%** |
+| Backlog (SY Maths) | 16 items | 0 | **0%** |
+| **Total** | **111 items** | **0** | **0%** |
 
 ---
 

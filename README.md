@@ -10,6 +10,7 @@ Practical programs, assignment solutions, lab work, and reference materials for 
 
 - **01-Semester-V** – Core Java, Operating Systems, Web Technology-I, Theory of Computer Science, Major Electives (Data Science / Database / Embedded Systems), and VSC (AI & Machine Learning).
 - **02-Semester-VI** – Advanced Java, Design Framework, Web Technology-II, Compiler Construction, Major Electives (Android / Software Testing / IoT), and VSC (Agile Processes).
+- **03-Backlog** – S.Y. B.Sc. CS Mathematics Backlog Notes (MTC-241MN Numerical Techniques & MTC-291MN Computational Geometry).
 - **01-Semester-V/CS-341-MN-T-Mathematics** – Minor Subjects (e.g., Operations Research).
 - **04-Labs** – Lab course resources.
 - **05-Projects** – Mini and Research Projects.
