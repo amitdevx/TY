@@ -1,468 +1,205 @@
 ---
-title: "Advanced Java - Unit 5: Spring Framework & Data JPA"
-subject: "CS-351-MJ-T"
-unit: 5
+title: "Spring Boot and REST API"
+subject: "Advanced Java"
+subject_code: "CS-351-MJ-T"
 semester: VI
+unit: 5
+hours: 10
 type: unit-note
-tags:
-  - advanced-java
-  - hibernate
-  - spring
-  - spring-boot
-  - rest-api
-  - orm
-  - java
-  - semester-vi
-aliases:
-  - "AJ Unit 5"
-  - "Hibernate Spring"
-created: 2026-06-16
-updated: 2026-06-16
-hours: 6
+tags: [semester-vi, advanced-java, spring-boot]
+content_status: in-progress
+study_status: not-started
 ---
 
-[[00-Dashboard/Home|Home]] | [[02-Semester-VI/Semester-VI-Dashboard|Semester VI]] | [[Overview]] | [[Syllabus]] | [[Unit-1]] | [[Unit-2]] | [[Unit-3]] | [[Unit-4]] | [[Unit-5]] | [[Important-Questions|Imp. Qs]] | [[Revision]] | [[Interview-Prep]]
+# Chapter 5 — Spring Boot and REST API
 
+## Chapter overview
 
-# Unit 5 - Hibernate / Spring Basics
+A JDBC/Servlet program can handle requests and store data, but manually constructing every dependency, configuring a server and mapping database rows becomes repetitive. Spring manages application objects, Spring Boot configures common defaults, Spring MVC routes HTTP, and Spring Data JPA maps repository operations to persistence. The official chapter has **10 hours and sections 5.1–5.7**.
 
-> [!important] Industry-Critical Unit
-> Spring Boot + Hibernate is the most widely used Java enterprise stack. Virtually every Java backend role requires knowledge of Spring MVC, Spring Boot REST APIs, and Hibernate ORM.
+## Learning objectives and prerequisites
 
-## Learning Objectives
+Revise Java classes/interfaces, dependency injection by constructor, HTTP GET/POST/status codes, SQL tables and JDBC (Chapters 3–4). By the end, explain IoC without circular definitions, trace an HTTP request through MVC, build a small JPA-backed REST endpoint and distinguish framework, Boot, MVC and JPA.
 
-- [ ] Explain ORM and the impedance mismatch problem
-- [ ] Describe Hibernate architecture with SessionFactory and Session
-- [ ] Write HQL queries and use Hibernate for CRUD
-- [ ] Understand Spring IoC and Dependency Injection
-- [ ] Explain Spring MVC request flow
-- [ ] Build a REST API using Spring Boot
+## Official syllabus checklist
 
----
+- [ ] 5.1 Spring framework
+- [ ] 5.2 Spring modules
+- [ ] 5.3 Inversion of Control and container types
+- [ ] 5.4 Spring Boot basics
+- [ ] 5.5 Spring Boot MVC fundamentals
+- [ ] 5.6 Spring Boot with database and Data JPA
+- [ ] 5.7 Spring Boot REST API
 
-## 5.1 ORM - Object-Relational Mapping
+## 5.1 Introduction of Spring framework
 
-==ORM (Object-Relational Mapping)== is a technique that maps Java objects to relational database tables, eliminating the need for manual SQL.
+Suppose `StudentController` needs a `StudentRepository`. Without a framework, controller code might create a repository and its database connection directly. This tangles request logic with construction and makes testing difficult. **Spring Framework** is a Java application framework whose container creates and wires application objects called **beans**. The controller declares what it needs; configuration and the container provide it.
 
-### The Impedance Mismatch Problem
-
-| Aspect | Java (OOP) | Relational DB | Mismatch |
-|--------|-----------|---------------|----------|
-| Data unit | Object | Row | Object has methods; rows don't |
-| Relationships | References | Foreign keys | Different navigation |
-| Inheritance | Class hierarchy | No direct support | Must simulate |
-| Identity | Object reference | Primary key | Two concepts |
-
-### Without ORM (JDBC - lots of boilerplate)
-
-```java
-String sql = "SELECT id, name, email FROM users WHERE id = ?";
-PreparedStatement ps = conn.prepareStatement(sql);
-ps.setInt(1, userId);
-ResultSet rs = ps.executeQuery();
-if (rs.next()) {
-    User user = new User();
-    user.setId(rs.getInt("id"));
-    user.setName(rs.getString("name"));
-    user.setEmail(rs.getString("email"));
-    return user;
-}
-// Lots of boilerplate!
-```
-
-### With ORM (Hibernate - clean)
-
-```java
-User user = session.get(User.class, userId);  // Done! No SQL, no mapping!
-```
-
----
+This does not remove the need to design interfaces, validate requests or handle errors. Spring manages object assembly; your code still decides business behavior.
 
 ## 5.2 Spring Framework Modules
-The Spring Framework consists of several modules organized into different layers:
-- **Core Container:** Beans, Core, Context, SpEL (Spring Expression Language). Provides IoC and DI.
-- **Data Access / Integration:** JDBC, ORM, OXM, JMS, Transaction. Handles database interactions.
-- **Web:** Web, Web-Servlet (Spring MVC), Web-Socket. Supports web application creation.
-- **AOP & Instrumentation:** Aspect-Oriented Programming support.
-- **Test:** Supports unit and integration testing with JUnit and TestNG.
 
-## 5.3 Spring Boot with Database and Data JPA
-Spring Data JPA significantly reduces boilerplate code required to implement data access layers. It abstracts away raw Hibernate and JPA configurations.
+Spring is modular. **Core container** manages beans and dependency injection. **Spring MVC** maps web requests to controllers and responses. **Data access/transaction integration** helps coordinate persistence. **Testing support** helps run unit and integration tests with the container. **Spring Data JPA** is a related Spring project that supplies repository abstractions; **JPA** is the Java persistence specification, commonly implemented by Hibernate. This distinction matters: Spring Boot is not itself an ORM, and Hibernate is not the official title of this chapter.
 
-### Key Concepts
-- **Entity:** A Java class mapped to a database table using `@Entity`.
-- **Repository Interface:** An interface extending `JpaRepository` or `CrudRepository` which provides built-in CRUD operations.
+## 5.3 Inversion of Control, Types Ioc Containers
 
-### Implementation Steps
-**1. Entity Class:**
+**Inversion of Control (IoC)** means construction and assembly of dependencies is controlled by a container rather than each consumer creating its collaborators. **Dependency injection (DI)** is a common way to achieve this. With constructor injection, a required dependency is explicit and can be replaced in a test:
+
 ```java
+final class StudentService {
+    private final StudentRepository repository;
+    StudentService(StudentRepository repository) {
+        this.repository = repository;
+    }
+}
+```
+
+The snippet illustrates the idea; `StudentRepository` is defined in the complete example below. The container calls the constructor with an appropriate bean. If two beans have the same required type, the choice must be made explicit; if no bean exists, startup fails rather than silently constructing one.
+
+The syllabus's “types of IoC containers” are **BeanFactory** (basic bean factory contract) and **ApplicationContext** (richer context, commonly used in applications). `ApplicationContext` builds on the bean factory functionality and offers facilities such as events and resource handling. Do not call constructor versus setter injection “types of containers”; those are injection styles.
+
+## 5.4 Spring Boot Basics
+
+**Spring Boot** supplies conventions, dependency starters, auto-configuration and an embedded server for common application setups. `@SpringBootApplication` combines configuration, component scanning and auto-configuration; place the main class in a root package so controllers and repositories in subpackages are discovered. Auto-configuration responds to dependencies and properties on the classpath; it is not a guarantee that any arbitrary library is configured correctly.
+
+**Consistent example stack:** Java 17, Maven 3.6.3+, Spring Boot **3.5.16**, Spring Web, Spring Data JPA, Validation and H2. Spring Boot 3.5 uses `jakarta.*` packages for persistence/validation, matching modern Jakarta Servlet/JSP APIs. The syllabus does not prescribe a framework release. To set up, generate a Maven/Java project from [Spring Initializr](https://start.spring.io/) with these four dependencies, package `com.example.students`, and run `./mvnw spring-boot:run`. The generated POM pins the Boot version; check it is 3.5.16 for this example. No external database is needed for the H2 learning exercise.
+
+## 5.5 Spring Boot MVC Fundamentals
+
+**Model–View–Controller (MVC)** separates data/business state, request handling, and presentation. A browser request reaches a servlet dispatcher, which selects a controller method using the URL and HTTP method. The controller calls a service/repository and returns a view name for server-rendered HTML or a value to serialize. `@Controller` commonly serves views; `@RestController` writes response data (usually JSON), combining `@Controller` and response-body behavior.
+
+For `GET /students/7`, the dispatcher routes to the controller, the repository fetches ID 7, and the controller returns `200` with JSON or `404` if absent. A missing record is not a successful empty Student object. MVC concerns HTTP routing; persistence is a separate layer.
+
+## 5.6 Spring Boot with Database and Data JPA
+
+JDBC lets you write SQL explicitly. **JPA** maps Java entities and relationships to relational storage; Spring Data JPA supplies repository interfaces whose common operations are implemented for you. Hibernate is often the JPA provider. This reduces boilerplate, but entities, queries, transactions and migrations still need careful design.
+
+Create `src/main/java/com/example/students/Student.java`:
+
+```java
+package com.example.students;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+
 @Entity
-public class Employee {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-    private String name;
-    private double salary;
-    // Getters and setters
-}
-```
-
-**2. Repository Interface:**
-```java
-public interface EmployeeRepository extends JpaRepository<Employee, Long> {
-    // Custom query methods can be defined here
-    List<Employee> findByName(String name);
-}
-```
-
-**3. Service / Controller Integration:**
-```java
-@RestController
-@RequestMapping("/api/employees")
-public class EmployeeController {
-    @Autowired
-    private EmployeeRepository repo;
-    
-    @GetMapping
-    public List<Employee> getAll() {
-        return repo.findAll();
-    }
-}
-```
-
-## 5.4 Spring IoC / Dependency Injection
-
-### Inversion of Control (IoC)
-
-==IoC== is a design principle where the **framework controls object creation and lifecycle**, instead of the application code.
-
-```
-Without IoC:
-  Class A creates object of B → A depends on and controls B
-
-With IoC (Spring):
-  Spring creates both A and B → Spring injects B into A
-  A doesn't know how B is created → loose coupling
-```
-
-### Dependency Injection Types
-
-```java
-// 1. CONSTRUCTOR INJECTION (Preferred)
-@Service
-public class OrderService {
-    private final ProductRepository productRepo;
-    private final EmailService emailService;
-    
-    // Spring automatically injects these when creating OrderService
-    @Autowired  // Optional if only one constructor
-    public OrderService(ProductRepository productRepo, EmailService emailService) {
-        this.productRepo = productRepo;
-        this.emailService = emailService;
-    }
-}
-
-// 2. SETTER INJECTION
-@Service
-public class ReportService {
-    private DataService dataService;
-    
-    @Autowired
-    public void setDataService(DataService dataService) {
-        this.dataService = dataService;
-    }
-}
-
-// 3. FIELD INJECTION (Convenient but less testable)
-@Service
-public class UserService {
-    @Autowired
-    private UserRepository userRepository;
-    
-    @Autowired
-    private EmailService emailService;
-}
-```
-
-### Spring Annotations
-
-| Annotation | Purpose |
-|------------|---------|
-| `@Component` | Generic Spring bean |
-| `@Service` | Business layer bean |
-| `@Repository` | Data access layer bean |
-| `@Controller` | Web layer (MVC) bean |
-| `@RestController` | REST API controller |
-| `@Autowired` | Inject dependency |
-| `@Bean` | Declare bean in `@Configuration` class |
-| `@Configuration` | Class providing Spring configuration |
-
----
-
-## 5.6 Spring MVC Basics
-
-### Spring MVC Request Flow
-
-```mermaid
-sequenceDiagram
-  participant Client
-  participant DS
-  participant HM
-  participant C
-  participant VR
-  participant View
-
-  Client->>DS: HTTP Request
-  DS->>HM: Find handler for<br/>/users
-  HM->>DS: HandlerMethod<br/>(UserController.getUsers())
-  DS->>C: Execute getUsers()
-  C->>DS: ModelAndView ("users",<br/>model)
-  DS->>VR: Resolve view<br/>"users"
-  VR->>DS: users.jsp
-  DS->>View: Render with model
-  View->>Client: HTML Response
-```
-
----
-
-## 5.7 Spring Boot Introduction
-
-==Spring Boot== simplifies Spring configuration with **auto-configuration, embedded server, and starter dependencies**.
-
-### Spring Boot vs Spring MVC
-
-| Feature | Spring MVC | Spring Boot |
-|---------|-----------|-------------|
-| Configuration | XML or Java config | **Auto-configured**  |
-| Server | Deploy to Tomcat | **Embedded Tomcat**  |
-| Dependencies | Manual | **Starter POMs**  |
-| Setup time | Hours | **Minutes**  |
-
-### Spring Boot Project Structure
-
-```
-spring-boot-app/
-├── src/main/java/com/example/
-│   ├── SpringBootAppApplication.java  ← Main class
-│   ├── controller/
-│   │   └── StudentController.java
-│   ├── service/
-│   │   └── StudentService.java
-│   ├── repository/
-│   │   └── StudentRepository.java
-│   └── entity/
-│       └── Student.java
-├── src/main/resources/
-│   ├── application.properties
-│   └── static/
-└── pom.xml
-```
-
-### Spring Boot Main Class
-
-```java
-@SpringBootApplication  // = @Configuration + @ComponentScan + @EnableAutoConfiguration
-public class MyApplication {
-    public static void main(String[] args) {
-        SpringApplication.run(MyApplication.class, args);
-    }
-}
-```
-
----
-
-## 5.8 REST API with Spring Boot
-
-```java
-// Entity
-@Entity
-@Table(name = "students")
 public class Student {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String name;
-    private String email;
-    private double marks;
-    // Constructors, getters, setters
-}
 
-// Repository - Spring Data JPA
-public interface StudentRepository extends JpaRepository<Student, Long> {
-    List<Student> findByName(String name);
-    List<Student> findByMarksGreaterThan(double marks);
-    Optional<Student> findByEmail(String email);
-}
+    protected Student() {} // JPA constructor
 
-// Service
-@Service
-public class StudentService {
-    @Autowired
-    private StudentRepository studentRepository;
-    
-    public List<Student> getAllStudents() {
-        return studentRepository.findAll();
-    }
-    
-    public Optional<Student> getById(Long id) {
-        return studentRepository.findById(id);
-    }
-    
-    public Student create(Student student) {
-        return studentRepository.save(student);
-    }
-    
-    public Student update(Long id, Student details) {
-        Student student = studentRepository.findById(id)
-            .orElseThrow(() -> new RuntimeException("Student not found: " + id));
-        student.setName(details.getName());
-        student.setEmail(details.getEmail());
-        student.setMarks(details.getMarks());
-        return studentRepository.save(student);
-    }
-    
-    public void delete(Long id) {
-        studentRepository.deleteById(id);
-    }
-}
-
-// REST Controller
-@RestController
-@RequestMapping("/api/students")
-public class StudentController {
-    
-    @Autowired
-    private StudentService studentService;
-    
-    // GET all students
-    @GetMapping
-    public ResponseEntity<List<Student>> getAllStudents() {
-        return ResponseEntity.ok(studentService.getAllStudents());
-    }
-    
-    // GET student by ID
-    @GetMapping("/{id}")
-    public ResponseEntity<Student> getStudentById(@PathVariable Long id) {
-        return studentService.getById(id)
-            .map(ResponseEntity::ok)
-            .orElse(ResponseEntity.notFound().build());
-    }
-    
-    // POST - create student
-    @PostMapping
-    public ResponseEntity<Student> createStudent(@RequestBody Student student) {
-        Student saved = studentService.create(student);
-        return ResponseEntity.status(HttpStatus.CREATED).body(saved);
-    }
-    
-    // PUT - update student
-    @PutMapping("/{id}")
-    public ResponseEntity<Student> updateStudent(
-            @PathVariable Long id, 
-            @RequestBody Student details) {
-        try {
-            Student updated = studentService.update(id, details);
-            return ResponseEntity.ok(updated);
-        } catch (RuntimeException e) {
-            return ResponseEntity.notFound().build();
-        }
-    }
-    
-    // DELETE student
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteStudent(@PathVariable Long id) {
-        studentService.delete(id);
-        return ResponseEntity.noContent().build();
-    }
-    
-    // Query params example
-    @GetMapping("/search")
-    public ResponseEntity<List<Student>> searchStudents(
-            @RequestParam(required = false) String name,
-            @RequestParam(required = false, defaultValue = "0") double minMarks) {
-        List<Student> results = studentService.getAllStudents()
-            .stream()
-            .filter(s -> name == null || s.getName().contains(name))
-            .filter(s -> s.getMarks() >= minMarks)
-            .collect(java.util.stream.Collectors.toList());
-        return ResponseEntity.ok(results);
-    }
+    public Student(String name) { this.name = name; }
+    public Long getId() { return id; }
+    public String getName() { return name; }
 }
 ```
 
-### application.properties (Spring Boot Config)
+Create `StudentRepository.java` in the same package:
+
+```java
+package com.example.students;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface StudentRepository extends JpaRepository<Student, Long> {}
+```
+
+The entity maps to a table and `JpaRepository` offers `save`, `findById` and `findAll`. The generated ID is absent until persistence assigns it. H2 is an **in-memory** demonstration database: records disappear on restart. Add `src/main/resources/application.properties`:
 
 ```properties
-# Database
-spring.datasource.url=jdbc:mysql://localhost:3306/mydb
-spring.datasource.username=root
-spring.datasource.password=password
-spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
-
-# JPA / Hibernate
-spring.jpa.hibernate.ddl-auto=update
-spring.jpa.show-sql=true
-spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.MySQL8Dialect
-
-# Server
-server.port=8080
-server.servlet.context-path=/api
-
-# App name
-spring.application.name=student-api
+spring.datasource.url=jdbc:h2:mem:students
+spring.jpa.hibernate.ddl-auto=create-drop
 ```
 
-### REST HTTP Methods Convention
+`create-drop` is for this disposable exercise. It is destructive for persistent data; production requires managed schema migrations, persistent credentials and access controls.
 
-| HTTP Method | Endpoint | Action | Status Code |
-|-------------|----------|--------|-------------|
-| `GET` | `/students` | Get all | 200 OK |
-| `GET` | `/students/{id}` | Get one | 200 / 404 |
-| `POST` | `/students` | Create | 201 Created |
-| `PUT` | `/students/{id}` | Full update | 200 OK |
-| `PATCH` | `/students/{id}` | Partial update | 200 OK |
-| `DELETE` | `/students/{id}` | Delete | 204 No Content |
+## 5.7 Spring Boot — REST API
 
----
+A **REST-style API** exposes resources through URLs and uses HTTP methods/status codes deliberately. `GET` retrieves, `POST` creates; a successful create should return a useful representation and `201 Created`. REST is not merely “return JSON from any endpoint.” Build the remaining classes in the same package.
 
-## Key Terms Summary
+`StudentsApplication.java`:
 
-| Term | Definition |
-|------|------------|
-| ==ORM== | Maps Java objects to DB tables - eliminates manual SQL |
-| ==Hibernate== | Popular Java ORM framework |
-| ==SessionFactory== | Thread-safe factory for creating Sessions |
-| ==Session== | Single DB work unit - not thread-safe |
-| ==HQL== | Hibernate Query Language - object-oriented SQL |
-| ==IoC== | Inversion of Control - framework controls object lifecycle |
-| ==DI== | Dependency Injection - objects receive dependencies externally |
-| ==Spring Boot== | Opinionated Spring with auto-configuration |
-| ==`@RestController`== | Spring annotation for REST API controllers |
-| ==`@Autowired`== | Inject Spring bean dependency |
-| ==`JpaRepository`== | Spring Data interface with built-in CRUD methods |
+```java
+package com.example.students;
 
----
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-## Practice Questions
+@SpringBootApplication
+public class StudentsApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(StudentsApplication.class, args);
+    }
+}
+```
 
-1. What is ORM? What problem does it solve (impedance mismatch)?
-2. Explain Hibernate architecture with SessionFactory and Session.
-3. Write Hibernate entity class for a `Product` with id, name, price, category.
-4. What are the differences between `session.save()`, `session.persist()`, `session.update()`, and `session.merge()`?
-5. What is HQL? How is it different from SQL? Write 3 HQL queries.
-6. What is Spring IoC? Explain the concept with a diagram.
-7. What is Dependency Injection? Explain its three types with code examples.
-8. What is Spring Boot? How does it differ from Spring MVC?
-9. Build a complete REST CRUD API for a `Student` entity using Spring Boot.
-10. What are the common Spring annotations? Explain `@Component`, `@Service`, `@Repository`, `@Controller`, `@RestController`.
+`StudentController.java`:
 
----
+```java
+package com.example.students;
 
-## Navigation
+import java.net.URI;
+import java.util.List;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-- [[Overview]] | [[Syllabus]]
-- ← Previous: [[Unit-4|Unit-4 - Servlet & JSP]]
-- → Next: (End)
-- [[Important-Questions]] | [[Revision]] | [[Interview-Prep]]
+@RestController
+@RequestMapping("/students")
+public class StudentController {
+    private final StudentRepository repository;
 
----
-*CS-351-MJ-T Advanced Java | Unit 5 | Semester VI*
+    public StudentController(StudentRepository repository) {
+        this.repository = repository;
+    }
+
+    public record NewStudent(@NotBlank String name) {}
+
+    @GetMapping
+    public List<Student> all() {
+        return repository.findAll();
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<Student> one(@PathVariable Long id) {
+        return repository.findById(id)
+            .map(ResponseEntity::ok)
+            .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @PostMapping
+    public ResponseEntity<Student> create(@Valid @RequestBody NewStudent input) {
+        Student saved = repository.save(new Student(input.name().trim()));
+        return ResponseEntity.created(URI.create("/students/" + saved.getId()))
+            .body(saved);
+    }
+}
+```
+
+**Execution flow:** `POST /students` JSON is deserialized into `NewStudent`; `@NotBlank` rejects blank names; the controller trims and saves an entity; JPA issues an insert; the response includes its ID and a Location header. `GET /students/1` calls `findById` and distinguishes found versus missing. With the app running, try:
+
+```bash
+curl -i -H 'Content-Type: application/json' -d '{"name":"Asha"}' http://localhost:8080/students
+curl -i http://localhost:8080/students/1
+curl -i http://localhost:8080/students/999
+```
+
+Expected statuses on a fresh run: 201, 200, 404. The first response contains an ID and name `Asha`; an empty name should return 400. The actual IDs depend on database state. **This example was reviewed against Spring's documentation but has not been built or executed here.** It has no authentication, pagination or durable database and is only a learning example. Do not expose it as a production student system.
+
+## Common mistakes, practice and mastery
+
+Do not confuse Spring Framework with Spring Boot, BeanFactory with constructor injection, or JPA with Hibernate. Do not return `200` for a missing resource, accept blank names, or use `create-drop` on important data. Practice: add `DELETE /students/{id}` with 204 when deleted and 404 when absent; test repeated deletion. Explain why data disappears on restart. You have mastered the chapter when you can trace one request from HTTP routing through JPA to a response and explain every bean the container supplies.
+
+## References and navigation
+
+[Spring IoC container](https://docs.spring.io/spring-framework/reference/6.2/core/beans/introduction.html) · [Spring Boot 3.5 requirements](https://docs.spring.io/spring-boot/3.5/system-requirements.html) · [Spring MVC](https://docs.spring.io/spring-boot/3.5/reference/web/servlet.html) · [Spring REST guide](https://spring.io/guides/gs/rest-service/) · [Spring Data JPA guide](https://spring.io/guides/gs/accessing-data-jpa/). [[02-Semester-VI/CS-351-MJ-T-Advanced-Java/Unit-4|Previous]] · [[02-Semester-VI/CS-351-MJ-T-Advanced-Java/Syllabus|Official syllabus]] · [[08-Resources/Advanced-Java-Previous-ORM-Hibernate-Notes-Supplementary|Earlier ORM notes (unreviewed)]]

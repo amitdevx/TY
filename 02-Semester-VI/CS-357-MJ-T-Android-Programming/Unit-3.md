@@ -1,623 +1,148 @@
 ---
-title: "CS-357 Unit 3 - Data Storage"
+title: "Activities, Intents and Layouts"
 subject: "Android Programming"
 subject_code: "CS-357-MJ-T"
-unit: 3
 semester: VI
-tags:
-  - semester-vi
-  - android
-  - unit-3
-  - shared-preferences
-  - sqlite
-  - room-database
-  - content-providers
-  - file-storage
-aliases:
-  - Android Unit 3
-  - Android Data Storage
-created: 2026-06-16
-updated: 2026-06-16
+unit: 3
+hours: 7
+type: unit-note
+tags: [semester-vi, android]
+content_status: in-progress
+study_status: not-started
 ---
 
-[[00-Dashboard/Home|Home]] | [[02-Semester-VI/Semester-VI-Dashboard|Semester VI]] | [[Overview]] | [[Syllabus]] | [[Unit-1]] | [[Unit-2]] | [[Unit-3]] | [[Unit-4]] | [[Unit-5]] | [[Important-Questions|Imp. Qs]] | [[Revision]] | [[Interview-Prep]]
+# Chapter 3 — Activities, Intents and Layouts
 
+## Chapter overview
 
-# Unit 3: Data Storage
+A screen needs a lifecycle, a way to request navigation, and a hierarchy that positions controls. These are separate jobs: **activity** manages an interactive entry point, **intent** requests an action, and **layout** organizes views. Revise Chapters 1–2, Java method overrides and XML attributes.
 
-> [!important] Learning Objectives
-> After this unit, you should be able to:
-> - Read and write data using SharedPreferences
-> - Create and perform CRUD operations with SQLite using SQLiteOpenHelper
-> - Build a Room database with Entity, DAO, and Database classes
-> - Use LiveData with Room for reactive UI updates
-> - Store files in internal and external storage
-> - Understand Content Providers and ContentResolver
+## Learning objectives and official syllabus checklist
 
----
+After working the examples, explain lifecycle callbacks, choose explicit versus implicit intents, and select a layout based on relationships among views.
 
-## Topics at a Glance
+- [ ] 3.1 Activity; 3.1.1 activity life cycle
+- [ ] 3.2 Intent; 3.2.1 implicit and explicit
+- [ ] 3.3 Layout; 3.3.1 View/ViewGroup; 3.3.2 Linear; 3.3.3 Relative; 3.3.4 Constraint; 3.3.5 Frame; 3.3.6 Table; 3.3.7 Grid; 3.3.8 Scroll
+
+## 3.1 Introduction to Activity
+
+An **Activity** is an entry point that typically displays an interactive screen. The operating system creates and stops activities as the user navigates. In a student app, `LoginActivity` may show credentials and `TimetableActivity` may show classes. The activity class is not the XML view itself: `setContentView` connects the class to a view hierarchy. Declare activity classes in the manifest. An internal screen needs no launcher intent filter.
+
+### 3.1.1 Activity Life Cycle
 
 ```mermaid
-mindmap
-  root((Unit 3))
-    SharedPreferences
-      getSharedPreferences
-      edit/commit/apply
-      Reading values
-    SQLite
-      SQLiteOpenHelper
-      onCreate/onUpgrade
-      ContentValues
-      Cursor
-      CRUD
-    Room Database
-      Entity annotations
-      DAO
-      Database class
-      LiveData
-      Repository pattern
-    File Storage
-      Internal storage
-      External storage
-      FileOutputStream
-    Content Providers
-      ContentResolver
-      URI-based access
-      Query/Insert
+flowchart LR
+  C[onCreate] --> S[onStart] --> R[onResume: foreground]
+  R --> P[onPause] --> T[onStop]
+  P --> R
+  T --> S
+  T --> D[onDestroy]
 ```
 
----
+The system calls `onCreate` for initial setup, `onStart` when visible, and `onResume` when interacting. Leaving the foreground calls `onPause`; becoming invisible calls `onStop`. Returning may call `onRestart`, then `onStart` and `onResume`. `onDestroy` occurs when an activity instance finishes or is destroyed, but **process death is not guaranteed to call it**. Save important UI state through the state-saving APIs or persistent storage as appropriate.
 
-## 3.1 SharedPreferences
+**Worked trace:** Open A: Create → Start → Resume. Start full-screen B: A Pause, B Create → Start → Resume, then A Stop. Press Back from B: B Pause; A Restart → Start → Resume; B Stop → Destroy. Exact callback interleaving can vary; rely on documented state transitions, not a fixed interleaving of two activities.
 
-### What is SharedPreferences?
-
-==SharedPreferences== is an Android API for storing **small amounts of primitive data** as key-value pairs. Data persists across app sessions.
-
-**Use cases:** User settings, login status, theme preference, last viewed item, small flags.
-
-**Not suitable for:** Large datasets, complex objects, relational data.
-
----
-
-### Writing to SharedPreferences
-
-```kotlin
-// Get SharedPreferences instance
-val prefs = getSharedPreferences("MyAppPrefs", Context.MODE_PRIVATE)
-// or: getPreferences(Context.MODE_PRIVATE) - activity-level prefs
-
-val editor = prefs.edit()
-
-// Write values
-editor.putString("username", "Alice")
-editor.putInt("user_id", 42)
-editor.putBoolean("is_logged_in", true)
-editor.putFloat("volume_level", 0.75f)
-editor.putLong("last_login", System.currentTimeMillis())
-
-// Commit changes
-editor.apply()   // Asynchronous - preferred
-// or: editor.commit()  // Synchronous - returns true/false
-
-// Chaining (Kotlin)
-prefs.edit()
-    .putString("theme", "dark")
-    .putBoolean("notifications_enabled", true)
-    .apply()
-```
-
-### Reading from SharedPreferences
-
-```kotlin
-val prefs = getSharedPreferences("MyAppPrefs", Context.MODE_PRIVATE)
-
-// Read values (with defaults)
-val username = prefs.getString("username", "Guest")          // default: "Guest"
-val userId = prefs.getInt("user_id", -1)                     // default: -1
-val isLoggedIn = prefs.getBoolean("is_logged_in", false)     // default: false
-val volume = prefs.getFloat("volume_level", 1.0f)
-val lastLogin = prefs.getLong("last_login", 0L)
-
-// Check if key exists
-if (prefs.contains("username")) {
-    val name = prefs.getString("username", "")
-}
-
-// Read all values
-val allPrefs: Map<String, *> = prefs.all
-```
-
-### Deleting from SharedPreferences
-
-```kotlin
-val editor = prefs.edit()
-editor.remove("username")  // Remove specific key
-editor.clear()             // Remove ALL keys
-editor.apply()
-```
-
-### Practical: Login State Management
-
-```kotlin
-// Save login state
-fun saveLoginState(userId: Int, token: String) {
-    getSharedPreferences("AuthPrefs", Context.MODE_PRIVATE).edit()
-        .putBoolean("is_logged_in", true)
-        .putInt("user_id", userId)
-        .putString("auth_token", token)
-        .apply()
-}
-
-// Check login state
-fun isLoggedIn(): Boolean {
-    return getSharedPreferences("AuthPrefs", Context.MODE_PRIVATE)
-        .getBoolean("is_logged_in", false)
-}
-
-// Logout
-fun logout() {
-    getSharedPreferences("AuthPrefs", Context.MODE_PRIVATE).edit()
-        .clear()
-        .apply()
+```java
+@Override
+protected void onCreate(Bundle state) {
+    super.onCreate(state);
+    setContentView(R.layout.activity_main);
 }
 ```
 
----
+Calling `super` lets framework initialization happen. Do not do long database or network work in `onCreate` on the UI thread.
 
-## 3.2 SQLite Database
+## 3.2 Introduction to Intent
 
-### What is SQLite?
+An **Intent** is a message describing an action or a particular component to start. It can carry extras, but extras are input from another component and must be validated. Calling `startActivity` asks the system to resolve the intent.
 
-==SQLite== is a **lightweight, serverless relational database** built into Android. Every Android device has SQLite available.
+### 3.2.1 Types of Intents: Implicit, Explicit
 
-**Database file location:** `/data/data/com.your.package/databases/your_db.db`
+An **explicit intent** names a known component. For an internal `DetailsActivity` declared in the manifest:
 
----
-
-### SQLiteOpenHelper
-
-```kotlin
-// DatabaseHelper.kt
-class DatabaseHelper(context: Context) : 
-    SQLiteOpenHelper(context, DATABASE_NAME, null, DATABASE_VERSION) {
-    
-    companion object {
-        const val DATABASE_NAME = "students.db"
-        const val DATABASE_VERSION = 1
-        const val TABLE_STUDENTS = "students"
-        const val COL_ID = "id"
-        const val COL_NAME = "name"
-        const val COL_MARKS = "marks"
-        const val COL_EMAIL = "email"
-    }
-    
-    // Called when database is created for the FIRST time
-    override fun onCreate(db: SQLiteDatabase) {
-        val createTable = """
-            CREATE TABLE $TABLE_STUDENTS (
-                $COL_ID INTEGER PRIMARY KEY AUTOINCREMENT,
-                $COL_NAME TEXT NOT NULL,
-                $COL_MARKS REAL,
-                $COL_EMAIL TEXT UNIQUE
-            )
-        """.trimIndent()
-        db.execSQL(createTable)
-    }
-    
-    // Called when DATABASE_VERSION increases (schema migration)
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        db.execSQL("DROP TABLE IF EXISTS $TABLE_STUDENTS")
-        onCreate(db)
-        // Production: use ALTER TABLE instead of dropping!
-    }
-    
-    // ======================== CRUD OPERATIONS ========================
-    
-    // CREATE - Insert a student
-    fun insertStudent(name: String, marks: Float, email: String): Long {
-        val db = writableDatabase
-        val values = ContentValues().apply {
-            put(COL_NAME, name)
-            put(COL_MARKS, marks)
-            put(COL_EMAIL, email)
-        }
-        return db.insert(TABLE_STUDENTS, null, values)
-        // Returns: row ID (-1 if failed)
-    }
-    
-    // READ - Get all students
-    fun getAllStudents(): List<Student> {
-        val students = mutableListOf<Student>()
-        val db = readableDatabase
-        val cursor = db.query(
-            TABLE_STUDENTS,  // table
-            null,            // columns (null = all)
-            null,            // WHERE clause
-            null,            // WHERE args
-            null,            // GROUP BY
-            null,            // HAVING
-            "$COL_NAME ASC"  // ORDER BY
-        )
-        
-        cursor.use {  // Auto-closes cursor
-            while (it.moveToNext()) {
-                val student = Student(
-                    id = it.getInt(it.getColumnIndexOrThrow(COL_ID)),
-                    name = it.getString(it.getColumnIndexOrThrow(COL_NAME)),
-                    marks = it.getFloat(it.getColumnIndexOrThrow(COL_MARKS)),
-                    email = it.getString(it.getColumnIndexOrThrow(COL_EMAIL))
-                )
-                students.add(student)
-            }
-        }
-        return students
-    }
-    
-    // READ ONE - Get student by ID
-    fun getStudentById(id: Int): Student? {
-        val db = readableDatabase
-        val cursor = db.rawQuery(
-            "SELECT * FROM $TABLE_STUDENTS WHERE $COL_ID = ?",
-            arrayOf(id.toString())
-        )
-        return cursor.use {
-            if (it.moveToFirst()) {
-                Student(
-                    id = it.getInt(it.getColumnIndexOrThrow(COL_ID)),
-                    name = it.getString(it.getColumnIndexOrThrow(COL_NAME)),
-                    marks = it.getFloat(it.getColumnIndexOrThrow(COL_MARKS)),
-                    email = it.getString(it.getColumnIndexOrThrow(COL_EMAIL))
-                )
-            } else null
-        }
-    }
-    
-    // UPDATE - Update a student
-    fun updateStudent(id: Int, name: String, marks: Float): Int {
-        val db = writableDatabase
-        val values = ContentValues().apply {
-            put(COL_NAME, name)
-            put(COL_MARKS, marks)
-        }
-        return db.update(
-            TABLE_STUDENTS,
-            values,
-            "$COL_ID = ?",
-            arrayOf(id.toString())
-        )
-        // Returns: number of rows affected
-    }
-    
-    // DELETE - Delete a student
-    fun deleteStudent(id: Int): Int {
-        val db = writableDatabase
-        return db.delete(
-            TABLE_STUDENTS,
-            "$COL_ID = ?",
-            arrayOf(id.toString())
-        )
-    }
-    
-    // Search students by name
-    fun searchStudents(nameQuery: String): List<Student> {
-        val db = readableDatabase
-        val cursor = db.rawQuery(
-            "SELECT * FROM $TABLE_STUDENTS WHERE $COL_NAME LIKE ?",
-            arrayOf("%$nameQuery%")
-        )
-        val results = mutableListOf<Student>()
-        cursor.use {
-            while (it.moveToNext()) {
-                results.add(/* ... parse cursor ... */ )
-            }
-        }
-        return results
-    }
-}
-
-// Data class
-data class Student(val id: Int, val name: String, val marks: Float, val email: String)
+```java
+Intent details = new Intent(this, DetailsActivity.class);
+details.putExtra("student_id", 42);
+startActivity(details);
 ```
 
----
+In `DetailsActivity`, read `getIntent().getIntExtra("student_id", -1)` and reject -1 before loading a record. Use explicit intents for known internal screens.
 
-## 3.3 Room Database
+An **implicit intent** describes an action and lets the system find a capable app. For example:
 
-==Room== is Android's **recommended database solution** - an abstraction layer over SQLite that generates boilerplate code at compile time and validates SQL queries.
-
-**Room components:**
-```mermaid
-graph TD
-    UI[UI / Activity /<br/>Fragment] --> DAO
-    DAO[DAO Interface] --> DB[(Room Database)]
-    DB --> SQLite[(SQLite)]
-    E[Entity / Data<br/>class] --> DB
-    LD[LiveData / Flow] --> UI
-    DAO --> LD
-```
-
-### Setup
-
-```groovy
-// build.gradle (Module)
-plugins {
-    id 'kotlin-kapt'  // For annotation processing
-}
-
-dependencies {
-    def room_version = "2.6.1"
-    implementation "androidx.room:room-runtime:$room_version"
-    kapt "androidx.room:room-compiler:$room_version"
-    implementation "androidx.room:room-ktx:$room_version"   // Coroutines support
+```java
+Intent view = new Intent(Intent.ACTION_VIEW,
+    android.net.Uri.parse("https://developer.android.com"));
+try {
+    startActivity(view);
+} catch (android.content.ActivityNotFoundException e) {
+    android.widget.Toast.makeText(this,
+        "No app can open this link", android.widget.Toast.LENGTH_SHORT).show();
 }
 ```
 
-### Step 1: Entity
+This may open a browser or chooser depending on installed apps. Do not assume a handler exists. An intent filter advertises which implicit actions a component can receive; it is not an authorization rule. Avoid sending secrets through implicit intents.
 
-```kotlin
-// User.kt - Entity (maps to a table)
-@Entity(tableName = "users")
-data class User(
-    @PrimaryKey(autoGenerate = true)
-    val id: Int = 0,
-    
-    @ColumnInfo(name = "full_name")
-    val name: String,
-    
-    @ColumnInfo(name = "email")
-    val email: String,
-    
-    @ColumnInfo(name = "created_at")
-    val createdAt: Long = System.currentTimeMillis()
-)
-```
+## 3.3 Introduction to Layout and Types
 
-### Step 2: DAO (Data Access Object)
+A **layout** is a tree of UI objects. XML declares its initial hierarchy; `setContentView` inflates it into runtime objects. `match_parent` requests available parent dimension, while `wrap_content` sizes to content. Density-independent pixels (`dp`) are used for layout dimensions; scalable pixels (`sp`) for text.
 
-```kotlin
-// UserDao.kt - Database operations as interface
-@Dao
-interface UserDao {
-    
-    // Queries returning LiveData auto-update UI when data changes
-    @Query("SELECT * FROM users ORDER BY full_name ASC")
-    fun getAllUsers(): LiveData<List<User>>
-    
-    @Query("SELECT * FROM users WHERE id = :userId")
-    suspend fun getUserById(userId: Int): User?
-    
-    @Query("SELECT * FROM users WHERE email = :email LIMIT 1")
-    suspend fun getUserByEmail(email: String): User?
-    
-    @Query("SELECT * FROM users WHERE full_name LIKE :searchQuery")
-    fun searchUsers(searchQuery: String): LiveData<List<User>>
-    
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertUser(user: User): Long
-    
-    @Insert
-    suspend fun insertAll(users: List<User>)
-    
-    @Update
-    suspend fun updateUser(user: User)
-    
-    @Delete
-    suspend fun deleteUser(user: User)
-    
-    @Query("DELETE FROM users WHERE id = :userId")
-    suspend fun deleteUserById(userId: Int)
-    
-    @Query("SELECT COUNT(*) FROM users")
-    suspend fun getUserCount(): Int
-}
-```
+### 3.3.1 View and View Group
 
-### Step 3: Database
+A `View` draws or receives input, such as `TextView` or `Button`. A `ViewGroup` contains children and determines their placement. In the Hello World XML, `LinearLayout` is a ViewGroup and `TextView` is a child View. Deep nesting complicates measurement and readability, so choose a hierarchy that expresses actual relationships.
 
-```kotlin
-// AppDatabase.kt - Singleton Room database
-@Database(
-    entities = [User::class, Product::class],  // All entities
-    version = 1,
-    exportSchema = false
-)
-abstract class AppDatabase : RoomDatabase() {
-    
-    abstract fun userDao(): UserDao
-    abstract fun productDao(): ProductDao
-    
-    companion object {
-        @Volatile
-        private var INSTANCE: AppDatabase? = null
-        
-        fun getDatabase(context: Context): AppDatabase {
-            return INSTANCE ?: synchronized(this) {
-                val instance = Room.databaseBuilder(
-                    context.applicationContext,
-                    AppDatabase::class.java,
-                    "app_database"
-                )
-                .fallbackToDestructiveMigration()  // Dev only!
-                .build()
-                INSTANCE = instance
-                instance
-            }
-        }
-    }
-}
-```
+### 3.3.2 Linear Layout
 
-### Step 4: Using Room with LiveData
+`LinearLayout` arranges children in one row or column using `orientation`. For a vertical login form, place labels, fields and a button in order. `layout_weight` can distribute remaining space, but weighting does not mean absolute pixel widths. Use `0dp` in the weighted dimension when distributing it.
 
-```kotlin
-// ViewModel
-class UserViewModel(application: Application) : AndroidViewModel(application) {
-    
-    private val db = AppDatabase.getDatabase(application)
-    private val userDao = db.userDao()
-    
-    val allUsers: LiveData<List<User>> = userDao.getAllUsers()
-    
-    fun insertUser(name: String, email: String) {
-        viewModelScope.launch {
-            userDao.insertUser(User(name = name, email = email))
-        }
-    }
-    
-    fun deleteUser(user: User) {
-        viewModelScope.launch {
-            userDao.deleteUser(user)
-        }
-    }
-}
+### 3.3.3 Relative Layout
 
-// Activity
-class MainActivity : AppCompatActivity() {
-    private val viewModel: UserViewModel by viewModels()
-    
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        
-        // Observe LiveData - auto-updates when data changes
-        viewModel.allUsers.observe(this) { users ->
-            // Update RecyclerView adapter
-            adapter.submitList(users)
-        }
-        
-        binding.addButton.setOnClickListener {
-            viewModel.insertUser("Alice", "alice@example.com")
-        }
-    }
-}
-```
+`RelativeLayout` positions one child relative to a parent or another child. For example, `layout_below="@id/name"` places a field below a view with that ID. Referenced views must exist, and circular positioning rules are invalid. It remains in the syllabus even though ConstraintLayout is often more flexible for complex screens.
 
----
+### 3.3.4 Constraint Layout
 
-## 3.4 File Storage
+`ConstraintLayout` positions a child by constraints to other views or the parent. A centered button needs horizontal and vertical constraints; an unconstrained view may appear at an unexpected position. It is supplied by the AndroidX ConstraintLayout library, so a project must include the corresponding dependency. Example within a ConstraintLayout:
 
-### Internal Storage
-
-Internal files are **private** to the app - deleted when app is uninstalled.
-
-```kotlin
-// Write to internal storage
-fun writeToInternalFile(filename: String, content: String) {
-    openFileOutput(filename, Context.MODE_PRIVATE).use { fos ->
-        fos.write(content.toByteArray())
-    }
-}
-
-// Read from internal storage
-fun readFromInternalFile(filename: String): String {
-    return openFileInput(filename).bufferedReader().use { it.readText() }
-}
-
-// Check if file exists
-val file = File(filesDir, "my_file.txt")
-if (file.exists()) { /* ... */ }
-
-// Get internal files directory path
-val internalDir = filesDir  // /data/data/com.package/files/
-val cacheDir = cacheDir     // /data/data/com.package/cache/
-```
-
-### External Storage
-
-```kotlin
-// Check permission and availability first
-fun isExternalStorageWritable(): Boolean {
-    return Environment.getExternalStorageState() == Environment.MEDIA_MOUNTED
-}
-
-// Write to external storage (requires WRITE_EXTERNAL_STORAGE permission for API < 29)
-fun writeToExternalFile(filename: String, content: String) {
-    val file = File(getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS), filename)
-    file.writeText(content)
-}
-
-// Read from external storage
-fun readFromExternalFile(filename: String): String {
-    val file = File(getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS), filename)
-    return file.readText()
-}
-```
-
----
-
-## 3.5 Content Providers (Basics)
-
-==Content Providers== manage access to a central repository of data, sharing it across applications.
-
-```kotlin
-// ContentResolver - access other apps' data
-val contentResolver = contentResolver
-
-// Query contacts
-val cursor = contentResolver.query(
-    ContactsContract.Contacts.CONTENT_URI,  // URI
-    null,     // Projection (columns)
-    null,     // Selection (WHERE)
-    null,     // Selection args
-    ContactsContract.Contacts.DISPLAY_NAME + " ASC"  // Sort order
-)
-
-cursor?.use {
-    while (it.moveToNext()) {
-        val name = it.getString(
-            it.getColumnIndexOrThrow(ContactsContract.Contacts.DISPLAY_NAME)
-        )
-        Log.d("Contacts", "Contact: $name")
-    }
-}
-```
-
-**Requires permission in Manifest:**
 ```xml
-<uses-permission android:name="android.permission.READ_CONTACTS"/>
+<Button
+    android:id="@+id/save"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:text="Save"
+    app:layout_constraintStart_toStartOf="parent"
+    app:layout_constraintEnd_toEndOf="parent"
+    app:layout_constraintTop_toTopOf="parent"
+    app:layout_constraintBottom_toBottomOf="parent" />
 ```
 
----
+The root must declare `xmlns:app="http://schemas.android.com/apk/res-auto"`. The four constraints center the button within its parent. This fragment is not a complete layout file.
 
-## Key Definitions
+### 3.3.5 Frame layout
 
-| Term | Definition |
-|------|-----------|
-| ==SharedPreferences== | Key-value storage for small primitive data |
-| ==SQLiteOpenHelper== | Helper class for creating and managing SQLite databases |
-| ==ContentValues== | Container for storing a set of values that ContentResolver can process |
-| ==Cursor== | Result set interface for database queries |
-| ==Room== | Abstraction layer over SQLite with compile-time SQL validation |
-| ==Entity== | Data class annotated with `@Entity` that maps to a DB table |
-| ==DAO== | Data Access Object - interface with database query methods |
-| ==LiveData== | Observable, lifecycle-aware data holder |
-| ==ContentProvider== | Component sharing data between applications via URIs |
-| ==Internal Storage== | Private, app-specific storage deleted with app |
-| ==External Storage== | Shared storage (SD card or emulated external) |
+`FrameLayout` stacks children, useful for a single content region or overlay. Overlapping children can hide one another, so it is a poor default for a multi-field form. A later child normally draws above an earlier one, subject to elevation and drawing rules.
 
----
+### 3.3.6 Table Layout
 
-## Practice Questions
+`TableLayout` groups children in `TableRow` rows and can align columns. It suits a small fixed grid, such as a two-column summary, but a variable dataset usually belongs in a list control. A `TableRow` is not a database row; it is a UI container.
 
-> [!question] Short Answer Questions
-> 1. What is SharedPreferences? What types of data can it store?
-> 2. Explain the `apply()` vs `commit()` difference in SharedPreferences.
-> 3. What is `SQLiteOpenHelper`? Explain `onCreate()` and `onUpgrade()`.
-> 4. How do you perform a SELECT query with SQLite using Cursor?
-> 5. What are the three main components of Room database?
-> 6. Explain `@Entity`, `@Dao`, `@Database` annotations with examples.
-> 7. Why should Room database operations be run on a background thread?
-> 8. How does LiveData with Room automatically update the UI?
-> 9. Differentiate between internal and external storage.
-> 10. Write a complete Room Entity, DAO, and Database class for a "Notes" app.
+### 3.3.7 Grid Layout
 
----
+`GridLayout` places children in rows and columns, for example a small calculator keypad. Set row/column counts or per-child specifications deliberately. Unlike `GridView`, it is a layout container for a relatively small known set of views, not an adapter-backed data control.
 
-## Navigation
+### 3.3.8 Scroll Layout
 
-- [[Unit-2|← Unit 2: Activities and Intents]]
-- [[Syllabus| Syllabus]]
-- [[Unit-4|Unit 4: Networking & Web Services →]]
-- [[Important-Questions| Important Questions]]
-- [[Revision| Revision]]
+The syllabus's “Scroll Layout” refers to a scroll container such as `ScrollView`. It lets content taller than the viewport move vertically. A `ScrollView` has one direct child, usually a layout containing multiple views. Do not put a large `ListView` inside it: the list already manages scrolling and recycling.
+
+## Solved layout choice
+
+A login page with two fields and one button can use a vertical LinearLayout inside a ScrollView, because a small screen or keyboard may otherwise hide the button. A 500-student roster should use ListView (Chapter 4) rather than manually create 500 TextViews inside a GridLayout. The deciding factor is whether the content is a small fixed hierarchy or a changing dataset.
+
+## Common mistakes, practice and mastery
+
+Common errors: forgetting to declare an activity; treating implicit intents as private; assuming `onDestroy` always runs; using `ScrollView` as a multi-child direct parent; confusing `GridLayout` with `GridView`. Draw the callback path after opening an internal screen and returning. Write XML for a two-field vertical form with a ScrollView, then explain each parent/child relation. Mastery means you can defend your intent and layout choice, not merely recite their names.
+
+## References and navigation
+
+[Activity lifecycle](https://developer.android.com/guide/components/activities/activity-lifecycle) · [Intents and filters](https://developer.android.com/guide/components/intents-filters) · [Layouts in views](https://developer.android.com/develop/ui/views/layout/declaring-layout) · [ConstraintLayout](https://developer.android.com/reference/androidx/constraintlayout/widget/ConstraintLayout). [[02-Semester-VI/CS-357-MJ-T-Android-Programming/Unit-2|Previous]] · [[02-Semester-VI/CS-357-MJ-T-Android-Programming/Unit-4|Next: UI design]]

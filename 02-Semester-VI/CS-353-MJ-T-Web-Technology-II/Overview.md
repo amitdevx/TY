@@ -1,173 +1,60 @@
 ---
-title: "CS-353 Web Technology II - Overview"
-subject: "Web Technology II"
+title: "Web Technology-II — subject overview"
+subject: "Web Technology-II"
 subject_code: "CS-353-MJ-T"
 semester: VI
-year: "TY B.Sc. CS"
-type: Major Theory
-credits: 3
-tags:
-  - semester-vi
-  - web-technology-ii
-  - nodejs
-  - react
-  - express
-  - postgresql
-  - jwt
-  - overview
-aliases:
-  - Web Tech 2
-  - CS353
-  - Web Technology II
-created: 2026-06-16
-updated: 2026-06-16
+credits: 2
+hours: 30
+internal_marks: 15
+external_marks: 35
+type: overview
+content_status: in-progress
+study_status: not-started
+tags: [semester-vi, web-technology-ii, overview]
 ---
 
-[[00-Dashboard/Home|Home]] | [[02-Semester-VI/Semester-VI-Dashboard|Semester VI]] | [[Overview]] | [[Syllabus]] | [[Unit-1]] | [[Unit-2]] | [[Unit-3]] | [[Unit-4]] | [[Unit-5]] | [[Important-Questions|Imp. Qs]] | [[Revision]] | [[Interview-Prep]]
+# CS-353-MJ-T — Web Technology-II
 
-# CS-353 Web Technology II - Overview
+[[02-Semester-VI/Semester-VI-Dashboard|Semester VI]] · [[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Syllabus|Official syllabus]] · [[11-Tracking/Semester-VI-Coverage-Matrix|Coverage matrix]]
 
-> [!important] Subject at a Glance
-> **Code:** CS-353-MJ-T | **Type:** Major Theory | **Semester:** VI
-> **Credits:** 3 | **Hours:** ~30 hours theory
-> This subject extends Web Technology I by covering **server-side development with Node.js/Express**, **PostgreSQL database connectivity**, **React.js frontend**, and **authentication with JWT and bcrypt**.
+## Subject information and purpose
 
----
+This is a major core theory course: **2 hours/week, 2 credits, 15 internal + 35 university marks** (SPPU PDF pp. 56–57). It connects a PostgreSQL database to a Node/Express REST API, then to a React frontend, and finally protects data with sessions, cookies, password hashing, JWTs and server-side authorization. It matters because a working user interface is only one part of a reliable web application: data access, HTTP design and identity checks determine what the app actually does and who may use it.
 
-## Quick Navigation
+## Prerequisites and outcomes
 
-| File | Description |
-|------|-------------|
-| [[Syllabus]] | Full syllabus, chapter-wise hours, reference books |
-| [[Unit-1]] | Database Connectivity - PostgreSQL, pg module, pooling, SQL injection |
-| [[Unit-2]] | CRUD Operations and REST API - Express, routing, middleware, Postman |
-| [[Unit-3]] | Introduction to React - Components, Hooks, JSX, routing |
-| [[Unit-4]] | Forms, Sessions and Cookies - express-session, cookies, validation |
-| [[Unit-5]] | Authentication and Authorization - bcrypt, JWT, RBAC, protected routes |
-| [[Important-Questions]] | Chapter-wise important questions for exam |
-| [[Revision]] | Quick revision notes and cheat sheets |
-| [[Interview-Prep]] | 30+ interview Q&A for placements |
+Revise HTML, CSS, JavaScript/ES6, HTTP requests, Node server basics, relational SQL and CRUD. Your React/Next.js experience helps with components, but it does not establish mastery of connection pooling, REST constraints or authorization boundaries. The official outcomes are to implement secure PostgreSQL connectivity (CO1), design documented Express/MVC REST APIs (CO2), develop React components/hooks with backend integration (CO3), and analyze/implement sessions, cookies and JWT-based authentication/authorization (CO4). The course objectives also mention performance and security considerations.
 
----
+## Chapter-wise learning roadmap
 
-## Learning Objectives
+| Order | Official chapter | Hours | Independent result | Personal difficulty estimate* |
+|---:|---|---:|---|---|
+| 1 | [[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Unit-1|Database Connectivity]] | 4 | Connect and query safely with a pool | Medium |
+| 2 | [[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Unit-2|CRUD Operations and REST API]] | 6 | Build CRUD endpoints with pagination and docs | Medium |
+| 3 | [[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Unit-3|Introduction to React]] | 10 | Explain rendering, state, effects and API integration | Medium |
+| 4 | [[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Unit-4|Forms, Sessions and Cookies]] | 7 | Trace login, session storage and cookie flags | Medium–high |
+| 5 | [[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Unit-5|Authentication and Authorization]] | 3 | Hash/verify credentials and enforce JWT roles | High |
 
-By the end of this course, you will be able to:
+*These are personal study estimates, not official weightage or question probabilities. Recommended order is 1 → 2 → 3 → 4 → 5. Review Chapter 2 middleware and Chapter 4 login flows immediately before Chapter 5.
 
-- [x] Connect a Node.js application to a **PostgreSQL** database using the `pg` module
-- [x] Implement **connection pooling** and prevent **SQL injection** using parameterized queries
-- [x] Design and build a full **RESTful API** with Express.js following REST principles
-- [x] Build interactive UIs with **React.js** using components, hooks, and routing
-- [x] Implement **session management** and **cookie-based** authentication
-- [x] Secure applications with **bcrypt** password hashing and **JWT** tokens
-- [x] Implement **role-based access control (RBAC)** with protected middleware routes
+## Practical mapping
 
----
+[[04-Labs/Semester-VI/CS-356-MJ-P/Lab-Overview|CS-356-MJ-P]] combines Advanced Java and Web Technology-II. Official Web assignments are 6 (secure `pg` connectivity), 7 (Express CRUD/docs), 8 (React components/state), 9 (hooks/routing/API), 10 (forms/cookies/sessions/authentication), and 11 (JWT/bcrypt authorization). Guides 8–11 are still pending. Do not treat one assignment file as evidence that all its required deliverables are complete.
 
-## Subject Mind Map
+## Revision, examination and progress
 
-```mermaid
-mindmap
-  root((Web Tech II))
-    Unit 1: PostgreSQL
-      pg module
-      Connection Pooling
-      Parameterized Queries
-      SQL Injection Prevention
-    Unit 2: REST API
-      REST Principles
-      Express Routing
-      Middleware
-      CRUD + Pagination
-      Postman / Swagger
-    Unit 3: React
-      Components and JSX
-      Virtual DOM
-      State and Props
-      Hooks
-      Client-side Routing
-    Unit 4: Sessions and Cookies
-      express-session
-      Cookie flags
-      Login/Logout
-      Server-side Validation
-    Unit 5: Auth
-      bcrypt and Salting
-      JWT Structure
-      Role-based Auth
-      Protected Routes
-```
+[[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Revision|Revision]] · [[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Important-Questions|Practice questions with answers]] · [[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Interview-Prep|Supplementary interview preparation]] · [[08-Resources/Web-Technology-II-Forms-and-Deployment-Supplementary|Supplementary React forms/deployment]]. No historical paper for this new syllabus has been verified, so generated questions are not labeled previous-year questions.
 
----
+- [ ] I can distinguish pool, connection and query, and explain SQL parameterization.
+- [ ] I can map resource operations to HTTP methods/status codes.
+- [ ] I can explain props/state/effect and a React render after an API response.
+- [ ] I can compare server sessions with bearer tokens.
+- [ ] I can distinguish authentication from authorization and explain 401 versus 403.
 
-## Technology Stack
+The checkboxes record personal study, separate from [[11-Tracking/Semester-VI-Rebuild-Progress|editorial verification]].
 
-```mermaid
-graph LR
-    A[Client - React.js] -->|HTTP/REST| B[Server - Node.js +<br/>Express]
-    B -->|pg / Pool| C[(PostgreSQL DB)]
-    B -->|express-session| D[Session Store]
-    B -->|JWT / bcrypt| E[Auth Layer]
-    A -->|react-router-dom| F[Client Routing]
-    B -->|Swagger/Postman| G[API Docs]
-```
+## Verified references and navigation
 
----
-
-## Chapter Summary
-
-| # | Chapter | Hours | Key Topics |
-|---|---------|-------|------------|
-| 1 | Database Connectivity | 4H | PostgreSQL, pg, pooling, env vars, SQL injection |
-| 2 | CRUD and REST API | 6H | REST, Express, routing, middleware, Swagger |
-| 3 | Introduction to React | 10H | JSX, components, hooks, routing, API fetch |
-| 4 | Forms, Sessions and Cookies | 7H | express-session, cookies, validation, login |
-| 5 | Authentication and Authorization | 3H | bcrypt, JWT, RBAC, protected routes |
-
----
-
-## Reference Books
-
-| # | Title | Author(s) |
-|---|-------|-----------|
-| 1 | Web Development with Node and Express | Ethan Brown |
-| 2 | Node.js in Action | Cantelon et al. |
-| 3 | Learning React | Alex Banks and Eve Porcello |
-| 4 | You Don't Know JS | Kyle Simpson |
-| 5 | Mastering PostgreSQL | - |
-
----
-
-## Key Terms Glossary
-
-| Term | Definition |
-|------|-----------|
-| ==REST== | Representational State Transfer - architectural style for APIs |
-| ==pg== | Node.js client library for PostgreSQL |
-| ==Connection Pool== | Reusing DB connections for performance |
-| ==JSX== | JavaScript XML - React's HTML-like syntax |
-| ==Hook== | Functions letting you use state in functional React components |
-| ==JWT== | JSON Web Token - stateless authentication token |
-| ==bcrypt== | Password hashing algorithm with salt |
-| ==Middleware== | Functions that execute between request and response in Express |
-| ==RBAC== | Role-Based Access Control |
-| ==Parameterized Query== | SQL query using placeholders to prevent injection |
-
----
-
-## Exam Preparation Timeline
-
-> [!tip] Suggested Study Plan
-> - **Week 1:** Unit 1 (DB Connectivity) + Unit 2 (REST API)
-> - **Week 2:** Unit 3 (React - largest unit, 10H)
-> - **Week 3:** Unit 4 (Sessions/Cookies) + Unit 5 (Auth)
-> - **Week 4:** Revision + Important Questions + Interview Prep
-
----
-
-## Backlinks
-
-- [[00-Dashboard/Home|Semester VI Home]]
-- [[Important-Questions]]
-- [[Revision]]
-- [[Interview-Prep]]
+- SPPU syllabus PDF pp. 56–57 (scope and assessment).
+- [PostgreSQL documentation](https://www.postgresql.org/docs/), [Node.js documentation](https://nodejs.org/docs/latest/api/), [Express documentation](https://expressjs.com/), [React documentation](https://react.dev/) (technical references to be checked per chapter).
+- [[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Syllabus|Syllabus]] · [[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Unit-1|Start Chapter 1]].

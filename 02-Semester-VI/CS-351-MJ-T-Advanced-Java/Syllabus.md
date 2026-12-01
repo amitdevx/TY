@@ -1,149 +1,111 @@
 ---
-title: "Advanced Java - Syllabus"
-subject: "CS-351-MJ-T"
+title: "Advanced Java — official syllabus"
+subject: "Advanced Java"
+subject_code: "CS-351-MJ-T"
 semester: VI
+credits: 2
+hours: 30
 type: syllabus
-tags:
-  - advanced-java
-  - syllabus
-  - semester-vi
-aliases:
-  - "AJ Syllabus"
-created: 2026-06-16
-updated: 2026-06-16
+content_status: syllabus-checked
+study_status: not-started
+tags: [semester-vi, advanced-java, syllabus]
 ---
 
-[[00-Dashboard/Home|Home]] | [[02-Semester-VI/Semester-VI-Dashboard|Semester VI]] | [[Overview]] | [[Syllabus]] | [[Unit-1]] | [[Unit-2]] | [[Unit-3]] | [[Unit-4]] | [[Unit-5]] | [[Important-Questions|Imp. Qs]] | [[Revision]] | [[Interview-Prep]]
+# CS-351-MJ-T — Advanced Java syllabus
 
+Source: SPPU, *T.Y.B.Sc. (Computer Science)_02072026.pdf*, PDF pp. 50–52. Major core, 2 theory hours/week, 2 credits, internal examination 15 marks and university examination 35 marks. The five printed chapter durations total 30 hours. This page keeps official headings and numbering; notes may explain additional technologies separately.
 
-# CS-351-MJ-T - Advanced Java Syllabus
+## Official course outcomes
 
-> [!note] Official Syllabus
-> This document contains the complete chapter-wise syllabus as prescribed. Total contact hours: **30H**.
+- CO1: Understand the structure of the Collection Framework.
+- CO2: Implement multithreading concepts.
+- CO3: Develop database applications using JDBC.
+- CO4: Build complete dynamic web systems using Servlet and JSP.
+- CO5: Understand the architecture of Spring Boot applications.
+- CO6: Develop RESTful web services using Spring Boot.
 
-## Chapter 1: Collections Framework (6H)
+## Chapter 1 — Collections (4 hours, PDF p. 50)
 
-### Topics Covered
-- **List Interface**: `ArrayList`, `LinkedList`
-- **Set Interface**: `HashSet`, `TreeSet`, `LinkedHashSet`
-- **Map Interface**: `HashMap`, `TreeMap`, `LinkedHashMap`
-- **Queue & Deque**: `PriorityQueue`, `ArrayDeque`
-- **Iterator** pattern, `ListIterator`
-- **Comparable vs Comparator** - natural ordering vs custom ordering
-- **Generics** - type parameters, bounded types, wildcards
+- [ ] **1.1** Introduction to the Collection framework
+  - [ ] **1.1.1** List — ArrayList, LinkedList
+  - [ ] **1.1.2** Set — HashSet, TreeSet
+  - [ ] **1.1.3** Map — HashMap, Hashtable and TreeMap
+- [ ] **1.2** Interfaces
+  - [ ] **1.2.1** Comparator, Iterator, ListIterator
+  - [ ] **1.2.2** Enumeration
 
-### Expected Outcomes
- Choose the right collection for a given problem  
- Implement custom sorting using Comparator  
- Write generic classes and methods  
+Teaching note: [[02-Semester-VI/CS-351-MJ-T-Advanced-Java/Unit-1|Chapter 1]].
 
----
+## Chapter 2 — Multithreading (4 hours, PDF p. 51)
 
-## Chapter 2: Multithreading (6H)
+- [ ] **2.1** Introduction of Thread
+- [ ] **2.2** Life cycle of thread
+- [ ] **2.3** Creating threads
+  - [ ] **2.3.1** Thread class
+  - [ ] **2.3.2** Runnable interface
+- [ ] **2.4** Thread priorities
+- [ ] **2.5** Multiple Thread
+  - [ ] **2.5.1** Synchronization
+  - [ ] **2.5.2** Interthread communication
 
-### Topics Covered
-- **Thread class vs Runnable interface** - creation approaches
-- **Thread lifecycle** - New → Runnable → Running → Blocked → Dead
-- **Thread priorities** - `MIN_PRIORITY`, `NORM_PRIORITY`, `MAX_PRIORITY`
-- **Synchronization** - `synchronized` keyword, `wait()`, `notify()`, `notifyAll()`
-- **Thread Pool** - `ExecutorService`, `Executors` factory
-- **`volatile` keyword** - visibility guarantee
-- **Deadlock** - conditions, detection, prevention
+Teaching note: [[02-Semester-VI/CS-351-MJ-T-Advanced-Java/Unit-2|Chapter 2]].
 
-### Expected Outcomes
- Create and manage threads using both approaches  
- Prevent race conditions using synchronization  
- Use ExecutorService for thread pooling  
+## Chapter 3 — Database Programming (6 hours, PDF p. 51)
 
----
+- [ ] **3.1** Introduction to Java Database Connectivity
+- [ ] **3.2** The design of JDBC
+- [ ] **3.3** Types of drivers
+- [ ] **3.4** Executing SQL statements, query execution
+- [ ] **3.5** Scrollable and updatable ResultSet
 
-## Chapter 3: JDBC (6H)
+Teaching note: [[02-Semester-VI/CS-351-MJ-T-Advanced-Java/Unit-3|Chapter 3]].
 
-### Topics Covered
-- **JDBC Architecture** - JDBC API, Driver Manager, JDBC Driver
-- **Driver Types** - Type 1, 2, 3, 4 (Thin Driver)
-- **Connection** - `DriverManager.getConnection()`
-- **Statement vs PreparedStatement vs CallableStatement**
-- **ResultSet** - navigating results, types (`TYPE_SCROLL_SENSITIVE`)
-- **Transaction Management** - `commit()`, `rollback()`, `setAutoCommit()`
-- **Connection Pooling Basics** - `DataSource`, `c3p0`, HikariCP
+## Chapter 4 — Servlets and JSP (6 hours, PDF p. 51)
 
-### Expected Outcomes
- Connect Java to MySQL/Oracle via JDBC  
- Use PreparedStatement to prevent SQL injection  
- Manage transactions programmatically  
+- [ ] **4.1** Introduction to Servlet and Hierarchy of Servlet
+- [ ] **4.2** Life cycle of servlet
+- [ ] **4.3** Handling GET and POST request (HTTP) (the PDF prints “Handing”)
+- [ ] **4.4** Handling data from HTML to servlet
+- [ ] **4.5** Retrieving data from database to servlet
+- [ ] **4.6** Session tracking Techniques
+  - [ ] **4.6.1** User Authorization
+  - [ ] **4.6.2** URL rewriting
+  - [ ] **4.6.3** Hidden form fields
+  - [ ] **4.6.4** Cookies
+  - [ ] **4.6.5** HttpSession
+- [ ] **4.7** Introduction to JSP, Life cycle of JSP
+- [ ] **4.8** Implicit Objects
+- [ ] **4.9** Scripting elements
+  - [ ] **4.9.1** Declarations
+  - [ ] **4.9.2** Expressions
+  - [ ] **4.9.3** Scriplets (printed spelling; Java term: scriptlets)
+  - [ ] **4.9.4** Comments
+- [ ] **4.10** Mixing Scriplets and HTML (the PDF prints “JMixing”)
 
----
+Teaching note: [[02-Semester-VI/CS-351-MJ-T-Advanced-Java/Unit-4|Chapter 4]].
 
-## Chapter 4: Servlet & JSP (6H)
+## Chapter 5 — Spring Boot and REST API (10 hours, PDF p. 52)
 
-### Topics Covered
-- **Servlet Lifecycle** - `init()`, `service()`, `destroy()`
-- **HTTP Methods** - GET, POST, PUT, DELETE handling
-- **HttpServletRequest / HttpServletResponse** - reading params, writing response
-- **Session Tracking** - Cookies, `HttpSession`, URL Rewriting, Hidden Fields
-- **JSP Directives** - `<%@ page %>`, `<%@ include %>`, `<%@ taglib %>`
-- **Scriptlets** - `<% %>`, `<%= %>`, `<%! %>`
-- **Implicit Objects** - `request`, `response`, `session`, `application`, `out`, `page`, `config`, `pageContext`, `exception`
-- **JSTL Basics** - `<c:out>`, `<c:if>`, `<c:forEach>`, `<c:set>`
+The source heading omits the numeral after “Chapter”; its 5.x sections identify it as Chapter 5.
 
-### Expected Outcomes
- Build a complete Servlet-based web app  
- Implement session management using cookies and HttpSession  
- Write JSP pages using directives, scriptlets, and JSTL  
+- [ ] **5.1** Introduction of Spring framework
+- [ ] **5.2** Spring Framework Modules
+- [ ] **5.3** Inversion of Control, Types Ioc Containers
+- [ ] **5.4** Spring Boot Basics
+- [ ] **5.5** Spring Boot MVC Fundamentals
+- [ ] **5.6** Spring Boot with Database and Data JPA
+- [ ] **5.7** Spring Boot — REST API
 
----
+Teaching note: [[02-Semester-VI/CS-351-MJ-T-Advanced-Java/Unit-5|Chapter 5]]. ORM and Hibernate can support 5.6 but are not the official chapter title.
 
-## Chapter 5: Spring Framework and Spring Boot Data JPA (6H)
+## Official reference books (PDF p. 52)
 
-### Topics Covered
-- **ORM Concept** - Object-Relational Mapping, impedance mismatch
-- **Hibernate Architecture** - `SessionFactory`, `Session`, `Transaction`
-- **HQL** - Hibernate Query Language, criteria queries
-- **Spring IoC/DI Concept** - Inversion of Control, Dependency Injection types
-- **Spring MVC Basics** - `DispatcherServlet`, Controller, View Resolver
-- **Spring Boot Introduction** - Auto-configuration, starters, `@SpringBootApplication`
-- **REST API with Spring Boot** - `@RestController`, `@GetMapping`, `@PostMapping`, `@RequestBody`, `@PathVariable`
+1. E. Balagurusamy, *Programming with Java, A Primer*, fourth edition.
+2. Herbert Schildt, *The Complete Reference Java*, fifth edition.
+3. Steven Holzner, *Java 2 Programming Black Book* (source prints “Horlzner”).
+4. Cay S. Horstmann and Gary Cornell, *Core Java Volume II — Advanced Features*, eighth edition.
+5. Cay S. Horstmann and Gary Cornell, *Core Java Volume I — Fundamentals*, eighth edition.
 
-### Expected Outcomes
- Map Java classes to database tables using Hibernate  
- Understand the Spring IoC container and DI  
- Build a basic REST API using Spring Boot  
+## Revision and practical
 
----
-
-## Syllabus Weightage
-
-```mermaid
-pie title Chapter-wise Hours
-    "Collections Framework" : 6
-    "Multithreading" : 6
-    "JDBC" : 6
-    "Servlet & JSP" : 6
-    "Hibernate/Spring" : 6
-```
-
-## Recommended Reading
-
-| Book | Author | Best For |
-|------|--------|----------|
-| Java: The Complete Reference | Herbert Schildt | All units |
-| Head First Java | Sierra & Bates | Concepts |
-| Spring in Action | Craig Walls | Unit 5 |
-| Hibernate in Action | Bauer & King | Unit 5 |
-| Effective Java | Joshua Bloch | Best practices |
-
-## Navigation
-
-- [[Overview]] - Subject overview
-- [[Unit-1|Unit-1 - Collections Framework]]
-- [[Unit-2|Unit-2 - Multithreading]]
-- [[Unit-3|Unit-3 - JDBC]]
-- [[Unit-4|Unit-4 - Servlet & JSP]]
-- [[Unit-5|Unit-5 - Hibernate & Spring]]
-- [[Important-Questions]]
-- [[Revision]]
-- [[Interview-Prep]]
-
----
-*CS-351-MJ-T Advanced Java | Semester VI*
+[[02-Semester-VI/CS-351-MJ-T-Advanced-Java/Revision|Revision]] · [[02-Semester-VI/CS-351-MJ-T-Advanced-Java/Important-Questions|Practice questions]] · [[04-Labs/Semester-VI/CS-356-MJ-P/Lab-Overview|CS-356 practical]] · [[11-Tracking/Semester-VI-Coverage-Matrix|Coverage audit]]

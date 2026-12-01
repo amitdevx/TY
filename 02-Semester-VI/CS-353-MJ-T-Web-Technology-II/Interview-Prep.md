@@ -4,6 +4,8 @@ subject: "Web Technology II"
 subject_code: "CS-353-MJ-T"
 unit: all
 type: interview-prep
+content_status: unreviewed
+study_status: not-started
 semester: VI
 tags:
   - semester-vi
@@ -26,11 +28,8 @@ updated: 2026-06-16
 
 # CS-353 Web Technology II - Interview Preparation
 
-> [!tip] Interview Tips
-> - Always relate your answer to a practical use-case or code example.
-> - For React questions, interviewers expect you to know hooks thoroughly.
-> - Know the difference between library and framework with concrete examples.
-> - Be ready to code a simple CRUD component on a whiteboard/screen.
+> [!info] Supplementary interview preparation
+> This file extends beyond the official five-chapter syllabus. It is not an exam guide. The questions below have not received a full current-API review; use the [[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Unit-5|verified Chapter 5 example]] for authentication implementation and the [[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Syllabus|syllabus]] for academic scope.
 
 ---
 
@@ -38,7 +37,7 @@ updated: 2026-06-16
 
 **Q1. What is the Virtual DOM? How does React use it for efficient rendering?**
 
-The ==Virtual DOM (VDOM)== is a lightweight JavaScript object that is a copy of the real browser DOM tree. When a component's state or props change, React creates a new VDOM tree representing the updated UI. React then ==diffs== (compares) the new VDOM with the previous VDOM snapshot using its reconciliation algorithm. Only the differences (the minimal set of changes) are applied to the real DOM. This is more efficient because real DOM operations (reflow, repaint) are expensive; batching and minimizing them significantly improves performance.
+React builds a description of the UI from components and compares new render output with prior output to decide what to commit. That description is not a literal copy of the browser DOM. Efficient updates also depend on scheduling, batching and component design; a virtual representation alone does not guarantee the fewest possible DOM operations.
 
 ---
 
@@ -278,13 +277,13 @@ sequenceDiagram
     Client->>Server: POST /login { email,<br/>password }
     Server->>Server: Verify password with<br/>bcrypt
     Server-->>Client: 200 OK { token: "eyJ..."<br/>}
-    Client->>Client: Store token in<br/>localStorage or memory
+    Client->>Client: Store token using a<br/>reviewed threat model
     Client->>Server: GET /api/profile<br/>Authorization: Bearer eyJ...
     Server->>Server: Verify JWT<br/>signature
     Server-->>Client: 200 OK { user data<br/>}
 ```
 
-The server never stores the token. Any server with the secret key can verify it - enabling horizontal scaling.
+A signed JWT can be verified without a server-side session lookup, but a real service may still store revocation or account state. Token storage and transport require a threat-model decision; avoid assuming localStorage is always safe.
 
 ---
 
@@ -294,30 +293,7 @@ The server never stores the token. Any server with the secret key can verify it 
 
 ==Authorization== is the process of verifying permissions - answering "What are you allowed to do?" Examples: admin can delete users, regular user can only view their own profile.
 
-Authentication always happens before authorization. In Express:
-```javascript
-// Authentication middleware: verify who the user is
-function authenticate(req, res, next) {
-  const token = req.headers.authorization?.split(' ')[1];
-  try {
-    req.user = jwt.verify(token, process.env.JWT_SECRET);
-    next();
-  } catch (e) {
-    res.status(401).json({ error: 'Invalid token' });
-  }
-}
-
-// Authorization middleware: verify what they can do
-function authorize(role) {
-  return (req, res, next) => {
-    if (req.user.role !== role) return res.status(403).json({ error: 'Forbidden' });
-    next();
-  };
-}
-
-app.delete('/api/users/:id', authenticate, authorize('admin'), deleteUser);
-```
-
+In a protected Express route, verify the token and expected claims first, then check the server-assigned role. Return 401 when authentication is absent/invalid and 403 when a verified identity lacks permission. The complete, executed [[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Unit-5#5.3 Access Control|Chapter 5 middleware]] demonstrates the sequence; this interview file does not duplicate security-sensitive implementation code.
 ---
 
 **Q17. Explain `async/await` in JavaScript. How does it relate to Promises?**
@@ -370,7 +346,7 @@ const nameRef = useRef();
 
 **Q19. What is React Hook Form and what problem does it solve?**
 
-==React Hook Form (RHF)== is a library that simplifies form management. The main problem with `useState`-based forms is that every keystroke triggers a state update and component re-render. For a form with 20 fields, this is 20 state variables and 20 re-renders per field interaction.
+==React Hook Form (RHF)== is a library that simplifies form management. The main problem with `useState`-based forms is that every keystroke triggers a state update and component re-render. A large form may create many updates and require careful state handling; the exact number of state variables or renders depends on the implementation.
 
 RHF uses uncontrolled inputs internally (refs, not state), so the component does not re-render on every keystroke. The form only re-renders when an error appears or is cleared, or on submission. Key API:
 

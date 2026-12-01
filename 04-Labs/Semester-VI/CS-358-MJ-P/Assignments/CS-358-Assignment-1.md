@@ -1,139 +1,46 @@
 ---
-title: "Assignment 1 - UI Layouts & Event Handling"
-course: "CS-358-MJ-P"
-subject: "CS-357 Android Programming"
-tags: [android, assignment, ui, views]
+title: "CS-358 Assignment 1 — Android installation"
+subject_code: "CS-358-MJ-P"
+semester: VI
+assignment: 1
+slots: 2
+type: practical
+content_status: in-progress
+study_status: not-started
+tags: [semester-vi, android, practical]
 ---
-[[00-Dashboard/Home|Home]] | [[04-Labs/Labs-Dashboard|Labs]] | [[Lab-Overview|Overview]]
 
-# Assignment 1: UI Layouts & Event Handling
+# Assignment 1 — Introduction to Android and required installations
 
-## 1. Aim / Problem Statement
-Design a basic Android Application utilizing `LinearLayout` or `ConstraintLayout` to create a User Registration Form. Capture user input, validate it on button click, and display a summary using a `Toast` or `TextView`.
+**Official title and allocation:** Introduction to Android and required installations, **two slots** (SPPU PDF p. 71). This is an installation and first-run exercise; it is not the old registration-form assignment. The old material remains in [[08-Resources/Android-Lab-Previous-Assignments-Supplementary|an unreviewed archive]].
 
-## 2. Theory & Concept
-### Layouts
-Android provides various layout managers. 
-- **LinearLayout**: Arranges its children sequentially, either horizontally or vertically.
-- **ConstraintLayout**: Allows positioning views relative to each other, optimizing flat view hierarchies.
+## Aim and learning objectives
 
-### Views & Event Handling
-UI components like `EditText` (for input), `Button` (for actions), and `TextView` (for display) are used. Interaction is captured using the `setOnClickListener` method attached to a View, which executes a block of code when the user taps it.
+Install a Java/XML Android development environment, identify JDK, SDK, AVD and emulator, create a first app and record the actual versions. Read [[02-Semester-VI/CS-357-MJ-T-Android-Programming/Unit-1|fundamentals]] and [[02-Semester-VI/CS-357-MJ-T-Android-Programming/Unit-2|environment]]. Required hardware/software from the PDF: Linux lab PC, i3 or better, at least 8 GB RAM, compatible Android IDE, Java, XML layouts, Android SDK API level 26 (Android 8.0), SQLite compatibility. A modern Android Studio can be used with an installed API 26 platform and emulator image where available.
 
-## 3. Fully Solved Code
+## Setup procedure
 
-We will use Java for this solution.
+1. Install Android Studio from its official site and let the setup wizard install Android SDK/platform tools. Confirm JDK integration through the IDE.
+2. In SDK Manager, install the API 26 platform if available. For an AVD, choose a compatible system image; document if you use a newer image because of host availability.
+3. In Device Manager, create an AVD and start the emulator. Alternatively, connect an authorized device with USB debugging.
+4. Create an **Empty Views Activity** project, language **Java**, XML layout, minimum SDK/API appropriate for the exercise. Name it `HelloSemesterVI`. Keep generated Gradle/manifest files.
+5. Replace `res/layout/activity_main.xml` with the complete XML in [[02-Semester-VI/CS-357-MJ-T-Android-Programming/Unit-2#2.4 Android Application Hello World|Chapter 2's Hello World example]], and use its `MainActivity.java` body while preserving your generated package declaration.
+6. Run the app. Expected display: centered “Hello, Semester VI!”. Use Logcat to inspect errors if it fails.
 
-### XML Layout (`res/layout/activity_main.xml`)
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="20dp"
-    android:gravity="center_horizontal">
+The implementation files are fully shown in Chapter 2 and linked here to avoid a divergent duplicate. For a lab record, include your own generated `MainActivity.java`, XML, manifest excerpt and environment versions.
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="User Registration"
-        android:textSize="24sp"
-        android:textStyle="bold"
-        android:layout_marginBottom="20dp" />
+## Test cases and troubleshooting
 
-    <EditText
-        android:id="@+id/etName"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="Enter Name"
-        android:inputType="textPersonName"
-        android:layout_marginBottom="10dp"/>
+| Check | Expected |
+|---|---|
+| SDK Manager lists API 26 platform | Installed or explicitly documented unavailable |
+| AVD boots | Android home screen appears |
+| App builds and installs | No XML/resource errors |
+| App launches | Greeting appears centered |
+| Rotate device | Greeting remains visible |
 
-    <EditText
-        android:id="@+id/etEmail"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="Enter Email"
-        android:inputType="textEmailAddress"
-        android:layout_marginBottom="20dp"/>
+If `R.layout.activity_main` is unresolved, fix XML syntax and filename. If the emulator is slow, check virtualization support and memory; a physical device may be used if authorized. A newer Gradle toolchain can require a newer JDK than the old syllabus reference—record actual versions instead of guessing.
 
-    <Button
-        android:id="@+id/btnSubmit"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Register" />
+## Viva, conclusion and references
 
-    <TextView
-        android:id="@+id/tvResult"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
-        android:textSize="18sp"
-        android:textColor="#008000"
-        android:gravity="center"/>
-
-</LinearLayout>
-```
-
-### Java Code (`MainActivity.java`)
-```java
-package com.example.registrationapp;
-
-import android.os.Bundle;
-import android.text.TextUtils;
-import android.view.View;
-import android.widget.Button;
-import android.widget.EditText;
-import android.widget.TextView;
-import android.widget.Toast;
-import androidx.appcompat.app.AppCompatActivity;
-
-public class MainActivity extends AppCompatActivity {
-
-    private EditText etName, etEmail;
-    private Button btnSubmit;
-    private TextView tvResult;
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_main);
-
-        // Initialize views
-        etName = findViewById(R.id.etName);
-        etEmail = findViewById(R.id.etEmail);
-        btnSubmit = findViewById(R.id.btnSubmit);
-        tvResult = findViewById(R.id.tvResult);
-
-        // Set click listener
-        btnSubmit.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                String name = etName.getText().toString().trim();
-                String email = etEmail.getText().toString().trim();
-
-                // Validation
-                if (TextUtils.isEmpty(name)) {
-                    etName.setError("Name is required");
-                    return;
-                }
-                if (TextUtils.isEmpty(email) || !email.contains("@")) {
-                    etEmail.setError("Valid email is required");
-                    return;
-                }
-
-                // Output
-                String result = "Registered Successfully!\nName: " + name + "\nEmail: " + email;
-                tvResult.setText(result);
-                Toast.makeText(MainActivity.this, "Success!", Toast.LENGTH_SHORT).show();
-            }
-        });
-    }
-}
-```
-
-## 4. Expected Output
-1. The app launches, showing "User Registration", two text fields, and a "Register" button.
-2. If the user clicks "Register" without entering data, an inline error ("Name is required") appears on the EditText.
-3. If valid data is entered (e.g., Name: John, Email: john@test.com), clicking "Register" displays a brief Toast "Success!" and the text below the button updates to show the registered details in green.
+**Q:** AVD versus emulator? **A:** The AVD is a configuration; the emulator executes it. **Q:** Why is the manifest required? **A:** It declares components and permissions. **Q:** What creates `R.layout.activity_main`? **A:** Android's resource build process. No installation or lab run has been claimed in this note. [Android Studio installation](https://developer.android.com/studio/install) · [Create and manage virtual devices](https://developer.android.com/studio/run/managing-avds) · [[04-Labs/Semester-VI/CS-358-MJ-P/Lab-Overview|Lab map]].

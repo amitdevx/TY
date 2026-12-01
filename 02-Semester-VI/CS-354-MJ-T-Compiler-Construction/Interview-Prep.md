@@ -3,6 +3,8 @@ title: "CS-354 Compiler Construction Interview Preparation"
 tags: [cs-354, compiler-design, systems, interview, semester-vi]
 subject_code: CS-354-MJ-T
 type: interview-prep
+content_status: in-progress
+study_status: not-started
 ---
 
 [[00-Dashboard/Home|Home]] | [[02-Semester-VI/Semester-VI-Dashboard|Semester VI]] | [[Overview]] | [[Syllabus]] | [[Unit-1]] | [[Unit-2]] | [[Unit-3]] | [[Unit-4]] | [[Unit-5]] | [[Important-Questions|Imp. Qs]] | [[Revision]] | [[Interview-Prep]]
@@ -10,7 +12,7 @@ type: interview-prep
 # Compiler Construction Interview Preparation
 
 > [!summary] About
-> Top 20 Compiler Design interview questions. While compiler roles are niche, these concepts are frequently tested in core systems engineering, C++ roles, and performance optimization interviews.
+> Supplementary industry-oriented questions. This file does not define the official syllabus or predict interview frequency. Study the [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Unit-1|chapter notes]] first. Basic blocks, flow graphs, loop unrolling and peephole optimization extend beyond the numbered three-hour Chapter 5 list.
 
 ---
 
@@ -30,8 +32,7 @@ type: interview-prep
 > *(Symbol Table Management and Error Handling run across all phases).*
 
 > [!question] 3. Difference between Compiler and Interpreter?
-> - **Compiler:** Scans the entire program and translates it as a whole into machine code. Execution is faster. Errors are displayed after the entire compilation process. Examples: C, C++.
-> - **Interpreter:** Translates program one statement at a time. Execution is slower. Errors are displayed for every instruction interpreted. Examples: Python, JavaScript.
+> A compiler translates source into a target representation (machine code, bytecode or another language); an interpreter executes a representation. Implementations can combine both, and neither strategy alone guarantees speed or dictates when errors are reported. C, Python and JavaScript have varied implementation strategies; classify a specific tool, not a language in isolation.
 
 > [!question] 4. What is the Symbol Table?
 > A data structure maintained by the compiler to keep track of semantics of variables, i.e., it stores information about identifiers (name, type, scope, memory location) encountered in the source program. Hash tables are commonly used for its implementation.
@@ -56,7 +57,7 @@ type: interview-prep
 > - **Bottom-Up Parsing:** Constructs the parse tree from the leaves up to the root. Examples: Shift-Reduce, LR(0), SLR, LALR. Uses Rightmost Derivation in reverse.
 
 > [!question] 9. What is Left Recursion and why is it a problem?
-> A grammar is left-recursive if it has a non-terminal $A$ such that there is a derivation $A \rightarrow A\alpha$. It is a problem for Top-Down parsers because they can enter an infinite loop trying to expand $A$. It must be eliminated before parsing.
+> A grammar is left-recursive if some $A$ can derive $A\alpha$ in one or more steps. A naive top-down procedure may call itself before consuming input. For predictive recursive descent, remove left recursion or use an algorithm designed to handle it; LR parsers can handle many left-recursive grammars.
 
 ---
 
@@ -73,7 +74,7 @@ type: interview-prep
 > **Why:** It separates the front-end (language-specific) from the back-end (machine-specific). This allows the creation of multi-language, multi-target compilers (like LLVM or GCC) and enables machine-independent optimizations.
 
 > [!question] 13. What is Three-Address Code (TAC)?
-> A form of intermediate code where each instruction has at most three operands (two for operands, one for the result) and one operator.
+> A form of intermediate code in which a typical binary operation has at most three **addresses**: two sources and one result. Other instruction forms include copies, jumps and calls.
 > Example: `x = y + z`
 > Complex expressions are broken down using temporary variables: `a = b + c * d` becomes `t1 = c * d; a = b + t1`.
 
@@ -83,11 +84,11 @@ type: interview-prep
 
 > [!question] 14. What are the criteria for Code Optimization?
 > - The optimized code must preserve the exact semantic meaning of the original program.
-> - The optimized code must run faster or use less memory (or both).
+> - The transformation should improve a chosen goal under the intended target and workload; fewer instructions alone do not prove faster runtime.
 > - The compilation time overhead for optimization should be reasonable.
 
 > [!question] 15. Explain Loop Optimization techniques.
-> Loops are the most crucial part for optimization because programs spend most of their time inside loops.
+> Loops may be important optimization sites when profiling or analysis shows repeated work. Moving a computation out is safe only if its operands and observable behavior permit it.
 > - **Code Motion:** Moving computations outside the loop if they produce the same result every iteration (loop-invariant code).
 > - **Strength Reduction:** Replacing expensive operations with cheaper ones (e.g., replacing $x \times 2$ with $x + x$ or bit shift).
 > - **Loop Unrolling:** Replicating the loop body to decrease the number of condition checks and branches.

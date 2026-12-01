@@ -1,286 +1,87 @@
 ---
-title: "Unit {{unit_number}}: {{title}}"
+title: "{{official_chapter_title}}"
 subject: "{{subject}}"
 subject_code: "{{subject_code}}"
-unit_number: {{unit_number}}
-semester: "{{semester}}"
-status: "not-started"
-# status options: not-started | in-progress | completed | revised
-completion_percentage: 0
-date_started: {{date_started}}
-date_completed: ~
-last_revised: ~
+semester: VI
+unit: {{unit_number}}
+hours: {{official_hours}}
+type: unit-note
+content_status: draft
+study_status: not-started
 tags:
-  - unit-notes
-  - "{{subject_code}}"
-  - "{{semester}}"
-  - unit-{{unit_number}}
-aliases:
-  - "{{subject}} Unit {{unit_number}}"
-  - "Unit {{unit_number}} {{subject}}"
+  - semester-vi
+  - "{{subject_tag}}"
 ---
 
-[[00-Dashboard/Home|Home]] | [[09-Templates/Templates-Dashboard|Templates Dashboard]]
+# Chapter {{unit_number}} — {{official_chapter_title}}
 
+> [!info] Source
+> SPPU syllabus PDF, p. {{pdf_page}}. Keep the printed chapter title, numbered topics and hours exact. Explain any apparent syllabus typo in a separate note. `content_status` records editorial verification; `study_status` records the student's own progress.
 
-# Unit {{unit_number}}: {{title}}
+## Chapter Overview
 
-> [!note]  Unit Info
-> **Subject:** {{subject}} (`{{subject_code}}`) | **Semester:** {{semester}}
-> **Unit:** {{unit_number}} | **Status:** `not-started`
-> **Started:** {{date_started}} | **Completed:** - | **Last Revised:** -
+In two or three sentences, explain the chapter's scope and the problem it solves.
 
----
+## Why Do We Need This Chapter?
+
+Start from a concrete situation a beginner can recognize.
 
 ## Learning Objectives
 
-> From the official syllabus - master all of these!
+State what the student will be able to explain, construct and solve independently.
 
-By the end of this unit, you should be able to:
+## Prerequisite Revision
 
-1. 
-2. 
-3. 
-4. 
-5. 
-6. 
+Link the necessary earlier concept and explain it briefly here.
 
----
+## Official Syllabus Checklist
 
-## Topics Covered (Syllabus Checklist)
+- [ ] {{unit_number}}.1 {{official_first_topic}}
+- [ ] Add **every** prescribed subsection. Leave study boxes unchecked.
 
-> Check off each topic as you study it.
+## {{unit_number}}.1 {{official_first_topic}}
 
-- [ ] **Topic 1:** 
-  - [ ] Sub-topic 1.1
-  - [ ] Sub-topic 1.2
-  - [ ] Sub-topic 1.3
-- [ ] **Topic 2:** 
-  - [ ] Sub-topic 2.1
-  - [ ] Sub-topic 2.2
-- [ ] **Topic 3:** 
-  - [ ] Sub-topic 3.1
-  - [ ] Sub-topic 3.2
-- [ ] **Topic 4:** 
-  - [ ] Sub-topic 4.1
-  - [ ] Sub-topic 4.2
-- [ ] **Topic 5:** 
-  - [ ] Sub-topic 5.1
-  - [ ] Sub-topic 5.2
+Teach in the official numbered sections. Motivate the concept, define terms, work from a small example to a harder one, explain the internal steps and show common errors. Use numbered subsections where the PDF has them.
 
----
+## Solved Examples and Problem-Solving
 
-## Key Concepts
+Show inputs, assumptions, intermediate steps, answer and a check. For programs, specify versions, dependencies, complete code, execution and expected output. Mark unexecuted code as reviewed only.
 
-> [!important] Core Ideas of This Unit
-> Master these before moving on.
+## Practical Application
 
-- ==**Concept 1:**== 
-- ==**Concept 2:**== 
-- ==**Concept 3:**== 
-- ==**Concept 4:**== 
-- ==**Concept 5:**== 
+Connect the chapter to its official lab assignment where one exists.
 
-### Concept Map
+## Common Mistakes and Misconceptions
 
-```mermaid
-mindmap
-  root((Unit<br/>{{unit_number}}))
-    Topic 1
-      Sub-topic 1.1
-      Sub-topic 1.2
-    Topic 2
-      Sub-topic 2.1
-      Sub-topic 2.2
-    Topic 3
-      Sub-topic 3.1
-    Topic 4
-      Sub-topic 4.1
-```
+Explain how to recognize and correct the mistakes.
 
----
+## Examination Preparation
 
-## Detailed Notes
+Use syllabus-grounded practice questions and model answers. Do not claim an official paper pattern or a previous-year source without evidence.
 
-### 1. 
+## Active Recall
 
-> Provide detailed explanation with examples, analogies, and elaboration.
+Ask questions that require retrieval, not recognition.
 
-#### 1.1 
+## Independent Practice Problems
 
-#### 1.2 
+Include a new problem and enough answer or checking guidance for self-study.
 
----
+## Quick Revision
 
-### 2. 
+Summarize only concepts already taught above.
 
-#### 2.1 
+## Mastery Checklist
 
-#### 2.2 
-
----
-
-### 3. 
-
-#### 3.1 
-
-#### 3.2 
-
----
-
-### 4. 
-
-#### 4.1 
-
----
-
-### 5. 
-
-#### 5.1 
-
----
-
-## Diagrams / Flowcharts
-
-### Diagram 1: 
-
-```mermaid
-graph TD
-    A[Start] --> B[Process]
-    B --> C{Decision}
-    C -- Yes --> D[Output A]
-    C -- No --> E[Output B]
-    D --> F[End]
-    E --> F
-```
-
-### Diagram 2: 
-
-```mermaid
-sequenceDiagram
-    participant A
-    participant B
-    A->>B: Request
-    B-->>A: Response
-```
-
----
-
-## Definitions Table
-
-| Term | Definition | Related Concept |
-|---|---|---|
-|  |  |  |
-|  |  |  |
-|  |  |  |
-|  |  |  |
-|  |  |  |
-|  |  |  |
-
----
-
-## Important Theorems / Properties / Algorithms
-
-| # | Name | Statement / Description |
-|---|---|---|
-| 1 |  |  |
-| 2 |  |  |
-| 3 |  |  |
-
----
-
-## Code Examples
-
-> (If applicable for this unit)
-
-```python
-# Example code for Unit {{unit_number}}
-
-```
-
----
-
-## Interview Questions
-
-> [!tip]  Frequently Asked Interview Questions from this Unit
-
-**Q1:** 
-**A1:** 
-
----
-
-**Q2:** 
-**A2:** 
-
----
-
-**Q3:** 
-**A3:** 
-
----
-
-**Q4:** 
-**A4:** 
-
----
-
-**Q5:** 
-**A5:** 
-
----
-
-## Practice Problems
-
-| # | Problem | Difficulty | Status |
-|---|---|---|---|
-| 1 |  | Easy / Medium / Hard | ⬜ Not Attempted |
-| 2 |  |  | ⬜ Not Attempted |
-| 3 |  |  | ⬜ Not Attempted |
-| 4 |  |  | ⬜ Not Attempted |
-| 5 |  |  | ⬜ Not Attempted |
-
----
-
-## Revision Summary
-
-> [!tip]  Unit {{unit_number}} - Revision Summary
->
-> **Top 5 Things to Remember:**
-> 1. 
-> 2. 
-> 3. 
-> 4. 
-> 5. 
->
-> **One-Line Gist:** 
->
-> **Common Exam Questions from This Unit:**
-> - 
-> - 
-> - 
-
----
+- [ ] I can explain the problem and method without this note.
+- [ ] I can solve a new example and check my answer.
+- [ ] I can identify a common mistake and repair it.
 
 ## References
 
-| Resource | Type | Details |
-|---|---|---|
-| **Textbook** | Book | Author: | Ch: |
-| **Reference** | Book | Author: | Ch: |
-| **Online** | Video/Article | URL: |
-| **Slides** | PDF | Location: |
-
----
+- SPPU syllabus PDF, p. {{pdf_page}}.
+- Add verified technical or academic sources actually consulted.
 
 ## Navigation
 
-| | Link |
-|---|---|
-| ⬅ Previous Unit | [[Unit {{unit_number - 1}} Overview]] |
-|  Next Unit | [[Unit {{unit_number + 1}} Overview]] |
-|  Subject Overview | [[{{subject}} Overview]] |
-|  Dashboard | [[00-Dashboard/Home]] |
-
----
-
-*Unit {{unit_number}} started: {{date_started}} | Completed: - | Revised: -*
+[[02-Semester-VI/Semester-VI-Dashboard|Semester VI]] · [[{{subject_folder}}/Overview|Overview]] · [[{{subject_folder}}/Syllabus|Syllabus]]

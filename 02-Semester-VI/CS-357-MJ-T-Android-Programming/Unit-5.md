@@ -1,586 +1,167 @@
 ---
-title: "Unit 5 - Data Storage in Android"
-subject_code: CS-357-MJ-T
+title: "Android Components and SQLite Database"
+subject: "Android Programming"
+subject_code: "CS-357-MJ-T"
+semester: VI
 unit: 5
-tags: [cs-357, android, unit-5, shared-preferences, sqlite, content-provider, data-storage]
-type: unit-notes
+hours: 8
+type: unit-note
+tags: [semester-vi, android, sqlite]
+content_status: in-progress
+study_status: not-started
 ---
 
-[[Overview]] | [[Syllabus]] | [[Unit-1]] | [[Unit-2]] | [[Unit-3]] | [[Unit-4]] | [[Unit-5]]
+# Chapter 5 — Android Components and SQLite Database
 
----
+## Chapter overview
 
-# Unit 5: Data Storage in Android
+A working Android app must handle more than a visible Activity. The system can deliver an event to a receiver, start or bind to a service, or let a client access data through a provider. The chapter then builds a small local SQLite store using the Java/XML stack prescribed by the course.
 
-> [!important]
-> This unit carries 8 hours of lecture content and is high-weightage for SPPU exams. Focus on SQLite CRUD with complete Java code and SharedPreferences usage patterns.
+## Learning objectives and prerequisites
 
-## Learning Objectives
+Revise component declarations (Chapter 1), intents (Chapter 3), and SQL `CREATE TABLE`, `INSERT`, `SELECT`, `UPDATE`, `DELETE`. You should be able to explain component purpose and lifecycle, choose private SQLite storage versus a provider, and implement safe CRUD with selection arguments and closed cursors.
 
-By the end of this unit, you will be able to:
+## Official syllabus checklist
 
-1. Store and retrieve primitive data using SharedPreferences.
-2. Design and implement a SQLite database using `SQLiteOpenHelper`.
-3. Perform all four CRUD operations on a SQLite database in Java.
-4. Understand the role of ContentProviders and when to use them.
-5. Select the appropriate storage mechanism for a given use case.
+- [ ] 5.1 Activity, Services, Broadcast Receiver, Content Provider
+- [ ] 5.2 Service and Broadcast Receiver life cycles
+- [ ] 5.3.1 SQLite introduction
+- [ ] 5.3.2 SQLite, OpenHelper and SQLiteDatabase
+- [ ] 5.3.3 Creating, opening and closing
+- [ ] 5.3.4 Insert, update, delete
+- [ ] 5.3.5 Fetching data
 
----
+## 5.1 Components in Android: Activity, Services, Broadcast Receiver, Content Provider
 
-## 5.1 Overview of Android Storage Options
+An **Activity** is an interactive entry point. A **Service** performs work without a user interface; it does *not* automatically run on a background thread. A **BroadcastReceiver** reacts to a broadcast intent and has a short active lifetime. A **ContentProvider** exposes structured data through content URIs and a `ContentResolver`, with permissions when needed. These components are declared or registered as appropriate; their purpose is distinct from merely splitting Java classes.
 
-Android offers several mechanisms for data persistence. The choice depends on the data type, its size, and whether other apps need to access it.
+**Choice example:** a timetable screen is an Activity. A short “battery low” event can be handled by a receiver. An ongoing, user-visible playback operation might use a foreground service, subject to current platform restrictions. If another app is authorized to query timetable rows, a provider can expose them; a private database alone does not make them available. Modern background work policies are more complex than “start a service for every task.”
 
-| Storage Mechanism | Best For | Scope |
-|---|---|---|
-| SharedPreferences | Small key-value pairs (settings, flags) | App-private |
-| Internal Storage | Private files (text, binary) | App-private |
-| External Storage | Large files, media | Public or private |
-| SQLite Database | Structured relational data | App-private |
-| ContentProvider | Sharing data between applications | Cross-app |
+## 5.2 Life Cycle of Android Components: Services, Broadcast Receiver
 
-> [!note]
-> From API level 29 (Android 10) onwards, scoped storage restrictions apply to external storage. Apps should use `MediaStore` or `Storage Access Framework` for accessing shared media.
+For a **started service**, the system calls `onCreate()` once for setup, then `onStartCommand()` for each start request. It remains started until `stopSelf()` or `stopService()`, even after `onStartCommand()` returns. There is no service `onStop()` callback; cleanup occurs in `onDestroy()`. A **bound service** receives `onBind()`, returns an `IBinder`, and may be destroyed when all clients unbind if it was not also started. A service can be both started and bound. These callbacks run on the app's main thread by default, so move long work to suitable background execution.
 
----
-
-## 5.2 SharedPreferences
-
-==SharedPreferences== is an Android API that allows an application to store and retrieve small amounts of primitive data as key-value pairs. The data is persisted in an XML file in the app's private directory (`/data/data/<package_name>/shared_prefs/`).
-
-### 5.2.1 Data Types Supported
-
-SharedPreferences supports the following data types:
-- `String`
-- `int`
-- `float`
-- `boolean`
-- `long`
-- `Set<String>`
-
-### 5.2.2 Obtaining a SharedPreferences Instance
-
-There are two ways to get a SharedPreferences object:
-
-**Method 1: `getSharedPreferences()`** - Use when you need multiple named preference files.
-
-```java
-SharedPreferences prefs = getSharedPreferences("MyPrefs", Context.MODE_PRIVATE);
+```mermaid
+flowchart LR
+  A[startService] --> B[onCreate if new] --> C[onStartCommand]
+  C --> D[Service remains started]
+  D --> E[stopSelf or stopService] --> F[onDestroy]
 ```
 
-**Method 2: `getPreferences()`** - Use within an Activity for a single preference file (automatically named after the Activity).
+For a **broadcast receiver**, registration or a matching manifest filter allows delivery. The system calls `onReceive(Context, Intent)`; after it returns, the receiver is no longer active. Do not start an unmanaged long-running thread in `onReceive`: the process may be reclaimed. Register/unregister dynamic receivers at an appropriate owner lifecycle, and follow current platform restrictions for manifest broadcasts. Treat broadcast data as untrusted; an exported receiver should have a deliberate exposure/permission design.
 
-```java
-SharedPreferences prefs = getPreferences(Context.MODE_PRIVATE);
-```
-
-> [!warning]
-> Never use `MODE_WORLD_READABLE` or `MODE_WORLD_WRITEABLE`. These modes are deprecated and present a security risk. Always use `Context.MODE_PRIVATE`.
-
-### 5.2.3 Writing Data with SharedPreferences.Editor
-
-To write data, you must obtain an `Editor` object, apply your changes, and then call `apply()` or `commit()`.
-
-```java
-SharedPreferences prefs = getSharedPreferences("UserSettings", Context.MODE_PRIVATE);
-SharedPreferences.Editor editor = prefs.edit();
-
-editor.putString("username", "amitdevx");
-editor.putInt("age", 21);
-editor.putBoolean("isLoggedIn", true);
-editor.putFloat("score", 98.5f);
-
-editor.apply(); // Asynchronous - preferred
-// editor.commit(); // Synchronous - use only when return value is needed
-```
-
-> [!tip]
-> Always prefer `apply()` over `commit()`. The `apply()` method writes to the in-memory cache immediately and schedules the disk write asynchronously, whereas `commit()` writes synchronously and blocks the calling thread, which can cause UI lag on the main thread.
-
-### 5.2.4 Reading Data from SharedPreferences
-
-```java
-SharedPreferences prefs = getSharedPreferences("UserSettings", Context.MODE_PRIVATE);
-
-String username  = prefs.getString("username", "Guest");      // default = "Guest"
-int age          = prefs.getInt("age", 0);                    // default = 0
-boolean loggedIn = prefs.getBoolean("isLoggedIn", false);     // default = false
-float score      = prefs.getFloat("score", 0.0f);             // default = 0.0f
-
-Log.d("Prefs", "Username: " + username + ", Age: " + age);
-```
-
-The second argument to each `get` method is the ==default value==, returned when the key does not exist.
-
-### 5.2.5 Removing and Clearing Data
-
-```java
-SharedPreferences.Editor editor = prefs.edit();
-
-editor.remove("username");  // Remove a specific key
-editor.clear();             // Remove all keys
-editor.apply();
-```
-
-### 5.2.6 Practical Example: Login State Persistence
-
-```java
-public class LoginActivity extends AppCompatActivity {
-
-    private static final String PREF_FILE    = "LoginPrefs";
-    private static final String KEY_LOGGED   = "isLoggedIn";
-    private static final String KEY_USERNAME = "username";
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_login);
-
-        SharedPreferences prefs = getSharedPreferences(PREF_FILE, Context.MODE_PRIVATE);
-        boolean isLoggedIn = prefs.getBoolean(KEY_LOGGED, false);
-
-        if (isLoggedIn) {
-            String username = prefs.getString(KEY_USERNAME, "");
-            Toast.makeText(this, "Welcome back, " + username, Toast.LENGTH_SHORT).show();
-            startActivity(new Intent(this, HomeActivity.class));
-            finish();
-        }
-    }
-
-    private void saveLoginState(String username) {
-        SharedPreferences.Editor editor =
-            getSharedPreferences(PREF_FILE, Context.MODE_PRIVATE).edit();
-        editor.putBoolean(KEY_LOGGED, true);
-        editor.putString(KEY_USERNAME, username);
-        editor.apply();
-    }
-}
-```
-
----
+**Trace:** A receiver gets a relevant event, checks the action, records or schedules bounded work, and returns promptly. A service may be created once but receive several start commands; `onCreate()` does not run for each one.
 
 ## 5.3 SQLite Database
 
-==SQLite== is a lightweight, serverless, self-contained relational database engine that is embedded in every Android device. Android provides a rich API through the `android.database.sqlite` package to interact with SQLite databases.
+### 5.3.1 Introduction to SQLite Database
 
-### 5.3.1 Key Classes in the SQLite API
+SQLite is an embedded relational database stored in a file. It suits repeated structured data such as student IDs and names. A table enforces columns and constraints. The app-private database is inaccessible to other ordinary apps by default, but do not treat it as encrypted storage. A content provider is needed only when controlled sharing or a provider API is required. Room is a modern abstraction over SQLite, but this syllabus specifically teaches `SQLiteOpenHelper` and `SQLiteDatabase`; [[08-Resources/Android-Programming-Previous-Notes-Supplementary|older Room notes]] are supplementary and unreviewed.
 
-| Class / Interface | Role |
-|---|---|
-| `SQLiteOpenHelper` | Abstract class for managing database creation and version management |
-| `SQLiteDatabase` | Provides methods for SQLite operations (`insert`, `query`, `update`, `delete`, `execSQL`) |
-| `ContentValues` | Key-value pairs used for `insert` and `update` operations |
-| `Cursor` | Result set from a `query` operation; provides row-by-row access |
+### 5.3.2 SQLite, OpenHelper, and SQLite Database
 
-### 5.3.2 SQLiteOpenHelper
-
-`SQLiteOpenHelper` is the standard way to manage a SQLite database in Android. You subclass it and override `onCreate()` and `onUpgrade()`.
+`SQLiteOpenHelper` owns database creation/versioning. `SQLiteDatabase` executes operations. `ContentValues` holds column/value pairs for insert/update. A `Cursor` walks query results; close it when done. The example below is one complete Java helper class for an app package such as `com.example.students`; keep the package line generated by your project.
 
 ```java
-public class DatabaseHelper extends SQLiteOpenHelper {
+package com.example.students;
 
-    // Database metadata
-    private static final String DATABASE_NAME    = "students.db";
-    private static final int    DATABASE_VERSION = 1;
+import android.content.ContentValues;
+import android.content.Context;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+import android.database.sqlite.SQLiteOpenHelper;
+import java.util.ArrayList;
+import java.util.List;
 
-    // Table and column constants
-    public static final String TABLE_STUDENTS  = "students";
-    public static final String COL_ID          = "_id";
-    public static final String COL_NAME        = "name";
-    public static final String COL_MARKS       = "marks";
-    public static final String COL_DEPARTMENT  = "department";
+public final class StudentDb extends SQLiteOpenHelper {
+    private static final String FILE = "students.db";
+    private static final int VERSION = 1;
 
-    // CREATE TABLE SQL statement
-    private static final String SQL_CREATE_TABLE =
-        "CREATE TABLE " + TABLE_STUDENTS + " (" +
-        COL_ID         + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
-        COL_NAME       + " TEXT NOT NULL, " +
-        COL_MARKS      + " REAL, " +
-        COL_DEPARTMENT + " TEXT" +
-        ");";
-
-    public DatabaseHelper(Context context) {
-        super(context, DATABASE_NAME, null, DATABASE_VERSION);
+    public StudentDb(Context context) {
+        super(context, FILE, null, VERSION);
     }
 
     @Override
     public void onCreate(SQLiteDatabase db) {
-        // Called when the database is created for the first time
-        db.execSQL(SQL_CREATE_TABLE);
+        db.execSQL("CREATE TABLE students (" +
+            "id INTEGER PRIMARY KEY, " +
+            "name TEXT NOT NULL CHECK(length(trim(name)) > 0))");
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        // Called when the database version is incremented
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_STUDENTS);
-        onCreate(db);
+        throw new UnsupportedOperationException(
+            "Define a data-preserving migration before changing the schema");
     }
-}
-```
 
-> [!important]
-> `onCreate()` is called only once - when the database file does not exist. `onUpgrade()` is called whenever `DATABASE_VERSION` is incremented. Incrementing the version number is the only way to trigger schema migrations.
-
-### 5.3.3 CRUD Operations
-
-==CRUD== stands for Create, Read, Update, and Delete. These are the four fundamental operations on any persistent data store.
-
-#### C - Create (INSERT)
-
-Use `SQLiteDatabase.insert()` with a `ContentValues` object.
-
-```java
-public long insertStudent(String name, float marks, String department) {
-    SQLiteDatabase db = this.getWritableDatabase();
-    ContentValues values = new ContentValues();
-    values.put(COL_NAME,       name);
-    values.put(COL_MARKS,      marks);
-    values.put(COL_DEPARTMENT, department);
-
-    // insert() returns the row ID of the newly inserted row, or -1 on error
-    long rowId = db.insert(TABLE_STUDENTS, null, values);
-    db.close();
-    return rowId;
-}
-```
-
-#### R - Read (SELECT)
-
-Use `SQLiteDatabase.query()` or `rawQuery()` and iterate through a `Cursor`.
-
-```java
-public List<String> getAllStudents() {
-    List<String> studentList = new ArrayList<>();
-    SQLiteDatabase db = this.getReadableDatabase();
-
-    // query(table, columns, selection, selectionArgs, groupBy, having, orderBy)
-    Cursor cursor = db.query(
-        TABLE_STUDENTS,
-        new String[]{COL_ID, COL_NAME, COL_MARKS, COL_DEPARTMENT},
-        null, null, null, null,
-        COL_NAME + " ASC"  // ORDER BY name ASC
-    );
-
-    if (cursor.moveToFirst()) {
-        do {
-            int    id   = cursor.getInt(cursor.getColumnIndexOrThrow(COL_ID));
-            String name = cursor.getString(cursor.getColumnIndexOrThrow(COL_NAME));
-            float marks = cursor.getFloat(cursor.getColumnIndexOrThrow(COL_MARKS));
-            studentList.add(id + " | " + name + " | " + marks);
-        } while (cursor.moveToNext());
+    public long insertStudent(long id, String name) {
+        String clean = requireName(name);
+        ContentValues values = new ContentValues();
+        values.put("id", id);
+        values.put("name", clean);
+        return getWritableDatabase().insertOrThrow("students", null, values);
     }
-    cursor.close();
-    db.close();
-    return studentList;
-}
-```
 
-> [!warning]
-> Always close the `Cursor` after use to release resources. Unclosed cursors cause memory leaks. Use `cursor.close()` in a `finally` block for safety.
-
-**Reading a single record with a WHERE clause:**
-
-```java
-public String getStudentById(int studentId) {
-    SQLiteDatabase db = this.getReadableDatabase();
-    Cursor cursor = db.query(
-        TABLE_STUDENTS,
-        null,                                           // null = select all columns
-        COL_ID + " = ?",                               // selection (WHERE clause)
-        new String[]{String.valueOf(studentId)},        // selectionArgs
-        null, null, null
-    );
-
-    String result = "Not found";
-    if (cursor != null && cursor.moveToFirst()) {
-        result = cursor.getString(cursor.getColumnIndexOrThrow(COL_NAME));
-        cursor.close();
+    public int renameStudent(long id, String name) {
+        ContentValues values = new ContentValues();
+        values.put("name", requireName(name));
+        return getWritableDatabase().update(
+            "students", values, "id = ?", new String[]{String.valueOf(id)});
     }
-    db.close();
-    return result;
-}
-```
 
-#### U - Update (UPDATE)
+    public int deleteStudent(long id) {
+        return getWritableDatabase().delete(
+            "students", "id = ?", new String[]{String.valueOf(id)});
+    }
 
-Use `SQLiteDatabase.update()`.
-
-```java
-public int updateStudent(int studentId, String newName, float newMarks) {
-    SQLiteDatabase db = this.getWritableDatabase();
-    ContentValues values = new ContentValues();
-    values.put(COL_NAME,  newName);
-    values.put(COL_MARKS, newMarks);
-
-    // update() returns the number of rows affected
-    int rowsAffected = db.update(
-        TABLE_STUDENTS,
-        values,
-        COL_ID + " = ?",
-        new String[]{String.valueOf(studentId)}
-    );
-    db.close();
-    return rowsAffected;
-}
-```
-
-#### D - Delete (DELETE)
-
-Use `SQLiteDatabase.delete()`.
-
-```java
-public int deleteStudent(int studentId) {
-    SQLiteDatabase db = this.getWritableDatabase();
-
-    // delete() returns the number of rows deleted
-    int rowsDeleted = db.delete(
-        TABLE_STUDENTS,
-        COL_ID + " = ?",
-        new String[]{String.valueOf(studentId)}
-    );
-    db.close();
-    return rowsDeleted;
-}
-```
-
-### 5.3.4 Using rawQuery for Complex Queries
-
-For complex SQL that cannot be easily expressed using the `query()` method, use `rawQuery()`.
-
-```java
-public Cursor searchByDepartment(String dept) {
-    SQLiteDatabase db = this.getReadableDatabase();
-    String sql = "SELECT * FROM " + TABLE_STUDENTS +
-                 " WHERE " + COL_DEPARTMENT + " = ?" +
-                 " ORDER BY " + COL_MARKS + " DESC";
-    return db.rawQuery(sql, new String[]{dept});
-}
-```
-
-### 5.3.5 CRUD Data Flow Diagram
-
-```mermaid
-flowchart LR
-    A[Activity or<br/>Fragment] --> B{Operation Type}
-    B -->|INSERT| C[getWritableDatabase]
-    B -->|SELECT| D[getReadableDatabase]
-    B -->|UPDATE| C
-    B -->|DELETE| C
-    C --> E[ContentValues]
-    E -->|insert / update /<br/>delete| F[SQLiteDatabase]
-    D -->|query /<br/>rawQuery| G[Cursor]
-    F --> H[Returns row ID or<br/>count]
-    G --> I[moveToFirst /<br/>moveToNext]
-    I --> J[Read columns by<br/>index]
-    J --> K[cursor.close]
-    F --> L[db.close]
-    K --> L
-```
-
-### 5.3.6 Complete Activity Integration Example
-
-```java
-public class MainActivity extends AppCompatActivity {
-
-    DatabaseHelper dbHelper;
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_main);
-
-        dbHelper = new DatabaseHelper(this);
-
-        // INSERT
-        long id = dbHelper.insertStudent("Amit Kumar", 89.5f, "Computer Science");
-        Toast.makeText(this, "Inserted with ID: " + id, Toast.LENGTH_SHORT).show();
-
-        // READ ALL
-        List<String> students = dbHelper.getAllStudents();
-        for (String s : students) {
-            Log.d("DB_READ", s);
+    public List<String> listStudents() {
+        List<String> rows = new ArrayList<>();
+        try (Cursor c = getReadableDatabase().query(
+                "students", new String[]{"id", "name"},
+                null, null, null, null, "id ASC")) {
+            int idColumn = c.getColumnIndexOrThrow("id");
+            int nameColumn = c.getColumnIndexOrThrow("name");
+            while (c.moveToNext()) {
+                rows.add(c.getLong(idColumn) + ": " + c.getString(nameColumn));
+            }
         }
+        return rows;
+    }
 
-        // UPDATE
-        int updated = dbHelper.updateStudent((int) id, "Amit K. Sharma", 92.0f);
-        Log.d("DB_UPDATE", "Rows updated: " + updated);
-
-        // DELETE
-        int deleted = dbHelper.deleteStudent((int) id);
-        Log.d("DB_DELETE", "Rows deleted: " + deleted);
+    private static String requireName(String name) {
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("Name is required");
+        }
+        return name.trim();
     }
 }
 ```
 
----
+The `CHECK` constraint is a second boundary even if another caller bypasses the Java helper. `insertOrThrow` reports duplicate primary keys rather than silently replacing a row. `update` and `delete` return the number of affected rows: 0 means no matching ID. Placeholders and separate selection arguments avoid concatenating an untrusted ID into SQL. In this example the ID is already a `long`; for user text, validate before parsing. A real schema change requires a migration in `onUpgrade`, not dropping the table to make a demo pass.
 
-## 5.4 ContentProviders
+### 5.3.3 Creating, Opening and Closing databases
 
-A ==ContentProvider== manages access to a central repository of data. It is one of the four fundamental Android application components (along with Activity, Service, and BroadcastReceiver). ContentProviders are the standard mechanism for sharing data between different applications.
+Constructing `StudentDb` does not necessarily open the file. The first `getWritableDatabase()` or `getReadableDatabase()` opens it and invokes `onCreate` if the database does not exist. Future opens may reuse a cached connection. Close the helper when its owning component is done; always close each Cursor, as the try-with-resources block does. Opening/upgrading can be slow, so call the CRUD methods on a background executor rather than the main UI thread. On a new app install the schema is version 1; upgrading an existing user's data needs an explicit migration plan.
 
-### 5.4.1 When to Use a ContentProvider
+### 5.3.4 Insert, Update, Delete operations in database
 
-> [!tip]
-> Use a ContentProvider when:
-> - You want to share your app's data with other applications.
-> - You want to provide a search suggestion in the system search dialog.
-> - You need to copy complex data or files from your app to another.
->
-> For data used only within your own app, SQLiteDatabase directly (or Room) is simpler and sufficient.
+Start with an empty table. `insertStudent(7, "Asha")` returns row ID 7; repeating ID 7 throws a constraint exception. `renameStudent(7, "Asha P.")` returns 1, while `renameStudent(99, "Nobody")` returns 0. `deleteStudent(7)` returns 1, and calling it again returns 0. These are distinct outcomes; do not report “saved” when an operation affected no row.
 
-### 5.4.2 ContentProvider Architecture
+In an Activity, run the operation on a background executor, catch database/validation errors, then post a result back to the UI thread for a Toast or persistent error. The helper above is teaching code reviewed against API documentation; it has **not been built or run** on an Android device in this repository.
 
-```mermaid
-flowchart TD
-    A[Client Application] -->|ContentResolver| B["content://authority/path"]
-    B --> C[ContentProvider]
-    C --> D[SQLiteDatabase or other data<br/>source]
-    D --> C
-    C -->|Cursor| A
-```
+### 5.3.5 Fetching data from database
 
-The client never directly accesses the ContentProvider. Instead, it uses a ==ContentResolver== object to interact with the provider through a ==content URI==.
+`listStudents()` queries `id` and `name`, sorts by `id ASC`, and advances the Cursor with `moveToNext()`. After inserting (7, Asha) and (3, Bela), expected output is `["3: Bela", "7: Asha"]`. An empty table returns an empty list, not `null`. If a query uses a `WHERE` clause, use `?` placeholders and selection arguments. Never assume a Cursor initially points to the first row: you must move it.
 
-### 5.4.3 Content URI Structure
+## Problems, common mistakes and mastery
 
-```
-content://com.example.app.provider/students/1
-   |              |                    |     |
-scheme       authority              path   ID
-```
+1. Modify the helper to fetch exactly one student by ID. Return an explicit “not found” result and close the Cursor in every path.
+2. Add a nonempty course column. Write an `onUpgrade` migration from version 1 to 2 that preserves existing rows, then test both fresh-install and upgrade paths.
+3. Explain why a long database query in an Activity click handler can freeze the screen.
+4. Compare a private SQLite table with an exported ContentProvider. Which boundary controls access by other apps?
 
-- `content://` - scheme (always this for ContentProviders)
-- `authority` - unique identifier for the provider (typically the package name + `.provider`)
-- `path` - the table or data type
-- `id` - optional, specifies a single row
+Do not confuse a Service with a worker thread, assume `onReceive` stays active, put raw values into SQL strings, leave cursors open, or delete user data during a schema upgrade. Mastery means you can trace each component's lifetime and predict the exact CRUD outcomes above.
 
-### 5.4.4 Abstract Methods to Override
+## Quick revision and references
 
-When creating a ContentProvider, you must override six abstract methods:
-
-| Method | Description |
-|---|---|
-| `onCreate()` | Initialize the provider. Return `true` if successful. |
-| `query()` | Return a `Cursor` for the requested data. |
-| `insert()` | Insert new data. Return the URI of the new row. |
-| `update()` | Update existing data. Return the number of rows affected. |
-| `delete()` | Delete data. Return the number of rows deleted. |
-| `getType()` | Return the MIME type for the given URI. |
-
-### 5.4.5 Declaring a ContentProvider in AndroidManifest.xml
-
-```xml
-<provider
-    android:name=".StudentProvider"
-    android:authorities="com.example.myapp.provider"
-    android:exported="false" />
-```
-
-> [!note]
-> Setting `android:exported="false"` ensures only your own app can access the provider. Set it to `true` only when you intentionally want to share data with other apps.
-
-### 5.4.6 Accessing Built-in ContentProviders
-
-Android ships with several built-in ContentProviders (Contacts, CallLog, Calendar, MediaStore). Here is an example of reading contacts:
-
-```java
-// Permission required in AndroidManifest.xml: android.permission.READ_CONTACTS
-// Runtime permission also required on API 23+
-
-ContentResolver resolver = getContentResolver();
-Cursor cursor = resolver.query(
-    ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
-    new String[]{
-        ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
-        ContactsContract.CommonDataKinds.Phone.NUMBER
-    },
-    null, null,
-    ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME + " ASC"
-);
-
-if (cursor != null) {
-    while (cursor.moveToNext()) {
-        String name   = cursor.getString(0);
-        String number = cursor.getString(1);
-        Log.d("Contacts", name + ": " + number);
-    }
-    cursor.close();
-}
-```
-
----
-
-## 5.5 Choosing the Right Storage Mechanism
-
-```mermaid
-flowchart LR
-    A{What kind of data?} --> B[Small key-value pairs<br/>e.g. user settings]
-    A --> C[Structured or relational<br/>data]
-    A --> D[Files, images,<br/>documents]
-    A --> E[Share data with other<br/>apps]
-    B --> F[SharedPreferences]
-    C --> G{Used only in<br/>your app?}
-    G -->|Yes| H[SQLite or Room]
-    G -->|No| I[ContentProvider]
-    D --> J{Private to app?}
-    J -->|Yes| K[Internal Storage]
-    J -->|No| L[External Storage or<br/>MediaStore]
-    E --> I
-```
-
----
-
-## Interview Questions
-
-> [!question] Q1. What is SharedPreferences and what types of data can it store?
-> **Answer:** SharedPreferences is an Android API that provides a persistent storage mechanism for small amounts of primitive data in key-value pairs. It stores data as an XML file in the app's private directory. It supports the following types: `String`, `int`, `float`, `boolean`, `long`, and `Set<String>`. It is ideal for storing application settings, user preferences, login states, and similar lightweight data. It should not be used for large datasets or complex structured data.
-
-> [!question] Q2. What is the difference between `apply()` and `commit()` in SharedPreferences.Editor?
-> **Answer:**
-> - `apply()` - Writes changes to the in-memory cache immediately and schedules the disk write asynchronously. It does not return a value. It is non-blocking and should be used on the main thread.
-> - `commit()` - Writes changes synchronously to both the in-memory cache and the disk. It returns a `boolean` indicating success or failure. Since it is a blocking call, using it on the main thread can cause UI jank or ANR errors.
->
-> Best practice: Use `apply()` unless you specifically need the success/failure return value.
-
-> [!question] Q3. What is SQLiteOpenHelper? Explain its key methods.
-> **Answer:** `SQLiteOpenHelper` is an abstract helper class in Android used to manage database creation and version management. You subclass it and provide implementations for:
-> - **`onCreate(SQLiteDatabase db)`**: Called when the database is created for the first time. You execute your `CREATE TABLE` statements here.
-> - **`onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion)`**: Called when the database version number is incremented. You handle schema migrations here.
-> - **`getReadableDatabase()`**: Opens the database for reading. Returns a `SQLiteDatabase` object.
-> - **`getWritableDatabase()`**: Opens the database for reading and writing.
-
-> [!question] Q4. What is a Cursor in Android SQLite? How do you iterate over query results?
-> **Answer:** A `Cursor` is an interface that provides random read-write access to the result set returned by a database query. It acts as a pointer into the result set of rows. Key methods: `moveToFirst()`, `moveToNext()`, `getInt()`, `getString()`, `getColumnIndexOrThrow()`, `close()`. Always call `cursor.close()` after use to prevent memory leaks.
-
-> [!question] Q5. What is a ContentProvider? When would you use one instead of SQLite directly?
-> **Answer:** A ContentProvider is an Android application component that manages access to a central repository of data and provides a standard interface for sharing that data across application boundaries. Use ContentProvider when you need to share data with other apps or integrate with Android system features. Use SQLite directly (or Room) when the data is consumed only within your own application, as ContentProviders add significant boilerplate overhead.
-
----
-
-## Revision Summary
-
-> [!summary]
-> **Unit 5 Key Points:**
->
-> **SharedPreferences:**
-> - Stores key-value pairs as an XML file in app-private storage.
-> - Use `getSharedPreferences(name, MODE_PRIVATE)` to obtain an instance.
-> - Write with `Editor.put*()` then `apply()` (async) or `commit()` (sync).
-> - Read with `prefs.get*(key, defaultValue)`.
->
-> **SQLite with SQLiteOpenHelper:**
-> - Subclass `SQLiteOpenHelper`; override `onCreate()` and `onUpgrade()`.
-> - `onCreate()` runs once on first launch; `onUpgrade()` runs on version bump.
-> - Use `ContentValues` for INSERT and UPDATE.
-> - Use `Cursor` to read query results; always call `cursor.close()`.
-> - Return values: `insert()` returns row ID, `update()` and `delete()` return rows affected.
->
-> **ContentProvider:**
-> - Used to share data across applications.
-> - Client uses `ContentResolver` with a content URI.
-> - Must declare in `AndroidManifest.xml` with an `authority`.
-> - Override six abstract methods: `onCreate`, `query`, `insert`, `update`, `delete`, `getType`.
-
----
-
-[[Unit-4]] | [[Revision]] | [[Important-Questions]]
+Four components: Activity, Service, Receiver, Provider. Service creation/start/bind/stop are distinct; a receiver has a short `onReceive` window. SQLiteOpenHelper creates/versions, SQLiteDatabase reads/writes, ContentValues supplies fields, Cursor reads rows. [Android components](https://developer.android.com/guide/components/fundamentals) · [Services](https://developer.android.com/develop/background-work/services) · [Broadcasts](https://developer.android.com/develop/background-work/background-tasks/broadcasts) · [Content providers](https://developer.android.com/guide/topics/providers/content-provider-basics) · [SQLite](https://developer.android.com/training/data-storage/sqlite). [[02-Semester-VI/CS-357-MJ-T-Android-Programming/Unit-4|Previous]] · [[02-Semester-VI/CS-357-MJ-T-Android-Programming/Syllabus|Syllabus]] · [[04-Labs/Semester-VI/CS-358-MJ-P/Lab-Overview|Practical]]

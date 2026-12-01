@@ -1,101 +1,57 @@
 ---
-title: "CS-351 Advanced Java Revision"
-tags: [cs-351, advanced-java, java-ee, jdbc, spring, semester-vi, revision]
-subject_code: CS-351-MJ-T
+title: "Advanced Java revision"
+subject: "Advanced Java"
+subject_code: "CS-351-MJ-T"
+semester: VI
 type: revision
+tags: [semester-vi, advanced-java, revision]
+content_status: in-progress
+study_status: not-started
 ---
 
-[[00-Dashboard/Home|Home]] | [[02-Semester-VI/Semester-VI-Dashboard|Semester VI]] | [[Overview]] | [[Syllabus]] | [[Unit-1]] | [[Unit-2]] | [[Unit-3]] | [[Unit-4]] | [[Unit-5]] | [[Important-Questions|Imp. Qs]] | [[Revision]] | [[Interview-Prep]]
+# Advanced Java — revision
 
-# Advanced Java - Quick Revision Summary
+This is a recall aid for the five official chapters. Read the linked chapter when you cannot explain *why* a rule holds. The official syllabus specifies 15 internal + 35 external marks; it does not provide a verified question-paper pattern here.
 
-> [!tip] How to use this guide
-> Review this page for a rapid recall of Collections, Multithreading, JDBC, Servlets/JSP, and Spring Boot concepts before your exam.
+## 1. Collections — [[02-Semester-VI/CS-351-MJ-T-Advanced-Java/Unit-1|full explanation]]
 
----
+`List` preserves sequence and permits duplicates. `Set` does not permit duplicate elements. `Map` associates unique keys with values and does **not** extend `Collection`. `ArrayList` gives constant-time indexed access but middle insertion shifts elements. `LinkedList` traverses to an arbitrary index; insertion is constant time only when position/node is already reached. `HashSet`/`HashMap` do not promise iteration order; `TreeSet`/`TreeMap` sort by natural order or a supplied comparator. `Hashtable` is a legacy synchronized map that rejects null keys and values.
 
-## 1. Collections Framework
+`Iterator`: `hasNext`, `next`, optional `remove`. `ListIterator`: additionally traverses backward; begin at `list.listIterator(list.size())` to see elements in reverse. `Comparator.compare(a,b)` should use `Integer.compare(a.marks(),b.marks())` for integer fields; subtraction can overflow. An `Enumeration` is a legacy forward-only traversal interface.
 
-The Collections Framework provides a unified architecture for storing and manipulating a group of objects.
+## 2. Multithreading — [[02-Semester-VI/CS-351-MJ-T-Advanced-Java/Unit-2|full explanation]]
 
-| Interface | Key Classes | Properties |
-|---|---|---|
-| **List** | `ArrayList`, `LinkedList` | Ordered collection. Allows duplicates. Index-based access. `ArrayList` is faster for read, `LinkedList` for insertion/deletion. |
-| **Set** | `HashSet`, `TreeSet` | Unordered collection. **No duplicates allowed**. `TreeSet` maintains sorted order. |
-| **Map** | `HashMap`, `TreeMap` | Key-Value pairs. **Keys must be unique**, values can be duplicate. `TreeMap` sorts by key. (Map does NOT extend Collection interface). |
+A thread is an execution path in a process. `start()` schedules a new thread; calling `run()` directly is an ordinary method call. Java's `Thread.State` values are `NEW`, `RUNNABLE`, `BLOCKED`, `WAITING`, `TIMED_WAITING`, and `TERMINATED`; **RUNNING is not a separate enum value**. Priority is a scheduler hint, not a promise of order.
 
-**Iterators:** Used to traverse collections. `Iterator` works for all collections (forward only). `ListIterator` works only for Lists (forward and backward).
+For a shared counter, `count++` is read → add → write; `synchronized` on the same monitor makes the critical section mutually exclusive and gives visibility at monitor boundaries. `wait()` releases that monitor and must be inside its synchronized region. Recheck the condition in a `while` loop after waking; `notifyAll()` is safer when different conditions share a monitor. `sleep()` does not release the lock. Restore interruption or propagate it.
 
----
+## 3. Database Programming — [[02-Semester-VI/CS-351-MJ-T-Advanced-Java/Unit-3|full explanation]]
 
-## 2. Multithreading
+App → JDBC interfaces → driver → database. Driver types 1/2/3/4 translate through ODBC/native client/middleware/direct DB protocol respectively; pgJDBC is Type 4. `PreparedStatement` binds values with `?`, so input cannot change SQL structure. `executeQuery()` returns a `ResultSet`; `executeUpdate()` returns an update count. ResultSet cursor starts before row 1; call `next()` first. `TYPE_SCROLL_INSENSITIVE` permits backward movement when supported; `CONCUR_UPDATABLE` requests updates but driver/query may refuse. Close `ResultSet`, statement and connection with try-with-resources. Do not hardcode database credentials.
 
-A thread is a lightweight sub-process. Multithreading maximizes CPU utilization.
+## 4. Servlets and JSP — [[02-Semester-VI/CS-351-MJ-T-Advanced-Java/Unit-4|full explanation]]
 
-### Creating Threads
-1. **Extend `Thread` class:** Override `run()`. Call `start()` to execute.
-2. **Implement `Runnable` interface:** Implement `run()`. Pass instance to a `Thread` constructor and call `start()`. (Preferred method as it allows extending another class).
+```text
+Servlet interface → GenericServlet → HttpServlet → your servlet
+container: instantiate → init once → service per request → destroy
+```
 
-### Thread Lifecycle
-New $\rightarrow$ Runnable $\rightarrow$ Running $\rightarrow$ Waiting/Blocked $\rightarrow$ Terminated (Dead)
+`HttpServlet.service` dispatches GET to `doGet` and POST to `doPost`. The browser sends form fields under their `name` attributes; `getParameter` may return null. POST does not encrypt data: HTTPS is required. Bind database input in `PreparedStatement` and encode untrusted output for its context. A forward keeps the request and attributes; a redirect triggers a new browser request.
 
-### Synchronization
-Prevents thread interference and memory consistency errors. The `synchronized` keyword ensures that only one thread can execute a block of code or a method on an object at a given time.
+Authorization reads server-trusted identity and role, never a hidden field or unsigned client cookie. URL rewriting carries an ID in links; hidden fields travel only with their form; cookies travel in request headers; `HttpSession` keeps data server-side but needs a browser-carried identifier. JSP is translated/compiled into a servlet. Implicit objects: `request`, `response`, `out`, `session`, `application`, `config`, `pageContext`, `page`, and `exception` (error page only). `<%! ... %>` declares a servlet member, `<% ... %>` is request code, `<%= ... %>` outputs an expression, `<%-- ... --%>` is a JSP comment. A member counter can race across requests.
 
-### Inter-thread Communication
-Uses `wait()`, `notify()`, and `notifyAll()` methods from the `Object` class. Must be called from within a synchronized context.
+## 5. Spring Boot and REST API — [[02-Semester-VI/CS-351-MJ-T-Advanced-Java/Unit-5|full explanation]]
 
----
+Spring's IoC container creates/manages beans; dependency injection passes required collaborators, preferably through constructors. Spring Boot chooses configuration from dependencies and properties; it is built on Spring, not a replacement for it. MVC: controller accepts request, service applies rules, repository accesses data, view or response represents result. JPA maps entities; Spring Data JPA can implement repository methods. `@RestController` writes method results to the response body; `@Controller` typically resolves a view unless `@ResponseBody` is added. A REST API should distinguish successful reads/creates from invalid input and missing resources using appropriate HTTP statuses. ORM/Hibernate details beyond the official 5.1–5.7 are supplementary.
 
-## 3. JDBC (Java Database Connectivity)
+## Rapid recall
 
-JDBC is an API used to connect and execute queries with a database.
+1. Why is `Map` outside the `Collection` hierarchy?
+2. What state can a sleeping Java thread have? Does it release a monitor?
+3. Why does `PreparedStatement` prevent data from changing SQL syntax?
+4. Which session technique exposes an ID in a URL?
+5. What happens to a request attribute after redirect?
+6. Why can `<%! int visits; %>` race?
+7. What does the IoC container inject, and where does a REST controller write its result?
 
-### 5 Steps to Connect to Database
-1. **Load/Register Driver:** `Class.forName("com.mysql.cj.jdbc.Driver");`
-2. **Establish Connection:** `Connection con = DriverManager.getConnection(url, user, pass);`
-3. **Create Statement:** `Statement st = con.createStatement();`
-4. **Execute Query:** `ResultSet rs = st.executeQuery("SELECT * FROM EMP");` (For SELECT) or `st.executeUpdate()` (For INSERT/UPDATE/DELETE).
-5. **Close Connection:** `con.close();`
-
-### Statement Types
-- `Statement`: Used for general-purpose access, static SQL at runtime.
-- `PreparedStatement`: Used when you plan to use the SQL statement many times. Accepts parameterized SQL (`?`). Prevents SQL Injection.
-- `CallableStatement`: Used to access stored procedures in the database.
-
----
-
-## 4. Servlets and JSP
-
-### Servlets
-Java programs that run on a web server, handling client requests and generating dynamic responses.
-- **Lifecycle:** `init()` (called once) $\rightarrow$ `service()` (called per request, dispatches to `doGet`/`doPost`) $\rightarrow$ `destroy()` (called once on shutdown).
-- **Session Tracking:** Mechanism to maintain state across multiple requests. Techniques: Cookies, Hidden Form Fields, URL Rewriting, `HttpSession`.
-
-### JSP (JavaServer Pages)
-A technology to create dynamic web pages using HTML interspersed with Java code. JSPs are translated into Servlets at runtime.
-- **Directives:** `<%@ ... %>` (page, include, taglib)
-- **Scriptlets:** `<% ... %>` (Java code)
-- **Expressions:** `<%= ... %>` (Evaluates and outputs to client)
-- **Declarations:** `<%! ... %>` (Declares class-level variables/methods)
-- **Implicit Objects:** `request`, `response`, `out`, `session`, `application`, `config`, `pageContext`, `page`, `exception`.
-
----
-
-## 5. Spring Boot
-
-Spring Boot makes it easy to create stand-alone, production-grade Spring-based applications that you can "just run". It eliminates boilerplate configuration.
-
-- **`@SpringBootApplication`:** A convenience annotation that adds:
-  - `@Configuration`: Tags class as a source of bean definitions.
-  - `@EnableAutoConfiguration`: Tells Spring Boot to start adding beans based on classpath settings.
-  - `@ComponentScan`: Tells Spring to look for other components, configurations, and services in the specified package.
-- **MVC Architecture:**
-  - **Model:** Data and business logic (Entities, Repositories).
-  - **View:** UI (Thymeleaf, React/Angular if acting as REST API).
-  - **Controller:** Handles requests, processes them via Services, and returns response (`@RestController`, `@GetMapping`, `@PostMapping`).
-- **Spring Data JPA:** Simplifies data access layer. You just create an interface extending `JpaRepository` to get full CRUD operations without writing SQL.
-
----
-
-[[02-Semester-VI/CS-351-MJ-T-Advanced-Java/Interview-Prep|Interview Prep]] | [[02-Semester-VI/CS-351-MJ-T-Advanced-Java/Unit-1|Unit 1]]
+[[02-Semester-VI/CS-351-MJ-T-Advanced-Java/Important-Questions|Practice questions]] · [[02-Semester-VI/CS-351-MJ-T-Advanced-Java/Overview|Overview]]

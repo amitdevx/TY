@@ -1,176 +1,131 @@
 ---
-title: "Assignment 2 - Activities & Intents"
-course: "CS-358-MJ-P"
-subject: "CS-357 Android Programming"
-tags: [android, assignment, activities, intents]
+title: "CS-358 Assignment 2 — activity, layout and intent"
+subject_code: "CS-358-MJ-P"
+semester: VI
+assignment: 2
+slots: 2
+type: practical
+content_status: in-progress
+study_status: not-started
+tags: [semester-vi, android, practical]
 ---
-[[00-Dashboard/Home|Home]] | [[04-Labs/Labs-Dashboard|Labs]] | [[Lab-Overview|Overview]]
 
-# Assignment 2: Activities & Intents
+# Assignment 2 — Activity, Layout and Intent
 
-## 1. Aim / Problem Statement
-Create an application with two Activities. The first Activity should collect a user's name and message. Upon clicking a button, navigate to the second Activity using an Explicit Intent, passing the collected data, and display it on the second screen.
+**Official title/allocation:** Activity, Layout and Intent, two slots (SPPU PDF p. 71). Aim: build two Java/XML screens, navigate using an explicit intent, and pass validated input. Revise [[02-Semester-VI/CS-357-MJ-T-Android-Programming/Unit-3|Chapter 3]]. Use the Android Studio Java/Views project from Assignment 1; code below assumes package `com.example.twoscreens`. If your generated package differs, change both Java package lines.
 
-## 2. Theory & Concept
-### Activity
-An `Activity` represents a single screen with a user interface. An application usually consists of multiple activities loosely bound to each other.
+## Design
 
-### Intent
-An `Intent` is an object that provides runtime binding between separate components (like two activities). 
-- **Explicit Intent**: Specifies the exact class name of the component to start. Used to navigate within the same application.
-- **Passing Data**: Data can be attached to an Intent using `putExtra(key, value)`. The target activity retrieves this data using `getIntent().getStringExtra(key)`.
+Screen 1 asks for a student name; the button rejects blank input, then sends a `name` extra to Screen 2. Screen 2 displays it. The sender knows the target Activity, so an **explicit** intent is appropriate. The second Activity is internal and remains unexported.
 
-## 3. Fully Solved Code
+## Complete implementation
 
-### Activity 1 XML (`res/layout/activity_main.xml`)
+`res/layout/activity_main.xml`:
+
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="20dp"
-    android:gravity="center">
-
-    <EditText
-        android:id="@+id/etUsername"
+    android:padding="24dp">
+    <EditText android:id="@+id/name"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Enter your name" />
-
-    <EditText
-        android:id="@+id/etMessage"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="Enter a message"
-        android:layout_marginTop="10dp" />
-
-    <Button
-        android:id="@+id/btnSend"
+        android:hint="Student name"
+        android:inputType="textPersonName" />
+    <Button android:id="@+id/open"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Send to Next Screen"
-        android:layout_marginTop="20dp"/>
-
+        android:text="Open greeting" />
 </LinearLayout>
 ```
 
-### Activity 1 Java (`MainActivity.java`)
-```java
-package com.example.intentapp;
+`MainActivity.java`:
 
+```java
+package com.example.twoscreens;
+
+import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
-import androidx.appcompat.app.AppCompatActivity;
 
-public class MainActivity extends AppCompatActivity {
-
-    private EditText etUsername, etMessage;
-    private Button btnSend;
-
+public class MainActivity extends Activity {
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
         setContentView(R.layout.activity_main);
-
-        etUsername = findViewById(R.id.etUsername);
-        etMessage = findViewById(R.id.etMessage);
-        btnSend = findViewById(R.id.btnSend);
-
-        btnSend.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                String name = etUsername.getText().toString();
-                String msg = etMessage.getText().toString();
-
-                // Create Explicit Intent
-                Intent intent = new Intent(MainActivity.this, SecondActivity.class);
-                
-                // Attach Data
-                intent.putExtra("USER_NAME", name);
-                intent.putExtra("USER_MSG", msg);
-                
-                // Start the second activity
-                startActivity(intent);
+        EditText input = findViewById(R.id.name);
+        Button open = findViewById(R.id.open);
+        open.setOnClickListener(view -> {
+            String name = input.getText().toString().trim();
+            if (name.isEmpty()) {
+                input.setError("Enter a name");
+                return;
             }
+            Intent intent = new Intent(this, GreetingActivity.class);
+            intent.putExtra("name", name);
+            startActivity(intent);
         });
     }
 }
 ```
 
-### Activity 2 XML (`res/layout/activity_second.xml`)
+`res/layout/activity_greeting.xml`:
+
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="20dp"
-    android:gravity="center">
-
-    <TextView
-        android:id="@+id/tvGreeting"
+    android:gravity="center"
+    android:orientation="vertical">
+    <TextView android:id="@+id/greeting"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textSize="22sp"
-        android:textStyle="bold" />
-
-    <TextView
-        android:id="@+id/tvDisplayMessage"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:textSize="18sp"
-        android:layout_marginTop="20dp" />
-
+        android:text="Greeting" />
 </LinearLayout>
 ```
 
-### Activity 2 Java (`SecondActivity.java`)
-```java
-package com.example.intentapp;
+`GreetingActivity.java`:
 
-import android.content.Intent;
+```java
+package com.example.twoscreens;
+
+import android.app.Activity;
 import android.os.Bundle;
 import android.widget.TextView;
-import androidx.appcompat.app.AppCompatActivity;
 
-public class SecondActivity extends AppCompatActivity {
-
-    private TextView tvGreeting, tvDisplayMessage;
-
+public class GreetingActivity extends Activity {
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_second);
-
-        tvGreeting = findViewById(R.id.tvGreeting);
-        tvDisplayMessage = findViewById(R.id.tvDisplayMessage);
-
-        // Retrieve Intent and Data
-        Intent incomingIntent = getIntent();
-        if(incomingIntent != null) {
-            String name = incomingIntent.getStringExtra("USER_NAME");
-            String msg = incomingIntent.getStringExtra("USER_MSG");
-
-            // Display Data
-            tvGreeting.setText("Hello, " + (name != null ? name : "Guest") + "!");
-            tvDisplayMessage.setText("Your message: " + (msg != null ? msg : "No message."));
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        setContentView(R.layout.activity_greeting);
+        String name = getIntent().getStringExtra("name");
+        TextView greeting = findViewById(R.id.greeting);
+        if (name == null || name.trim().isEmpty()) {
+            greeting.setText("No student name supplied");
+        } else {
+            greeting.setText("Hello, " + name.trim() + "!");
         }
     }
 }
 ```
 
-*Note: Do not forget to declare `SecondActivity` in `AndroidManifest.xml`.*
+Keep the generated launcher declaration and add this child under `<application>` in `AndroidManifest.xml`:
+
 ```xml
-<activity android:name=".SecondActivity" />
+<activity android:name=".GreetingActivity" android:exported="false" />
 ```
 
-## 4. Expected Output
-1. The app starts on `MainActivity`.
-2. The user types "Alice" in the Name field and "Welcome to Android!" in the Message field.
-3. Upon clicking "Send to Next Screen", `MainActivity` pauses and `SecondActivity` is launched.
-4. `SecondActivity` displays "Hello, Alice!" and "Your message: Welcome to Android!".
-5. Pressing the physical back button returns the user to `MainActivity`.
+## Execution, expected output and tests
+
+Build/run. Empty input should show an inline error and stay on Screen 1. Input `Asha` should show “Hello, Asha!” on Screen 2. Back should return to Screen 1. The receiving Activity checks for a missing extra because another launch path or future code could omit it. This is expected behavior; the code has **not been built or run** here.
+
+If tapping crashes, check the second Activity's manifest declaration, package names and layout ID. If the text is blank, check the extra key `name` on both sides. Never use intent extras as trusted authorization data.
+
+## Viva, conclusion and references
+
+**Q:** Why explicit? **A:** The sender knows the internal target class. **Q:** What is an Activity? **A:** A system-managed interactive component with lifecycle callbacks. **Q:** Does `putExtra` automatically persist data? **A:** No; it passes data with this intent. [Activities](https://developer.android.com/guide/components/activities/intro-activities) · [Intents](https://developer.android.com/guide/components/intents-filters) · [[04-Labs/Semester-VI/CS-358-MJ-P/Lab-Overview|Lab map]].

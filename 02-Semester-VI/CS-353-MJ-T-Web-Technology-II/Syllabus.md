@@ -1,161 +1,77 @@
 ---
-title: "CS-353 Web Technology II - Syllabus"
-subject: "Web Technology II"
+title: "Web Technology-II — official syllabus"
+subject: "Web Technology-II"
 subject_code: "CS-353-MJ-T"
 semester: VI
-year: "TY B.Sc. CS"
-type: Major Theory
-tags:
-  - semester-vi
-  - web-technology-ii
-  - syllabus
-created: 2026-06-16
-updated: 2026-06-16
+credits: 2
+hours: 30
+type: syllabus
+content_status: syllabus-checked
+study_status: not-started
+tags: [semester-vi, web-technology-ii, syllabus]
 ---
 
-[[00-Dashboard/Home|Home]] | [[02-Semester-VI/Semester-VI-Dashboard|Semester VI]] | [[Overview]] | [[Syllabus]] | [[Unit-1]] | [[Unit-2]] | [[Unit-3]] | [[Unit-4]] | [[Unit-5]] | [[Important-Questions|Imp. Qs]] | [[Revision]] | [[Interview-Prep]]
+# CS-353-MJ-T — Web Technology-II syllabus
 
+Source: SPPU, *T.Y.B.Sc. (Computer Science)_02072026.pdf*, PDF pp. 56–57. Major core, 2 theory hours/week, 2 credits, 15 internal + 35 university marks. Official hours: **4 + 6 + 10 + 7 + 3 = 30**. The backend stack is PostgreSQL, Node.js and Express; frontend is React.
 
-# CS-353 Web Technology II - Syllabus
+## Official course outcomes
 
-> [!note] Course Details
-> **Subject Code:** CS-353-MJ-T | **Type:** Major Theory
-> **Semester:** VI | **Program:** TY B.Sc. Computer Science
-> **Total Hours:** ~30 Hours Theory
+- CO1: Implement secure and optimized PostgreSQL connectivity.
+- CO2: Design REST APIs in Express using MVC and documentation standards.
+- CO3: Develop React components and hooks with backend API integration.
+- CO4: Analyze and implement authentication and authorization with sessions, cookies and JWT.
 
----
+## Chapter 1 — Database Connectivity (4 hours, PDF p. 56)
 
-## Chapter-wise Syllabus
+- [ ] **1.1** PostgreSQL Integration — installing PostgreSQL and `pg` module, establishing a database connection
+- [ ] **1.2** Performance and Security — connection pooling, parameterized queries, environment variables configuration, SQL injection prevention techniques
 
-### Chapter 1: Database Connectivity *(4 Hours)*
+[[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Unit-1|Teaching note]].
 
-> [!note] Unit 1 → [[Unit-1|See detailed notes]]
+## Chapter 2 — CRUD Operations and REST API (6 hours, PDF pp. 56–57)
 
-| Topic | Sub-topics |
-|-------|-----------|
-| PostgreSQL Integration | Installation, `pg` module setup, basic connection |
-| Connection Pooling | `Pool` class, pool configuration, lifecycle |
-| Parameterized Queries | Placeholder syntax (`$1, $2`), prepared statements |
-| Environment Variables | `dotenv` package, `.env` file, `process.env` |
-| SQL Injection Prevention | Why it matters, parameterization as defense |
+- [ ] **2.1** REST Architecture — REST principles and resource design, HTTP methods and status codes
+- [ ] **2.2** Express Framework Structure — routing and middleware, MVC architectural overview
+- [ ] **2.3** CRUD Implementation — Create, Read, Update, Delete APIs; pagination and filtering techniques
+- [ ] **2.4** API Documentation — Postman collections, Swagger/OpenAPI basics
 
----
+[[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Unit-2|Teaching note]].
 
-### Chapter 2: CRUD Operations and REST API *(6 Hours)*
+## Chapter 3 — Introduction to React (10 hours, PDF p. 57)
 
-> [!note] Unit 2 → [[Unit-2|See detailed notes]]
+- [ ] **3.1** React Fundamentals — components and JSX syntax, rendering flow and virtual DOM concept
+- [ ] **3.2** State Management — props vs state, updating UI dynamically
+- [ ] **3.3** React Hooks — `useState` for state handling, `useEffect` for lifecycle and API calls
+- [ ] **3.4** Integration and Routing — fetching backend APIs, basic client-side routing
 
-| Topic | Sub-topics |
-|-------|-----------|
-| REST Architecture | Principles, statelessness, resource design, URI conventions |
-| HTTP Methods & Status Codes | GET, POST, PUT, PATCH, DELETE; 2xx, 4xx, 5xx codes |
-| Express Framework | Installation, app setup, `app.listen()` |
-| Routing | `app.get/post/put/delete`, route parameters, query strings |
-| Middleware | Built-in, third-party, custom middleware, error handling |
-| MVC Overview | Model-View-Controller pattern in Express context |
-| CRUD Implementation | Create, Read, Update, Delete with PostgreSQL |
-| Pagination & Filtering | `LIMIT`, `OFFSET`, query-based filtering |
-| API Documentation | Postman (collections, environments), Swagger/OpenAPI |
+[[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Unit-3|Teaching note]].
 
----
+## Chapter 4 — Forms, Sessions and Cookies (7 hours, PDF p. 57)
 
-### Chapter 3: Introduction to React *(10 Hours)*
+- [ ] **4.1** Session Management — `express-session` configuration, session storage and lifecycle
+- [ ] **4.2** Cookies Handling — creating, reading and deleting cookies; Secure and HTTP-only flags
+- [ ] **4.3** Form Processing — server-side validation, login and logout workflow
+- [ ] **4.4** Authentication Models — session-based vs token-based comparison
 
-> [!note] Unit 3 → [[Unit-3|See detailed notes]]
+[[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Unit-4|Teaching note]].
 
-| Topic | Sub-topics |
-|-------|-----------|
-| React Fundamentals | What is React, why React, SPA concept |
-| Components | Functional vs class components, component tree |
-| JSX | Syntax, expressions, JSX rules, `React.createElement` |
-| Rendering | ReactDOM.render, conditional rendering, list rendering |
-| Virtual DOM | How it works, reconciliation, diffing algorithm |
-| Props | Passing data down, prop types, default props |
-| State | `useState` hook, state updates, immutability |
-| Props vs State | Key differences, when to use which |
-| React Hooks | `useState`, `useEffect`, dependency array, cleanup |
-| API Fetching | `fetch()` / `axios` inside `useEffect` |
-| Client-side Routing | `react-router-dom`, `<BrowserRouter>`, `<Route>`, `<Link>` |
+## Chapter 5 — Authentication and Authorization (3 hours, PDF p. 57)
 
----
+- [ ] **5.1** Credential Security — password hashing using bcrypt, salting and verification
+- [ ] **5.2** Token-Based Authentication — JWT structure and lifecycle, token generation and validation
+- [ ] **5.3** Access Control — role-based authorization, middleware for protected routes
 
-### Chapter 4: Forms, Sessions and Cookies *(7 Hours)*
+[[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Unit-5|Teaching note]]. React forms beyond Chapter 4 and deployment are supplementary, not Chapter 5 content.
 
-> [!note] Unit 4 → [[Unit-4|See detailed notes]]
+## Official reference books (PDF p. 57)
 
-| Topic | Sub-topics |
-|-------|-----------|
-| Session Management | `express-session` setup, session store, session lifecycle |
-| Session Storage | Memory store (dev), Redis/DB store (prod) |
-| Cookies | Creating (`res.cookie`), reading (`req.cookies`), deleting |
-| Cookie Flags | `Secure`, `HttpOnly`, `SameSite`, `maxAge`/`expires` |
-| Form Processing | Handling form data (`express.urlencoded`), `req.body` |
-| Server-side Validation | Input validation, error messaging |
-| Login/Logout | Session-based login flow, `req.session.destroy()` |
-| Session vs Token | Comparison: stateful vs stateless authentication |
+1. E. Brown, *Web Development with Node and Express*, second edition, O’Reilly Media, 2019.
+2. M. Cantelon, M. Harter and M. Holowaychuk, *Node.js in Action*, second edition, Manning, 2017.
+3. A. Banks and E. Porcello, *Learning React*, second edition, O’Reilly Media, 2020.
+4. K. Simpson, *You Don’t Know JS: ES6 & Beyond*, O’Reilly Media, 2015.
+5. A. Wilkens, *Mastering PostgreSQL*, Packt Publishing, 2015 (bibliographic details as printed; verify the edition before purchase).
 
----
+## Navigation
 
-### Chapter 5: Authentication and Authorization *(3 Hours)*
-
-> [!note] Unit 5 → [[Unit-5|See detailed notes]]
-
-| Topic | Sub-topics |
-|-------|-----------|
-| Password Hashing | `bcrypt` library, hashing process |
-| Salting | What is salt, why salting, salt rounds |
-| Verification | `bcrypt.compare()`, timing-safe comparison |
-| JWT Structure | Header, Payload, Signature - base64url encoded |
-| JWT Lifecycle | Generation (`jwt.sign()`), validation (`jwt.verify()`), expiry |
-| Role-based Authorization | Roles in payload, role middleware |
-| Protected Routes | Middleware checking JWT/session before route handler |
-
----
-
-## Detailed Chapter Hours
-
-```mermaid
-pie title Hours Distribution
-    "Ch1: DB Connectivity" : 4
-    "Ch2: CRUD & REST API" : 6
-    "Ch3: React" : 10
-    "Ch4: Sessions & Cookies" : 7
-    "Ch5: Auth & Authorization" : 3
-```
-
----
-
-## Reference Books
-
-| # | Book Title | Author | Publisher |
-|---|-----------|--------|-----------|
-| 1 | Web Development with Node and Express (2nd ed.) | Ethan Brown | O'Reilly |
-| 2 | Node.js in Action | Cantelon, Harter, Holowaychuk, Rajlich | Manning |
-| 3 | Learning React (2nd ed.) | Alex Banks & Eve Porcello | O'Reilly |
-| 4 | You Don't Know JS (series) | Kyle Simpson | O'Reilly |
-| 5 | Mastering PostgreSQL | - | - |
-
----
-
-## Online Resources
-
-- **Node.js Docs:** https://nodejs.org/docs
-- **Express.js:** https://expressjs.com
-- **React Docs:** https://react.dev
-- **PostgreSQL Docs:** https://www.postgresql.org/docs
-- **JWT.io:** https://jwt.io
-- **Swagger/OpenAPI:** https://swagger.io
-
----
-
-## Related Notes
-
-- [[Overview|Subject Overview]]
-- [[Unit-1|Unit 1: Database Connectivity]]
-- [[Unit-2|Unit 2: CRUD & REST API]]
-- [[Unit-3|Unit 3: Introduction to React]]
-- [[Unit-4|Unit 4: Forms, Sessions & Cookies]]
-- [[Unit-5|Unit 5: Authentication & Authorization]]
-- [[Important-Questions]]
-- [[Revision]]
-- [[Interview-Prep]]
+[[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Overview|Overview]] · [[04-Labs/Semester-VI/CS-356-MJ-P/Lab-Overview|Practical]] · [[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Revision|Revision]] · [[11-Tracking/Semester-VI-Coverage-Matrix|Coverage audit]]

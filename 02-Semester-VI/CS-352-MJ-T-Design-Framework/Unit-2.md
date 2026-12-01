@@ -1,542 +1,177 @@
 ---
-title: "Design Framework (Angular) - Unit 2: Components & Data Binding"
-subject: "CS-352-MJ-T"
-unit: 2
+title: "Understanding Components & Data Bindings"
+subject: "Design Framework"
+subject_code: "CS-352-MJ-T"
 semester: VI
-type: unit-note
-tags:
-  - angular
-  - components
-  - data-binding
-  - directives
-  - pipes
-  - lifecycle-hooks
-  - semester-vi
-aliases:
-  - "Angular Unit 2"
-  - "Angular Components"
-created: 2026-06-16
-updated: 2026-06-16
+unit: 2
 hours: 7
+type: unit-note
+tags: [semester-vi, angular, components, data-binding]
+content_status: in-progress
+study_status: not-started
 ---
 
-[[00-Dashboard/Home|Home]] | [[02-Semester-VI/Semester-VI-Dashboard|Semester VI]] | [[Overview]] | [[Syllabus]] | [[Unit-1]] | [[Unit-2]] | [[Unit-3]] | [[Unit-4]] | [[Unit-5]] | [[Important-Questions|Imp. Qs]] | [[Revision]] | [[Interview-Prep]]
+# Chapter 2 — Understanding Components & Data Bindings
 
+## Chapter overview and motivation
 
-# Unit 2 - Components & Data Binding
+A user interface needs a way to turn data into visible text and to turn user actions into state changes. Angular's **component** owns part of the screen, its **template** declares what to render, and **bindings** connect the two. This seven-hour chapter follows official 2.1–2.4 (SPPU PDF p. 54). The examples use standalone Angular; the NgModule syntax found in older projects is explained where the syllabus uses module-era terms. The earlier chapter is preserved as [[08-Resources/Design-Framework-Previous-Components-Binding-Notes-Supplementary|unreviewed supplementary material]].
 
-> [!important] Core Angular Unit
-> Components are the **fundamental building blocks** of Angular applications. This unit covers everything about creating, configuring, and communicating between components - the most heavily tested area in Angular exams and interviews.
+## Prerequisites, objectives and official checklist
 
-## Learning Objectives
+Revise TypeScript classes, functions and modules from [[02-Semester-VI/CS-352-MJ-T-Design-Framework/Unit-1|Chapter 1]], plus HTML elements, DOM properties and browser events. You should be able to create and run a component, trace parent-to-child data flow, predict lifecycle-hook order, distinguish the four bindings, and choose a directive or pipe for a display problem.
 
-- [ ] Use Angular CLI to create components and projects
-- [ ] Understand Angular project structure
-- [ ] Implement all four types of data binding
-- [ ] Use component lifecycle hooks appropriately
-- [ ] Apply structural and attribute directives
-- [ ] Transform data with built-in pipes
+- [ ] 2.1 Angular CLI: 2.1.1 `ng new`, `ng generate`, `ng build`, `ng serve`; 2.1.2 project structure
+- [ ] 2.2 Components and Templates: 2.2.1 creation/lifecycle (`ngOnInit`, `ngOnChanges`, `ngOnDestroy`); 2.2.2 template syntax
+- [ ] 2.3 Data Binding: 2.3.1 interpolation, 2.3.2 property, 2.3.3 event, 2.3.4 two-way
+- [ ] 2.4 Directives and Pipes: 2.4.1 structural, 2.4.2 attribute, 2.4.3 built-in pipes
 
----
+## 2.1 Angular CLI (Angular Command Line Interface)
 
-## 2.1 Angular CLI
-
-The ==Angular CLI== (`@angular/cli`) is a command-line tool for Angular development.
+The CLI creates a project and runs the build tool. Check Angular's official version compatibility table before installing; Angular 22 requires a compatible Node and TypeScript pair. In a terminal with Node/npm installed, run:
 
 ```bash
-# Install Angular CLI globally
-npm install -g @angular/cli
-
-# Create a new project
-ng new my-app
-# Options:
-# --routing    Add routing module
-# --style=scss Use SCSS instead of CSS
-
-# Navigate and serve
-cd my-app
-ng serve --open          # Starts dev server on port 4200
-
-# Generate components, services, etc.
-ng generate component user-list      # or ng g c user-list
-ng generate service data             # or ng g s data
-ng generate module products          # or ng g m products
-ng generate pipe capitalize          # or ng g p capitalize
-ng generate directive highlight      # or ng g d highlight
-ng generate guard auth               # or ng g g auth
-
-# Build
-ng build                # Development build
-ng build --configuration production  # Production build (optimized)
-
-# Testing
-ng test                 # Run unit tests (Karma + Jasmine)
-ng e2e                  # End-to-end tests
+npx @angular/cli@22 new student-ui --routing --style css
+cd student-ui
+npx ng serve
 ```
 
----
+Open the local URL printed by `ng serve`, normally `http://localhost:4200/`. `npx ng generate component student-card` creates a component file set; `npx ng generate service students` creates a service; `npx ng build` produces an optimized output directory for deployment. CLI flags and generated filenames can vary by version/options, so inspect the created project rather than memorizing a fixed tree. `ng serve` is a development server, not a production deployment.
 
-## 2.2 Angular Project Structure
+### 2.1.1 Commands in context
 
-```
-my-app/
-├── src/
-│   ├── app/
-│   │   ├── app.module.ts          ← Root module
-│   │   ├── app.component.ts       ← Root component
-│   │   ├── app.component.html     ← Root template
-│   │   ├── app.component.css      ← Root styles
-│   │   └── app.component.spec.ts  ← Tests
-│   ├── assets/                    ← Static files (images, etc.)
-│   ├── environments/
-│   │   ├── environment.ts         ← Dev config
-│   │   └── environment.prod.ts    ← Prod config
-│   ├── index.html                 ← Single HTML page
-│   ├── main.ts                    ← Bootstrap entry point
-│   └── styles.css                 ← Global styles
-├── angular.json                   ← CLI configuration
-├── package.json                   ← npm dependencies
-├── tsconfig.json                  ← TypeScript config
-└── tsconfig.app.json
-```
+`ng new` creates the workspace; `ng generate` adds an artifact within it; `ng serve` rebuilds and serves during development; `ng build` writes deployable assets. If `ng` is not found after `cd`, use `npx ng` to invoke the project's local CLI. If a build fails, read the first relevant compiler error (often a missing import or template binding), fix it, and rerun. These commands were **not run here** because the Angular CLI/project dependencies are not installed in this repository.
 
----
+### 2.1.2 Project structure
 
-## 2.3 Angular Module (NgModule)
+A generated standalone app commonly has `src/main.ts` to bootstrap, `src/app/app.config.ts` for providers, `src/app/app.routes.ts` for routes, and component `.ts`/template/style files under `src/app/`. `package.json` declares scripts and dependencies; `angular.json` configures build projects. An older NgModule project may have `app.module.ts` instead of the standalone bootstrap/configuration. `assets`/public files serve static content, while `dist` is generated build output. The structure supports locating responsibilities; changing a file name requires updating its imports.
+
+## 2.2 Components and Templates
+
+A component is a TypeScript class plus `@Component` metadata (selector, template and optional styles). Angular instantiates the class, evaluates its template bindings, and renders DOM. The template sees the component's public fields and methods. A service is injected when the component needs reusable work. A parent component places a child selector in its own template; the child becomes a distinct component instance with its own state.
+
+### 2.2.1 Creating components and lifecycle hooks
+
+Create `src/app/counter.ts` in a standalone Angular project:
 
 ```typescript
-// app.module.ts
-import { NgModule } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
-import { FormsModule } from '@angular/forms';
-import { HttpClientModule } from '@angular/common/http';
-
-import { AppRoutingModule } from './app-routing.module';
-import { AppComponent } from './app.component';
-import { UserListComponent } from './user-list/user-list.component';
-import { UserCardComponent } from './user-card/user-card.component';
-
-@NgModule({
-  declarations: [      // Components, directives, pipes OWNED by this module
-    AppComponent,
-    UserListComponent,
-    UserCardComponent
-  ],
-  imports: [           // Other modules needed
-    BrowserModule,
-    FormsModule,
-    HttpClientModule,
-    AppRoutingModule
-  ],
-  providers: [],       // Services (prefer providedIn: 'root' instead)
-  bootstrap: [AppComponent]  // Root component
-})
-export class AppModule { }
-```
-
----
-
-## 2.4 Components
-
-A ==Component== is a TypeScript class decorated with `@Component` that controls a patch of the screen (view).
-
-### Component Structure
-
-```typescript
-// user-card.component.ts
-import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { Component, Input, OnChanges, OnDestroy, OnInit,
+         SimpleChanges } from '@angular/core';
 
 @Component({
-  selector: 'app-user-card',            // HTML tag name
-  templateUrl: './user-card.component.html',
-  styleUrls: ['./user-card.component.css'],
-  // OR inline:
-  // template: '<h1>{{ title }}</h1>',
-  // styles: ['h1 { color: red; }']
-})
-export class UserCardComponent implements OnInit {
-  // Input property - receives data from parent
-  @Input() userName: string = '';
-  @Input() userEmail: string = '';
-  
-  // Output property - emits events to parent
-  @Output() userSelected = new EventEmitter<string>();
-  
-  title: string = 'User Profile';
-  
-  ngOnInit(): void {
-    console.log('Component initialized with user:', this.userName);
-  }
-  
-  onSelect(): void {
-    this.userSelected.emit(this.userName);
-  }
-}
-```
-
-```html
-<!-- user-card.component.html -->
-<div class="user-card">
-  <h2>{{ title }}</h2>
-  <p>Name: {{ userName }}</p>
-  <p>Email: {{ userEmail }}</p>
-  <button (click)="onSelect()">Select User</button>
-</div>
-```
-
-### Parent-Child Communication
-
-```typescript
-// parent.component.ts
-@Component({
-  selector: 'app-parent',
+  selector: 'app-counter',
+  standalone: true,
   template: `
-    <h1>Parent Component</h1>
-    <p>Selected: {{ selectedUser }}</p>
-    
-    <!-- Pass data DOWN to child with Property Binding -->
-    <app-user-card
-      [userName]="'Alice'"
-      [userEmail]="'alice@example.com'"
-      (userSelected)="onUserSelected($event)">    <!-- Listen for events UP from child -->
-    </app-user-card>
+    <h2>{{ title }}</h2>
+    <p>Count: {{ count }}</p>
+    <button type="button" [disabled]="count >= limit"
+            (click)="increment()">Add</button>
   `
 })
-export class ParentComponent {
-  selectedUser: string = '';
-  
-  onUserSelected(userName: string): void {
-    this.selectedUser = userName;
-    console.log('User selected:', userName);
+export class CounterComponent implements OnChanges, OnInit, OnDestroy {
+  @Input() title = 'Counter';
+  @Input() limit = 3;
+  count = 0;
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['limit'] && this.count > this.limit) this.count = this.limit;
   }
+  ngOnInit(): void { console.log('Initial limit:', this.limit); }
+  increment(): void { if (this.count < this.limit) this.count++; }
+  ngOnDestroy(): void { console.log('Counter removed'); }
 }
 ```
 
----
+In a parent standalone component's `imports: [CounterComponent]`, the template can render `<app-counter title="Votes" [limit]="5" />`. The parent passes two inputs. `ngOnChanges` runs when an input changes and its first call runs **before** `ngOnInit`; `ngOnInit` runs once after initial inputs are set; `ngOnDestroy` runs once just before Angular destroys the component. Clicking Add changes the local count, while the `disabled` property stops further clicks at the limit; the method's own guard is still needed for programmatic calls. A parent can change `[limit]` to 2, triggering `ngOnChanges` to clamp a higher count. Do not rely on exact console log order across unrelated child components.
 
-## 2.5 Component Lifecycle Hooks
+For a truly reusable child, use an output to report actions to the parent instead of reaching into the parent's fields. Modern Angular offers `input()`/`output()` APIs and signals; `@Input()` is retained here because it makes the syllabus's `ngOnChanges` behavior explicit. A new standalone component's `imports` lists the directives/components/pipes used by its template; older `standalone: false` components belong to an NgModule's declarations.
 
-==Lifecycle hooks== are interfaces that let you tap into key moments in a component's life.
+### 2.2.2 Template syntax
 
-```mermaid
-sequenceDiagram
-  participant Angular
-  participant Component
+Templates combine ordinary HTML with Angular expressions/directives. `{{ count }}` evaluates an expression and writes escaped text. `[disabled]="count >= limit"` binds a **DOM property** to a Boolean. `(click)="increment()"` listens for an event. `@if (error) { ... }` and `@for (item of items; track item.id) { ... }` control whether/how elements are created. A template expression is not an arbitrary TypeScript program: avoid side effects and expensive method calls during rendering. Angular can reevaluate bindings as state changes; signals allow it to track template reads more precisely. Interpolation does not make arbitrary HTML safe to inject with `innerHTML`.
 
-  Angular->>Component: constructor()
-  Angular->>Component: ngOnChanges() ← Input<br/>changes
-  Angular->>Component: ngOnInit() ← Component<br/>init
-  Angular->>Component: ngDoCheck() ← Each change<br/>detection run
-  Angular->>Component: ngAfterContentInit() ←<br/>Projected content
-  Angular->>Component: ngAfterContentChecked()
-  Angular->>Component: ngAfterViewInit() ← View<br/>children init
-  Angular->>Component: ngAfterViewChecked()
-  Note over Angular,Component: [On every change]
-  Angular->>Component: ngOnChanges() ← If inputs<br/>change
-  Angular->>Component: ngDoCheck()
-  Angular->>Component: ngAfterContentChecked()
-  Angular->>Component: ngAfterViewChecked()
-  Note over Angular,Component: [On Destroy]
-  Angular->>Component: ngOnDestroy() ←<br/>Cleanup
+**Trace:** with `count=2`, `limit=3`, the paragraph shows `Count: 2` and button is enabled. One click calls `increment`, sets `count=3`, then Angular updates the text and disabled property. Another click from a disabled browser button does not call the handler; the method guard also prevents count > 3 if invoked elsewhere.
+
+## 2.3 Data Binding
+
+A binding connects a source value to the rendered view or an event to class logic. Angular does not need manual `document.querySelector` for these common cases. The direction matters:
+
+```text
+component → view: interpolation, property binding
+view event → component: event binding
+two-way: value down + change event up
 ```
 
-### All Lifecycle Hooks
+### 2.3.1 Interpolation
 
-| Hook | Interface | When Called | Common Use |
-|------|-----------|-------------|------------|
-| `ngOnChanges` | `OnChanges` | Before `ngOnInit`, when `@Input` changes | React to input changes |
-| `ngOnInit` | `OnInit` | After first `ngOnChanges` | **Init logic, API calls**  |
-| `ngDoCheck` | `DoCheck` | Every change detection cycle | Custom change detection |
-| `ngAfterContentInit` | `AfterContentInit` | After `<ng-content>` projected | Access projected content |
-| `ngAfterContentChecked` | `AfterContentChecked` | After content checked | |
-| `ngAfterViewInit` | `AfterViewInit` | After view and children init | **Access ViewChild**  |
-| `ngAfterViewChecked` | `AfterViewChecked` | After view checked | |
-| `ngOnDestroy` | `OnDestroy` | Just before component destroyed | **Unsubscribe, cleanup**  |
+`<p>{{ student.name }}</p>` renders a component field as text. If `student.name` changes and Angular observes/checks that state, the displayed text updates. Interpolation is for text; use property binding when you need an actual Boolean, object or DOM property value. An undefined `student` would fail when reading `.name`; initialize data or use a guarded/optional expression.
 
-### Usage Example
+### 2.3.2 Property binding
+
+`<button [disabled]="saving">Save</button>` sets a Boolean DOM property. Writing `disabled="false"` in plain HTML still leaves the Boolean attribute present, so the button is disabled; binding is different. `<img [src]="photoUrl" alt="Student">` sets `src` from state. Angular sanitizes certain URL/property contexts; do not bypass it. For HTML attributes without corresponding properties, Angular supports `[attr.aria-label]="label"`.
+
+### 2.3.3 Event binding
+
+`<button (click)="save()">Save</button>` calls `save` on click. A handler can receive `$event`: `<input (input)="onInput($event)">`. The `$event` type is an Event; its target needs appropriate narrowing/casting to read `.value`. A component can update state and Angular reflects it in bindings. Avoid calling an API on every keystroke without considering validation/debouncing.
+
+### 2.3.4 Two-way binding
+
+A text input needs both directions: component value appears in the field, and user typing changes the component. Angular's `[(ngModel)]` combines property and event behavior. Import `FormsModule` in the standalone component's `imports`:
 
 ```typescript
-import { Component, OnInit, OnDestroy, OnChanges, SimpleChanges, Input } from '@angular/core';
-import { Subscription } from 'rxjs';
+import { Component } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 
 @Component({
-  selector: 'app-demo',
-  template: '<p>Demo Component</p>'
+  selector: 'app-name-editor',
+  standalone: true,
+  imports: [FormsModule],
+  template: '<input [(ngModel)]="name"><p>Hello, {{ name }}</p>'
 })
-export class DemoComponent implements OnInit, OnDestroy, OnChanges {
-  @Input() data: string = '';
-  private subscription: Subscription = new Subscription();
-  
-  constructor() {
-    console.log('1. Constructor');
-  }
-  
-  ngOnChanges(changes: SimpleChanges): void {
-    console.log('2. ngOnChanges:', changes);
-    if (changes['data']) {
-      console.log('  data changed from', 
-        changes['data'].previousValue, 'to', changes['data'].currentValue);
-    }
-  }
-  
-  ngOnInit(): void {
-    console.log('3. ngOnInit - perfect for API calls');
-    this.subscription = someObservable.subscribe();
-  }
-  
-  ngOnDestroy(): void {
-    console.log('8. ngOnDestroy - cleanup!');
-    this.subscription.unsubscribe();  // Prevent memory leaks!
-  }
-}
+export class NameEditorComponent { name = 'Asha'; }
 ```
 
----
+Initial text is Asha; typing Bela updates `name` and the paragraph. Inside a template-driven `<form>`, add a `name` attribute (or mark control standalone) so NgModel can register with the form. Reactive forms in [[02-Semester-VI/CS-352-MJ-T-Design-Framework/Unit-5|Chapter 5]] use `FormControl`/`formControlName` instead of using `ngModel` as their main source of state. Modern component two-way binding may use a `model()` input; that is a related but distinct API.
 
-## 2.6 Data Binding - All Four Types
+## 2.4 Directives and Pipes
 
-```mermaid
-graph TD
-  subgraph Component Class
-    DATA[Component Data]
-  end
-  subgraph Template HTML
-    VIEW[Template View]
-  end
-  DATA -->|Interpolation<br/>{{ }}| VIEW
-  DATA -->|Property Binding<br/>[prop]| VIEW
-  VIEW -->|Event Binding<br/>event| DATA
-  DATA <-->|Two-way Binding<br/>ngModel| VIEW
-```
+A **directive** changes element behavior/appearance or controls a view. A **pipe** transforms a value for display. Both must be available in the component's imports (or a containing NgModule's imports/exports). Do not confuse a pipe with changing the underlying value: `date` formats what the template shows; it does not rewrite the original Date object.
 
-### Type 1: Interpolation
+### 2.4.1 Structural directives
 
-Displays component data as text in the template.
+`*ngIf` and `*ngFor` are the traditional structural directives from `CommonModule` (or imported individually); they create/remove embedded views. Current Angular also supports built-in `@if`/`@for` control-flow blocks, which do not require importing `NgIf`/`NgFor`. Example: `@if (students.length === 0) { <p>No students</p> } @else { @for (s of students; track s.id) { <p>{{ s.name }}</p> } }`. The `track` expression helps Angular associate DOM nodes with records; a stable ID is better than array index if items reorder. Structural creation/removal affects child lifecycle: `ngOnDestroy` runs when a child view is removed.
 
-```html
-<!-- component.ts -->
-<!-- title = 'Angular App'; count = 42; user = {name: 'Alice'} -->
+### 2.4.2 Attribute directives
 
-<h1>{{ title }}</h1>
-<p>Count: {{ count }}</p>
-<p>Name: {{ user.name }}</p>
-<p>2 + 2 = {{ 2 + 2 }}</p>
-<p>Upper: {{ title.toUpperCase() }}</p>
-<p>Today: {{ today | date:'fullDate' }}</p>
-```
+Attribute directives change behavior or styling of an existing element rather than creating/removing it. `[ngClass]="{ selected: isSelected }"` applies a class conditionally; `[ngStyle]="{ color: warning ? 'red' : 'black' }"` applies style values. Import `NgClass`/`NgStyle` (or `CommonModule`) in standalone components that use them. Simpler `[class.selected]="isSelected"` or `[style.color]="color"` bindings may be enough. A custom attribute directive can listen to events or set host properties, but should not hide essential application logic.
 
-### Type 2: Property Binding
+### 2.4.3 Built-in pipes
 
-Binds component data to a DOM element property.
+`{{ student.name | uppercase }}` displays uppercase without changing `student.name`. `{{ today | date:'dd MMM yyyy' }}` formats a Date; `{{ amount | currency:'INR' }}` formats a numeric amount and currency symbol according to locale behavior. Import `UpperCasePipe`, `DatePipe`, or `CurrencyPipe` in a standalone component's `imports` if its template uses them. Passing `amount='abc'` is not a valid numeric currency input; types and runtime input still matter. Pipes can be chained, but keep formatting readable.
 
-```html
-<!-- Bind to element properties -->
-<img [src]="imageUrl" [alt]="imageAlt">
-<button [disabled]="isLoading">Submit</button>
-<input [value]="inputValue">
-<div [style.color]="textColor">Colored text</div>
-<p [class.active]="isActive">Active paragraph</p>
+## Solved example, mistakes and practice
 
-<!-- Bind to component @Input -->
-<app-user-card [userName]="currentUser.name"></app-user-card>
-```
+For a student search result, keep the fetched array in component state, render `@for` with stable IDs, show an empty message with `@if`, and format a numeric mark with a pipe only for display. The component sends a click action to its service; the service fetches data. Predict three states: loading (no result yet), empty success (valid response with zero records), and error (request failed). They must not all display “No students.”
 
-### Type 3: Event Binding
+Common errors: calling a method without importing a used directive/pipe; treating `disabled="false"` as false; forgetting form `name` with `ngModel`; assuming `ngOnInit` runs after every input change; mutating DOM manually while Angular owns the binding; and calling a single change-detection cycle a complete page reload.
 
-Listens for DOM events and calls component methods.
+**Practice:** (1) Trace the counter at 0, 3 and after lowering its limit to 2. (2) Write a component that displays an empty state or a three-student list. (3) Bind a button's disabled state to `saving || !valid`; explain why a string attribute is inadequate. (4) Explain why a pipe does not validate API data.
 
-```html
-<button (click)="onClick()">Click Me</button>
-<input (keyup)="onKeyUp($event)">
-<form (ngSubmit)="onSubmit()">
-<div (mouseover)="onHover()" (mouseout)="onLeave()">Hover me</div>
+> [!question]- Check your reasoning
+> (1) At 3 with limit 3 it is disabled; lowering limit to 2 triggers `ngOnChanges` and clamps count to 2. (3) Boolean attribute presence is not the Boolean value false. (4) A pipe formats a value in the view; it does not prove the server returned a valid type.
 
-<!-- $event - the native DOM event object -->
-<input (keyup.enter)="onEnter($event.target.value)">
-```
+## Quick revision, references and navigation
 
-```typescript
-onClick(): void {
-  console.log('Button clicked!');
-}
+CLI: `new`, `generate`, `serve`, `build`. Component = class + `@Component` metadata + template. `ngOnChanges` reacts to inputs (first call before `ngOnInit`); `ngOnInit` once; `ngOnDestroy` on removal. Interpolation/property: data → view; event: view → class; `[(ngModel)]`: both directions with `FormsModule`. Structural directives/control flow create/remove views; attribute directives change existing elements; pipes format display values.
 
-onKeyUp(event: KeyboardEvent): void {
-  console.log('Key pressed:', (event.target as HTMLInputElement).value);
-}
-```
+- [ ] I can explain how a click updates a binding and DOM property.
+- [ ] I can predict a child hook sequence after input changes and removal.
+- [ ] I can use all four bindings without mixing their directions.
 
-### Type 4: Two-Way Binding (Banana in a Box)
+- SPPU, *T.Y.B.Sc. (Computer Science), NEP CBCS 2026–27*, PDF p. 54.
+- [Angular components](https://angular.dev/guide/components).
+- [Angular lifecycle](https://angular.dev/guide/components/lifecycle).
+- [Angular template binding](https://angular.dev/guide/templates/binding) and [two-way binding](https://angular.dev/guide/templates/two-way-binding).
+- [Angular control flow](https://angular.dev/guide/templates/control-flow).
 
-Combines property binding and event binding - keeps model and view in sync.
-
-```html
-<!-- Requires FormsModule imported in AppModule -->
-<input [(ngModel)]="userName" placeholder="Enter name">
-<p>Hello, {{ userName }}!</p>
-
-<!-- Equivalent long form: -->
-<input [value]="userName" (input)="userName = $event.target.value">
-```
-
-```typescript
-userName: string = '';  // Automatically synced with input field
-```
-
-### Data Binding Summary
-
-| Type | Syntax | Direction | Use Case |
-|------|--------|-----------|----------|
-| Interpolation | `{{ expression }}` | Component → Template | Display text values |
-| Property Binding | `[property]="expr"` | Component → Template | Bind to DOM properties |
-| Event Binding | `(event)="method()"` | Template → Component | Handle user events |
-| Two-way Binding | `[(ngModel)]="prop"` | Both ways | Form inputs |
-
-^data-binding-types
-
----
-
-## 2.7 Directives
-
-==Directives== extend HTML with custom behavior. Angular has three types.
-
-### Structural Directives - Change DOM Structure
-
-**`*ngIf`** - conditionally renders element:
-```html
-<div *ngIf="isLoggedIn">Welcome, {{ userName }}!</div>
-<div *ngIf="!isLoggedIn">Please log in</div>
-
-<!-- With else template -->
-<div *ngIf="isLoggedIn; else loginBlock">
-  Welcome, {{ userName }}!
-</div>
-<ng-template #loginBlock>
-  <p>Please log in</p>
-</ng-template>
-```
-
-**`*ngFor`** - renders a list:
-```html
-<ul>
-  <li *ngFor="let user of users; let i = index; trackBy: trackByFn">
-    {{ i + 1 }}. {{ user.name }} ({{ user.email }})
-  </li>
-</ul>
-
-<p *ngFor="let item of items; let first = first; let last = last">
-  {{ first ? 'FIRST: ' : '' }}{{ item }}{{ last ? ' :LAST' : '' }}
-</p>
-```
-
-**`*ngSwitch`** - switch-case for templates:
-```html
-<div [ngSwitch]="userRole">
-  <p *ngSwitchCase="'admin'">Admin Dashboard</p>
-  <p *ngSwitchCase="'user'">User Dashboard</p>
-  <p *ngSwitchCase="'guest'">Guest View</p>
-  <p *ngSwitchDefault>Unknown Role</p>
-</div>
-```
-
-### Attribute Directives - Change Appearance
-
-**`ngClass`** - conditionally apply CSS classes:
-```html
-<div [ngClass]="{'active': isActive, 'error': hasError, 'highlight': isHighlighted}">
-  Dynamic classes
-</div>
-
-<!-- Or with expression -->
-<p [ngClass]="isError ? 'error-text' : 'success-text'">Status</p>
-```
-
-**`ngStyle`** - apply inline styles dynamically:
-```html
-<p [ngStyle]="{'color': textColor, 'font-size': fontSize + 'px', 'font-weight': isBold ? 'bold' : 'normal'}">
-  Styled text
-</p>
-```
-
----
-
-## 2.8 Built-in Pipes
-
-==Pipes== transform data for display in templates. Syntax: `{{ value | pipeName:param1:param2 }}`
-
-```html
-<!-- String pipes -->
-<p>{{ name | uppercase }}</p>          <!-- ALICE -->
-<p>{{ name | lowercase }}</p>          <!-- alice -->
-<p>{{ name | titlecase }}</p>          <!-- Alice Smith -->
-
-<!-- Number pipes -->
-<p>{{ price | currency:'USD' }}</p>     <!-- $1,234.56 -->
-<p>{{ price | currency:'INR':'symbol' }}</p>  <!-- ₹1,234.56 -->
-<p>{{ ratio | percent:'1.2-2' }}</p>   <!-- 73.86% -->
-<p>{{ pi | number:'1.2-4' }}</p>       <!-- 3.1416 -->
-
-<!-- Date pipes -->
-<p>{{ today | date }}</p>              <!-- Jun 16, 2026 -->
-<p>{{ today | date:'fullDate' }}</p>   <!-- Tuesday, June 16, 2026 -->
-<p>{{ today | date:'yyyy-MM-dd' }}</p>  <!-- 2026-06-16 -->
-<p>{{ today | date:'short' }}</p>      <!-- 6/16/26, 8:00 PM -->
-
-<!-- Other pipes -->
-<p>{{ data | json }}</p>              <!-- JSON stringify (debugging) -->
-<p>{{ text | slice:0:20 }}</p>        <!-- First 20 chars -->
-<ul>
-  <li *ngFor="let item of items | slice:0:5">{{ item }}</li>
-</ul>
-<p>{{ observable$ | async }}</p>      <!-- Subscribe to Observable -->
-```
-
-### Pipe Chaining
-
-```html
-<p>{{ name | uppercase | slice:0:5 }}</p>    <!-- First 5 chars uppercase -->
-<p>{{ amount | currency | uppercase }}</p>   <!-- $1,234.56 → $1,234.56 -->
-```
-
----
-
-## Key Terms Summary
-
-| Term | Definition |
-|------|------------|
-| ==Component== | TypeScript class with `@Component` decorator - basic UI unit |
-| ==Template== | HTML file with Angular-specific syntax |
-| ==`@Input()`== | Decorator to receive data from parent component |
-| ==`@Output()`== | Decorator to emit events to parent component |
-| ==`ngOnInit`== | Lifecycle hook - called once after component initialized |
-| ==`ngOnDestroy`== | Lifecycle hook - called before component is destroyed |
-| ==Interpolation== | `{{ }}` - display component data in template |
-| ==Two-way Binding== | `[(ngModel)]` - sync model and view |
-| ==Structural Directive== | Changes DOM structure (`*ngIf`, `*ngFor`) |
-| ==Pipe== | Transforms display data (date, currency, uppercase) |
-
----
-
-## Practice Questions
-
-1. What is a component in Angular? How do you create one using CLI?
-2. Explain all four types of data binding in Angular with examples.
-3. What are lifecycle hooks? List all hooks in order and explain the three most important ones.
-4. What is the difference between `*ngIf` and `[hidden]`? When would you use each?
-5. How do you pass data from a parent to a child component? Write a complete example.
-6. How does a child component send events to a parent? What decorators are used?
-7. Explain the difference between `ngClass` and `ngStyle` directives.
-8. What is `trackBy` in `*ngFor`? Why is it important for performance?
-9. Write an example using `*ngFor` that shows index, first, and last variables.
-10. What is the `async` pipe? When would you use it?
-
----
-
-## Navigation
-
-- [[Overview]] | [[Syllabus]]
-- ← Previous: [[Unit-1|Unit-1 - Introduction to Angular]]
-- → Next: [[Unit-3|Unit-3 - Angular Routing]]
-- [[Important-Questions]] | [[Revision]] | [[Interview-Prep]]
-
----
-*CS-352-MJ-T Design Framework (Angular) | Unit 2 | Semester VI*
+[[02-Semester-VI/CS-352-MJ-T-Design-Framework/Unit-1|Previous chapter]] · [[02-Semester-VI/CS-352-MJ-T-Design-Framework/Unit-3|Next chapter]] · [[02-Semester-VI/CS-352-MJ-T-Design-Framework/Syllabus|Official syllabus]] · [[02-Semester-VI/CS-352-MJ-T-Design-Framework/Overview|Overview]]

@@ -2,6 +2,10 @@
 title: Semester VI OJT (On-Job Training)
 status: pending
 semester: VI
+subject_code: CS-381-OJT
+credits: 4
+content_status: syllabus-checked
+study_status: not-started
 tags:
   - ojt
   - project
@@ -20,6 +24,29 @@ last_modified: 2026-06-16
 
 > [!important] OJT Status
 > **Status:**  Pending | **Semester:** VI | **Duration:** ___ weeks
+
+## Verified SPPU requirements
+
+Source: *T.Y.B.Sc. (Computer Science)_02072026.pdf*, PDF pp. 85–86. **CS-381-OJT**, FP/OJT/CEP course, **4 credits**, teaching scheme **8 hours/week**, assessment **30 internal + 70 external = 100 marks**. Training is mandatory, skill-based and industry-oriented. The PDF states **4–6 weeks (minimum 120–160 hours)**; record actual weeks and hours and ask the college coordinator how to interpret the printed minimum range for your placement. No week or deliverable is marked completed here.
+
+Eligible settings named in the PDF: IT companies/software firms; startups/MSMEs; government or private organizations' IT departments; research institutes/incubation centers; recognized training centers with industry projects. Work must be relevant to IT. Listed areas include software/web/mobile development, database management, networking/system administration, cloud, cybersecurity, data analytics/AI basics and IT support/maintenance.
+
+The stated outcomes include applying IT concepts to real organizational problems, using industry tools, analyzing requirements and implementing under guidance, professional communication/teamwork, technical documentation/presentation, and evaluating organizational practices and ethics. Keep confidential organizational material out of public notes and screenshots unless permitted.
+
+### Official assessment rubric
+
+| Assessment | Component | Marks |
+|---|---|---:|
+| Internal | Attendance and discipline | 5 |
+| Internal | Weekly progress report / logbook | 10 |
+| Internal | Guide / industry supervisor feedback | 10 |
+| Internal | Presentation / review | 5 |
+| External | Final report documentation and format | 20 |
+| External | Project / task implementation | 25 |
+| External | Viva-voce with external examiner | 15 |
+| External | Industry exposure and learning outcome | 10 |
+
+The internal faculty coordinator conducts internal assessment; a university-appointed external examiner conducts external assessment. The viva is an official assessed component.
 
 ---
 
@@ -127,11 +154,13 @@ Supervisor Feedback :
 - [ ] OJT Certificate from organization
 - [ ] Completion Letter
 - [ ] Final OJT Report submitted to college
-- [ ] Viva/Presentation (if required)
+- [ ] Viva/Presentation prepared for assessment
 
 ---
 
 ## Final Report Structure
+
+The PDF's **required report contents** (p. 86) are: (1) organization certificate, (2) student declaration, (3) organization profile, (4) OJT objectives, (5) system/project overview, (6) weekly work description, (7) tools and technologies, (8) learning outcomes, (9) screenshots/code samples if applicable, (10) challenges and solutions, (11) conclusion, and (12) references. The chapter outline below is a suggested arrangement; ensure every required item appears. Avoid publishing private code or client data without permission.
 
 The OJT final report should include:
 
@@ -171,7 +200,7 @@ The OJT final report should include:
 ## Related Notes
 
 - [[Progress-Tracker]] - OJT weekly progress
-- [[02-Semester-VI/CS-351-MJ-T-Advanced-Java/Overview|Overview]] - Semester VI overview
+- [[02-Semester-VI/Semester-VI-Dashboard|Dashboard]] - Semester VI overview
 - [[06-Revision/Final-Revision/Semester-VI-Final]] - Semester VI final revision
 
 ---

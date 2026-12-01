@@ -1,425 +1,160 @@
 ---
-title: "Design Framework (Angular) - Unit 1: Introduction to Angular"
-subject: "CS-352-MJ-T"
-unit: 1
+title: "Introduction to Angular"
+subject: "Design Framework"
+subject_code: "CS-352-MJ-T"
 semester: VI
-type: unit-note
-tags:
-  - angular
-  - typescript
-  - spa
-  - semester-vi
-  - design-framework
-aliases:
-  - "Angular Unit 1"
-  - "Intro to Angular"
-created: 2026-06-16
-updated: 2026-06-16
+unit: 1
 hours: 4
+type: unit-note
+tags: [semester-vi, angular, typescript]
+content_status: in-progress
+study_status: not-started
 ---
 
-[[00-Dashboard/Home|Home]] | [[02-Semester-VI/Semester-VI-Dashboard|Semester VI]] | [[Overview]] | [[Syllabus]] | [[Unit-1]] | [[Unit-2]] | [[Unit-3]] | [[Unit-4]] | [[Unit-5]] | [[Important-Questions|Imp. Qs]] | [[Revision]] | [[Interview-Prep]]
+# Chapter 1 — Introduction to Angular
 
+## Chapter overview and motivation
 
-# Unit 1 - Introduction to Angular
+A web application can grow from one page into many screens with shared navigation, state and remote data. Angular gives a structured way to build those screens as components, connect them to services, and update the displayed page when data changes. This four-hour chapter follows official 1.1–1.3 (SPPU PDF pp. 53–54) and establishes the TypeScript vocabulary needed for later chapters.
 
-> [!note] Unit Overview
-> This unit establishes the foundation for Angular development - understanding the framework's architecture, the SPA paradigm, and TypeScript fundamentals that power Angular applications.
+You know JavaScript and React; use that background to compare components and typed data, but learn Angular's template, dependency injection and router rules on their own terms. The old introductory note is preserved as [[08-Resources/Design-Framework-Previous-Introduction-Notes-Supplementary|unreviewed supplementary material]].
 
-## Learning Objectives
+## Prerequisites, objectives and official checklist
 
-- [ ] Explain Angular's architecture and core building blocks
-- [ ] Distinguish Angular from AngularJS
-- [ ] Understand SPA concepts and benefits
-- [ ] Write TypeScript code with types, interfaces, classes, decorators
-- [ ] Use TypeScript modules with import/export
+Revise JavaScript variables, functions, ES modules, objects, DOM events and promises. You should be able to explain Angular's rendering/data flow, distinguish Angular from AngularJS, write a small typed model, and justify where component, service and template responsibilities belong.
 
----
+- [ ] 1.1 Introduction to Angular Framework: 1.1.1 features/architecture, 1.1.2 SPA concepts, 1.1.3 Angular versus AngularJS
+- [ ] 1.2 TypeScript Fundamentals: 1.2.1 data types/classes/interfaces; 1.2.2 functions/arrow functions; 1.2.2 modules/decorators (the PDF repeats the number)
+- [ ] 1.3 Angular Design Philosophy: 1.3.1 component reusability; 1.3.2 maintainable structure; 1.3.3 separation of concerns
 
-## 1.1 What is Angular?
+## 1.1 Introduction to Angular Framework
 
-==Angular== is an open-source, TypeScript-based **web application framework** developed and maintained by Google. It follows a **component-based architecture** and provides a complete solution for building enterprise-grade single-page applications.
+Angular is a TypeScript-based framework for building web user interfaces. You define component classes and templates; Angular creates and updates DOM nodes from those templates. A template binding connects displayed text or a DOM property to component data. Events flow back from the page to component methods. Services can provide reusable work; the router chooses which view appears for a URL. The CLI generates and builds projects. These are cooperating parts, not a requirement that every app have every possible feature.
+
+### 1.1.1 Angular features and architecture
 
 ```mermaid
-graph LR
-  A[Angular] --> B[TypeScript-based]
-  A --> C[Component<br/>Architecture]
-  A --> D[Angular CLI]
-  A --> E[Dependency<br/>Injection]
-  A --> F[RxJS Observables]
-  A --> G[Cross-platform]
+flowchart LR
+  U[User event] --> C[Component state and methods]
+  S[Service or API data] --> C
+  C --> T[Template bindings]
+  T --> D[Rendered DOM]
+  D --> U
 ```
 
-### Key Features of Angular
+For a counter, a click event invokes `increment()` in a component; the method changes `count`; Angular checks/updates the `{{ count }}` binding; the browser shows the new number. The HTML template does not need to rebuild the whole page manually. With a **signal** such as `count = signal(0)`, Angular can track template reads and update the dependent view when `count.set(...)` changes it. Signals are a modern state primitive, not a replacement for understanding ordinary component fields or two-way form binding in later chapters.
 
-| Feature | Description |
-|---------|-------------|
-| **Component-based** | UI divided into reusable, self-contained components |
-| **Two-way Data Binding** | Sync between model and view automatically |
-| **Dependency Injection** | Built-in DI for loose coupling |
-| **Angular CLI** | Code generation, build, test, deploy tools |
-| **RxJS Integration** | Reactive programming with Observables |
-| **TypeScript** | Strongly typed, compile-time error detection |
-| **Angular Universal** | Server-side rendering (SSR) |
-| **PWA Support** | Progressive Web Apps out of the box |
+Modern Angular components are **standalone by default** and declare template dependencies in the component's `imports`. Older projects use `NgModule` declarations/imports/providers and often bootstrap `AppModule`. NgModule concepts remain useful for reading legacy applications and the official syllabus's RouterModule/lazy-module wording, but they are not the only Angular architecture. AngularJS (version 1.x) is a separate older framework.
 
----
+### 1.1.2 SPA concepts
 
-## 1.2 Angular Architecture
+A **single-page application (SPA)** usually loads a browser document once and uses client-side navigation to replace visible views. Angular's router can change `/students` to `/students/42`, update browser history and render a detail component inside an outlet. The server may still deliver JSON data to that component. Direct refresh of `/students/42` needs the web server to serve the app entry page for that path. A SPA is not inherently fast, accessible or search-friendly; outcomes depend on code splitting, data fetching, server rendering and design. Angular also supports server rendering when appropriate.
 
-```mermaid
-graph LR
-  APP[Angular<br/>Application] --> MOD[NgModule]
-  MOD --> COMP[Components]
-  MOD --> SERV[Services]
-  MOD --> ROUTE[Routes]
-  COMP --> TMPL[Template HTML]
-  COMP --> STYLE[Styles CSS]
-  COMP --> CLASS[Component Class TS]
-  SERV --> HTTP[HttpClient]
-  SERV --> FORM[FormBuilder]
-  SERV --> CUST[Custom Services]
-```
+Compare two traces. Traditional full navigation: click link → browser requests another HTML document → browser loads it. Typical Angular client navigation: click a `routerLink` → router matches route → target component renders in the existing document, optionally requesting API data. The latter still uses network calls for code chunks and data.
 
-### Core Building Blocks
+### 1.1.3 Angular versus AngularJS
 
-1. **Modules** (`NgModule`) - organize related components, services, pipes
-2. **Components** - UI blocks with template, class, and styles
-3. **Templates** - HTML with Angular-specific syntax
-4. **Metadata** - decorators that configure classes
-5. **Data Binding** - connects component class to template
-6. **Directives** - extend HTML with custom behavior
-7. **Services** - reusable business logic
-8. **Dependency Injection** - provides services to components
+| Aspect | AngularJS (1.x) | Modern Angular |
+|---|---|---|
+| Main structure | Controllers, scopes, directives | Components, templates, services, router |
+| Language style | JavaScript-centric | TypeScript-first tooling |
+| Change handling | Digest/watch model | Angular rendering/change detection with modern signals available |
+| Compatibility | Older framework | Rewritten framework with different APIs |
 
----
+An AngularJS controller or `ng-repeat` example cannot simply be pasted into a modern Angular standalone component. When reading documentation, check its framework and version. The comparison explains lineage; it does not imply that an AngularJS app automatically upgrades to Angular.
 
-## 1.3 Single Page Application (SPA)
+## 1.2 TypeScript Fundamentals
 
-==SPA (Single Page Application)== is a web app that loads a **single HTML page** and dynamically updates content using JavaScript - without full page reloads.
+TypeScript adds compile-time type checking to JavaScript source. Its type annotations are erased from emitted JavaScript, so `interface Student` alone cannot validate JSON received at runtime. A type error can be caught before running, but valid TypeScript can still contain incorrect business logic.
 
-### Traditional MPA vs SPA
-
-| Feature | Multi-Page App (MPA) | Single Page App (SPA) |
-|---------|---------------------|----------------------|
-| Page Load | Full reload every navigation | Only initial load |
-| Server Role | Renders HTML pages | Serves API (JSON) |
-| User Experience | Slower, flickering | Fast, app-like |
-| SEO | Easier | Harder (needs SSR) |
-| Examples | Wikipedia, E-commerce | Gmail, Google Maps |
-| Technology | PHP/JSP rendering | React, Angular, Vue |
-
-```mermaid
-sequenceDiagram
-  participant Browser
-  participant AngularApp
-  participant Server
-
-  Browser->>Server: GET /index.html
-  Server->>Browser: index.html +<br/>main.js
-  Browser->>AngularApp: Boot Angular
-  AngularApp->>Browser: Render Home<br/>Component
-
-  Browser->>AngularApp: Click "Products"<br/>link
-  AngularApp->>Server: HTTP GET<br/>/api/products
-  Server->>AngularApp: JSON data
-  AngularApp->>Browser: Update view (no<br/>reload!)
-```
-
----
-
-## 1.4 Angular vs AngularJS
-
-| Feature | AngularJS (Angular 1.x) | Angular (2+) |
-|---------|------------------------|--------------|
-| Release | 2010 | 2016 |
-| Language | JavaScript | **TypeScript** |
-| Architecture | MVC | Component-based |
-| Data Binding | Two-way (ng-model) | Both (explicit) |
-| Dependency Injection | Yes (basic) | Hierarchical DI |
-| Mobile Support | Limited | Full (Ionic) |
-| Performance | Digest cycle | Change detection |
-| CLI | None | Angular CLI |
-| Testing | Karma | Jasmine + Karma |
-| Learning Curve | Lower | Higher |
-
-> [!important] They are completely different frameworks
-> Angular (2+) is a **complete rewrite** of AngularJS. They share a name but are architecturally different. Modern Angular uses TypeScript and a component tree model.
-
----
-
-## 1.5 TypeScript Fundamentals
-
-==TypeScript== is a **superset of JavaScript** that adds optional static typing and advanced OOP features. Angular is written in and requires TypeScript.
-
-### 1.5.1 Types
+### 1.2.1 Data types, classes and interfaces
 
 ```typescript
-// Primitive types
-let name: string = "Alice";
-let age: number = 25;
-let isActive: boolean = true;
-
-// Any type (avoid when possible)
-let anything: any = "hello";
-anything = 42;  // No error
-
-// Void - for functions that return nothing
-function logMessage(msg: string): void {
-    console.log(msg);
+interface Student {
+  id: number;
+  name: string;
+  email?: string; // optional property
 }
 
-// Never - function never returns
-function throwError(msg: string): never {
-    throw new Error(msg);
+class StudentLabel {
+  constructor(private readonly prefix: string) {}
+  text(student: Student): string {
+    return `${this.prefix}: ${student.name}`;
+  }
 }
 
-// Array types
-let scores: number[] = [90, 85, 75];
-let names: Array<string> = ["Alice", "Bob"];
-
-// Tuple - fixed-length, typed array
-let point: [number, number] = [10, 20];
-let record: [string, number] = ["Alice", 90];
-
-// Enum
-enum Direction {
-    Up = "UP",
-    Down = "DOWN",
-    Left = "LEFT",
-    Right = "RIGHT"
-}
-let dir: Direction = Direction.Up;
-
-// Union type
-let id: string | number = "ABC123";
-id = 42;  // Also valid
-
-// Literal type
-let role: "admin" | "user" | "guest" = "admin";
+const asha: Student = { id: 1, name: 'Asha' };
+const label = new StudentLabel('Learner');
+console.log(label.text(asha)); // Learner: Asha
 ```
 
-### 1.5.2 Interfaces
+`number`, `string`, `boolean` and arrays such as `Student[]` describe values. `email?` may be absent. The interface specifies a structural contract; it has no runtime constructor. The class supplies executable behavior. `readonly` prevents assignment through the TypeScript type checker but is not a security mechanism. If an API sends `{id:'one'}`, TypeScript's declared `Student` return type does not repair the runtime value.
+
+### 1.2.2 Functions and arrow functions
 
 ```typescript
-interface User {
-    id: number;
-    name: string;
-    email: string;
-    age?: number;  // Optional property
-    readonly createdAt: Date;  // Cannot be modified after creation
-}
-
-interface Admin extends User {
-    permissions: string[];
-    adminLevel: number;
-}
-
-// Usage
-const user: User = {
-    id: 1,
-    name: "Alice",
-    email: "alice@example.com",
-    createdAt: new Date()
-};
-
-// Function interface
-interface Formatter {
-    format(value: string): string;
-}
+function isPassing(mark: number): boolean { return mark >= 40; }
+const names = (students: Student[]): string[] =>
+  students.map(student => student.name);
 ```
 
-### 1.5.3 Classes
+Parameters and return values have types. The arrow callback receives each student and returns its name. Its lexical `this` behavior differs from a normal function, which matters when callbacks use component instance members. Test boundaries: `isPassing(39)` is false and `isPassing(40)` is true. A numeric value outside 0–100 is still accepted by this function; validation is a separate rule.
+
+### 1.2.2 Modules and decorators (repeated official number)
+
+A TypeScript **module** is a file with `export`/`import`. For example, `export interface Student { ... }` in `student.ts` and `import { Student } from './student';` in another file. Named imports must match exported names, and TypeScript may erase type-only imports. This ES-module idea is different from Angular's older `NgModule` class.
+
+An Angular decorator supplies metadata to the framework:
 
 ```typescript
-class Animal {
-    private name: string;
-    protected sound: string;
-    
-    constructor(name: string, sound: string) {
-        this.name = name;
-        this.sound = sound;
-    }
-    
-    // Getter
-    get animalName(): string {
-        return this.name;
-    }
-    
-    speak(): string {
-        return `${this.name} says ${this.sound}`;
-    }
-}
+import { Component } from '@angular/core';
 
-class Dog extends Animal {
-    breed: string;
-    
-    constructor(name: string, breed: string) {
-        super(name, "Woof");
-        this.breed = breed;
-    }
-    
-    // Override
-    speak(): string {
-        return `${super.speak()}! (${this.breed})`;
-    }
-    
-    // Abstract method simulation
-    fetch(): void {
-        console.log(`${this.animalName} fetches the ball!`);
-    }
-}
-
-const dog = new Dog("Rex", "Labrador");
-console.log(dog.speak());  // Rex says Woof! (Labrador)
-```
-
-### 1.5.4 Functions
-
-```typescript
-// Typed function
-function add(a: number, b: number): number {
-    return a + b;
-}
-
-// Arrow function
-const multiply = (a: number, b: number): number => a * b;
-
-// Optional parameters
-function greet(name: string, title?: string): string {
-    return title ? `Hello, ${title} ${name}` : `Hello, ${name}`;
-}
-
-// Default parameters
-function createUser(name: string, role: string = "user"): object {
-    return { name, role };
-}
-
-// Rest parameters
-function sum(...numbers: number[]): number {
-    return numbers.reduce((acc, n) => acc + n, 0);
-}
-
-// Function type
-type MathOperation = (a: number, b: number) => number;
-const divide: MathOperation = (a, b) => a / b;
-```
-
-### 1.5.5 Modules
-
-```typescript
-// math.ts - Export
-export const PI = 3.14159;
-
-export function square(n: number): number {
-    return n * n;
-}
-
-export class Calculator {
-    add(a: number, b: number) { return a + b; }
-}
-
-// Default export
-export default class Logger {
-    log(msg: string) { console.log(msg); }
-}
-
-// app.ts - Import
-import Logger from './math';               // Default import
-import { PI, square, Calculator } from './math';  // Named imports
-import * as MathUtils from './math';        // Namespace import
-```
-
-### 1.5.6 Decorators
-
-==Decorators== are special annotations (`@`) that add metadata or modify behavior of classes, methods, or properties.
-
-```typescript
-// Class decorator
 @Component({
-    selector: 'app-root',
-    templateUrl: './app.component.html',
-    styleUrls: ['./app.component.css']
+  selector: 'app-greeting',
+  standalone: true,
+  template: '<p>Hello, {{ name }}!</p>'
 })
-export class AppComponent {
-    title = 'my-app';
-}
-
-// Property decorator
-@Injectable({
-    providedIn: 'root'
-})
-export class DataService {
-    // ...
-}
-
-// Method decorator (custom example)
-function log(target: any, key: string, descriptor: PropertyDescriptor) {
-    const original = descriptor.value;
-    descriptor.value = function(...args: any[]) {
-        console.log(`Calling ${key} with`, args);
-        return original.apply(this, args);
-    };
-    return descriptor;
-}
-
-class Example {
-    @log
-    greet(name: string) {
-        return `Hello, ${name}`;
-    }
-}
+export class GreetingComponent { name = 'Asha'; }
 ```
 
----
+`@Component` marks the class as a component and gives a selector/template. Angular compiles that metadata with the class; `{{ name }}` reads the class field and displays `Hello, Asha!`. This snippet assumes Angular project setup and is **reviewed, not compiled here**. A plain JavaScript class with the same field does not become an Angular component without Angular metadata/bootstrap.
 
-## 1.6 Angular Design Philosophy
+## 1.3 Angular Design Philosophy
 
-> [!tip] Core Principles
-> 1. **Component-based** - Everything is a component or service
-> 2. **Declarative templates** - HTML + Angular directives describe the UI
-> 3. **Unidirectional data flow** - (for performance in change detection)
-> 4. **Reactive** - RxJS Observables for async data
-> 5. **Opinionated** - Angular provides structure, conventions, and tools
+### 1.3.1 Component reusability
 
----
+A component bundles a view and its local behavior. A `StudentCard` can receive a student as input and display one record in a list or detail view. Reuse is useful when the same visual behavior appears in multiple places; making a one-off paragraph a component adds little value. Inputs carry data into a child; outputs/events carry user actions outward. A service is usually better for shared data fetching than placing the same HTTP call in every card.
 
-## Key Terms Summary
+### 1.3.2 Maintainable application structure
 
-| Term | Definition |
-|------|------------|
-| ==Angular== | Google's TypeScript-based frontend framework |
-| ==SPA== | Single Page App - one HTML page, dynamic updates |
-| ==TypeScript== | Typed superset of JavaScript |
-| ==Component== | Reusable UI building block with template + class |
-| ==NgModule== | Container organizing components, services, pipes |
-| ==Decorator== | `@` annotation adding metadata to a class/method |
-| ==Interface== | TypeScript contract for object shape |
-| ==DI== | Dependency Injection - design pattern for loose coupling |
+Organize by coherent features (e.g., `students/` containing list/detail components and a service) so related files can be found together. Give components narrow jobs, keep public input/output contracts clear, and keep API error handling deliberate. Angular CLI generation helps create consistent files, but folder naming alone does not guarantee maintainability. Later chapters show routing and DI as the app grows.
 
----
+### 1.3.3 Separation of concerns
 
-## Practice Questions
+The **template** declares UI bindings; the **component** holds view state and event handling; a **service** handles reusable data/application work; an **API/server** validates and authorizes persistent operations. A counter can live entirely in a component. A student search that needs remote records belongs across component → service → API. This separation lets you test logic without rendering every screen and avoids duplicated database/API code in view classes.
 
-1. What is Angular? List its key features.
-2. What is a Single Page Application (SPA)? How does it differ from a Multi-Page Application?
-3. What are the differences between Angular and AngularJS?
-4. List and explain the core building blocks of Angular architecture.
-5. What are TypeScript decorators? Give two examples used in Angular.
-6. Explain the difference between an `interface` and a `class` in TypeScript.
-7. What is the difference between `any` and `unknown` types in TypeScript?
-8. What are TypeScript modules? How are `import` and `export` used?
-9. What are the access modifiers in TypeScript classes?
-10. What is the Angular CLI? Name 4 important CLI commands.
+## Solved example, mistakes and practice
 
----
+**Trace:** In `GreetingComponent`, change `name` to `Bela`. The template binding reads the new field and displays `Hello, Bela!`. If you instead change a field in an unrelated service that the template never reads, the greeting does not change automatically. A binding must connect the source to the view. A signal read directly in a template or a service value copied into component state supplies that connection when updated correctly.
 
-## Navigation
+Do not call AngularJS `ng-repeat` a modern Angular directive; do not treat `NgModule` as obligatory in a new standalone project; do not assume TypeScript interfaces validate runtime API data; and do not equate client-side navigation with zero network traffic.
 
-- [[Overview]] | [[Syllabus]]
-- ← Previous: (Start)
-- → Next: [[Unit-2|Unit-2 - Components & Data Binding]]
-- [[Important-Questions]] | [[Revision]] | [[Interview-Prep]]
+**Practice:** (1) Draw the flow from button click to displayed counter. (2) Define a `Course` interface with optional credits and write a `courseTitle` function. (3) Explain what happens on direct refresh of `/courses/7` if a deployment server only serves `/index.html` at `/`. (4) Decide whether a repeated student-fetch call belongs in a component or service and justify your choice.
 
----
-*CS-352-MJ-T Design Framework (Angular) | Unit 1 | Semester VI*
+> [!question]- Check your reasoning
+> (3) The server may return 404 before Angular starts unless configured to serve the app entry page for deep routes. (4) A shared service avoids duplicated fetching/error policy; the component still owns loading/display state.
+
+## Quick revision, references and navigation
+
+Angular: component class + template + bindings; services supply shared work; router selects views. SPA navigation updates views in one loaded document but may make API requests. TypeScript types disappear at runtime. `interface` describes shape; class supplies behavior; ES modules use `import`/`export`; `@Component` supplies Angular metadata. Standalone is modern default; NgModule remains relevant to older code and syllabus terminology.
+
+- [ ] I can explain each arrow in the user-event → component → template → DOM diagram.
+- [ ] I can distinguish Angular, AngularJS, ES modules and NgModules.
+- [ ] I can choose component versus service responsibility for a new feature.
+
+- SPPU, *T.Y.B.Sc. (Computer Science), NEP CBCS 2026–27*, PDF pp. 53–54.
+- [Angular component anatomy](https://angular.dev/guide/components).
+- [Angular template binding](https://angular.dev/guide/templates/binding).
+- [TypeScript Handbook](https://www.typescriptlang.org/docs/handbook/).
+
+[[02-Semester-VI/CS-352-MJ-T-Design-Framework/Unit-2|Next chapter]] · [[02-Semester-VI/CS-352-MJ-T-Design-Framework/Syllabus|Official syllabus]] · [[02-Semester-VI/CS-352-MJ-T-Design-Framework/Overview|Overview]]

@@ -1,173 +1,116 @@
 ---
-title: "CS-357 Android Programming - Syllabus"
+title: "Android Programming — official syllabus"
 subject: "Android Programming"
 subject_code: "CS-357-MJ-T"
 semester: VI
-year: "TY B.Sc. CS"
-type: Major Theory
-tags:
-  - semester-vi
-  - android
-  - syllabus
-created: 2026-06-16
-updated: 2026-06-16
+credits: 2
+hours: 30
+type: syllabus
+content_status: syllabus-checked
+study_status: not-started
+tags: [semester-vi, android, syllabus]
 ---
 
-[[00-Dashboard/Home|Home]] | [[02-Semester-VI/Semester-VI-Dashboard|Semester VI]] | [[Overview]] | [[Syllabus]] | [[Unit-1]] | [[Unit-2]] | [[Unit-3]] | [[Unit-4]] | [[Unit-5]] | [[Important-Questions|Imp. Qs]] | [[Revision]] | [[Interview-Prep]]
+# CS-357-MJ-T — Android Programming syllabus
 
+Source: SPPU, *T.Y.B.Sc. (Computer Science)_02072026.pdf*, PDF pp. 67–69. Major elective theory paired with CS-358-MJ-P **only if this elective is chosen**. Teaching: 2 hours/week, 2 credits. Assessment: 15 internal + 35 university marks. Official chapter hours are **3 + 3 + 7 + 9 + 8 = 30**, not 90. The prescribed lab uses Java and XML layouts; Kotlin, Room, Retrofit and MVVM are supplementary learning.
 
-# CS-357 Android Programming - Syllabus
+## Official course outcomes
 
-> [!note] Course Details
-> **Subject Code:** CS-357-MJ-T | **Type:** Major Theory
-> **Semester:** VI | **Program:** TY B.Sc. Computer Science
-> **Platform:** Android Studio | **Language:** Java / Kotlin
+- CO1: Understand mobile development, Android architecture, core components and the SDK.
+- CO2: Use activities, intents and layouts to build Android applications.
+- CO3: Apply UI components, layouts and design principles for usable interfaces.
+- CO4: Implement data storage with SQLite and Shared Preferences.
+- CO5: Design, develop, test and deploy Android applications independently.
 
----
+## Chapter 1 — Fundamentals of Android Programming (3 hours, PDF pp. 67–68)
 
-## Unit-wise Syllabus
+- [ ] **1.1** Introduction to Android
+- [ ] **1.2** Overview and History of Android
+- [ ] **1.3** Need and features of Android
+- [ ] **1.4** Android Architecture
 
-### Unit 1: Introduction to Android
+[[02-Semester-VI/CS-357-MJ-T-Android-Programming/Unit-1|Teaching note]].
 
-> [!note] → [[Unit-1|See detailed notes]]
+## Chapter 2 — Introduction to Android Environment (3 hours, PDF p. 68)
 
-| Topic | Sub-topics |
-|-------|-----------|
-| Android History | Evolution of Android, versions, codenames |
-| Android Architecture | Linux Kernel, HAL, Native Libraries, ART, Framework, Applications |
-| Android Studio Setup | Installation, SDK setup, Emulator/AVD configuration |
-| AVD | Android Virtual Device creation and management |
-| Project Structure | `src/`, `res/`, `manifests/`, `Gradle Scripts` |
-| AndroidManifest.xml | Components declaration, permissions, intent filters |
-| build.gradle | Dependencies, SDK versions, build configurations |
-| Activity Lifecycle | `onCreate`, `onStart`, `onResume`, `onPause`, `onStop`, `onDestroy` |
-| Layouts | LinearLayout, RelativeLayout, ConstraintLayout |
-| Basic Views | TextView, EditText, Button, ImageView, CheckBox, RadioButton, Spinner |
+- [ ] **2.1** Android Environment
+  - [ ] **2.1.1** Android IDE — Android Studio, Eclipse, Visual Studio with Xamarin
+  - [ ] **2.1.2** Android SDK and JDK
+  - [ ] **2.1.3** Android Tools — ADT, AVD and Emulator
+  - [ ] **2.1.4** Dalvik Virtual Machine vs Java Virtual Machine
+- [ ] **2.2** Android App/Project folder structure
+- [ ] **2.3** Resources and Manifest file
+- [ ] **2.4** Android Application Hello World
 
----
+[[02-Semester-VI/CS-357-MJ-T-Android-Programming/Unit-2|Teaching note]]. ADT, Eclipse, Xamarin and Dalvik are syllabus terms that require historical context alongside the current Android Studio toolchain.
 
-### Unit 2: Activities and Intents
+## Chapter 3 — Activities, Intents and Layouts (7 hours, PDF p. 68)
 
-> [!note] → [[Unit-2|See detailed notes]]
+- [ ] **3.1** Introduction to Activity
+  - [ ] **3.1.1** Activity Life Cycle
+- [ ] **3.2** Introduction to Intent
+  - [ ] **3.2.1** Types of Intents: Implicit, Explicit
+- [ ] **3.3** Introduction to Layout and Types
+  - [ ] **3.3.1** View and View Group
+  - [ ] **3.3.2** Linear Layout
+  - [ ] **3.3.3** Relative Layout
+  - [ ] **3.3.4** Constraint Layout
+  - [ ] **3.3.5** Frame layout
+  - [ ] **3.3.6** Table Layout
+  - [ ] **3.3.7** Grid Layout
+  - [ ] **3.3.8** Scroll Layout
 
-| Topic | Sub-topics |
-|-------|-----------|
-| Explicit Intents | Starting specific activity, `Intent(this, Target::class.java)` |
-| Implicit Intents | Action-based, system components, intent filters |
-| Passing Data | `putExtra()`, `getExtra()`, `Bundle`, Parcelable/Serializable |
-| Activity Result API | `registerForActivityResult`, `ActivityResultLauncher` |
-| Context | Application context vs Activity context |
-| Fragments | Fragment lifecycle, `FragmentManager`, back stack |
-| Fragment Communication | Interface-based, ViewModel-shared, arguments |
-| RecyclerView | ViewHolder pattern, `RecyclerView.Adapter`, `LayoutManager` |
-| Adapter Pattern | `ArrayAdapter`, `BaseAdapter`, custom adapters |
-| Navigation Component | `NavGraph`, `NavController`, `NavHostFragment`, Safe Args |
+[[02-Semester-VI/CS-357-MJ-T-Android-Programming/Unit-3|Teaching note]].
 
----
+## Chapter 4 — Android User Interface Design: GUI Components, menus and events (9 hours, PDF pp. 68–69)
 
-### Unit 3: Data Storage
+- [ ] **4.1** GUI Components
+  - [ ] **4.1.1** Display Components — TextView, ImageView, AutoComplete TextView
+  - [ ] **4.1.2** Input Components — EditText, CheckBox, RadioButton, RadioGroup, Spinner
+  - [ ] **4.1.3** Action Components — Button, ImageButton, ToggleButton
+  - [ ] **4.3.3** Notification Component — Toast (number printed under 4.1; likely a numbering error)
+- [ ] **4.2** Data Display Controls
+  - [ ] **4.2.1** List View
+  - [ ] **4.2.2** Grid View
+- [ ] **4.3** Dialog Box
+  - [ ] **4.3.1** Alert Dialog
+  - [ ] **4.3.2** Date Picker Dialog
+  - [ ] **4.3.3** Time Picker Dialog (the PDF repeats 4.3.3)
+  - [ ] **4.3.4** Custom Dialog
+- [ ] **4.4** Menus
+  - [ ] **4.4.1** Option Menu
+  - [ ] **4.4.2** Context Menu
+  - [ ] **4.4.3** Popup Menu
+- [ ] **4.5** Event driven programming in Android
+  - [ ] **4.5.1** Event Source
+  - [ ] **4.5.2** Event Listener
+  - [ ] **4.5.3** Event Handler
 
-> [!note] → [[Unit-3|See detailed notes]]
+[[02-Semester-VI/CS-357-MJ-T-Android-Programming/Unit-4|Teaching note]].
 
-| Topic | Sub-topics |
-|-------|-----------|
-| SharedPreferences | `getSharedPreferences`, `edit()`, `commit()`/`apply()`, reading values |
-| SQLite Database | `SQLiteOpenHelper`, `onCreate`, `onUpgrade`, CRUD with `ContentValues` |
-| SQLite Cursor | `query()`, `rawQuery()`, `Cursor` iteration |
-| Room Database | Architecture, setup, dependencies |
-| Room Entity | `@Entity`, `@PrimaryKey`, `@ColumnInfo` annotations |
-| Room DAO | `@Dao`, `@Query`, `@Insert`, `@Update`, `@Delete` |
-| Room Database Class | `@Database`, `RoomDatabase`, singleton pattern |
-| LiveData with Room | `LiveData<List<T>>` return type, observer pattern |
-| File Storage | Internal storage, external storage, `FileOutputStream`/`FileInputStream` |
-| Content Providers | `ContentResolver`, URI-based data access, custom provider basics |
+## Chapter 5 — Android Components and SQLite Database (8 hours, PDF p. 69)
 
----
+- [ ] **5.1** Components in Android: Activity, Services, Broadcast Receiver, Content Provider
+- [ ] **5.2** Life Cycle of Android Components: Services, Broadcast Receiver
+- [ ] **5.3** SQLite Database
+  - [ ] **5.3.1** Introduction to SQLite Database
+  - [ ] **5.3.2** SQLite, OpenHelper, and SQLite Database (the source prints “SQlite”)
+  - [ ] **5.3.3** Creating, Opening and Closing databases
+  - [ ] **5.3.4** Insert, Update, Delete operations in database
+  - [ ] **5.3.5** Fetching data from database
 
-### Unit 4: Networking and Web Services
+[[02-Semester-VI/CS-357-MJ-T-Android-Programming/Unit-5|Teaching note]].
 
-> [!note] → [[Unit-4|See detailed notes]]
+## Official reference books (PDF p. 69)
 
-| Topic | Sub-topics |
-|-------|-----------|
-| HTTP Basics | Request/Response, REST principles, status codes |
-| REST API Consumption | Reading API docs, JSON structure |
-| Retrofit Library | Setup, `@GET/@POST/@PUT/@DELETE`, `Call<T>`, `Callback<T>` |
-| Retrofit Converters | Gson converter factory, serialization/deserialization |
-| AsyncTask (deprecated) | `doInBackground`, `onPostExecute` - historical context |
-| Coroutines | `viewModelScope.launch`, `suspend` functions, `withContext(Dispatchers.IO)` |
-| JSON Parsing | Gson library, `fromJson()`, data classes/POJOs |
-| Image Loading | Glide (`Glide.with().load().into()`), Picasso |
-| Permissions | `INTERNET`, `READ/WRITE_EXTERNAL_STORAGE`, runtime permissions |
-| Error Handling | `onFailure`, try-catch in coroutines |
+1. Bill Phillips and Chris Stewart, *Android Programming: The Big Nerd Ranch Guide*.
+2. Ian F. Darwin, *Android Cookbook*, O’Reilly Media.
+3. Mark L. Murphy, *Beginning Android*, Wiley India.
+4. Maclean David, Komatineni Satya and Allen Grant, *Android Programming for Beginners* (author order as printed).
+5. *Building Android Apps by in easy Steps*, McGraw-Hill Education publication (title as printed).
+6. John Horton, *Pro Android 5* (source prints “Hortan,John”).
 
----
+## Practical and revision
 
-### Unit 5: Advanced Android
-
-> [!note] → [[Unit-5|See detailed notes]]
-
-| Topic | Sub-topics |
-|-------|-----------|
-| Services | Started service, `IntentService`, Bound service, Foreground service |
-| Service Lifecycle | `onStartCommand`, `onBind`, `onDestroy` |
-| Broadcast Receivers | `BroadcastReceiver`, `onReceive()`, static/dynamic registration |
-| Notifications | `NotificationCompat.Builder`, `NotificationChannel` (API 26+) |
-| Notification Actions | Pending intents, notification groups |
-| MVVM Architecture | Model, View, ViewModel roles and responsibilities |
-| ViewModel | `AndroidViewModel`, `ViewModelProvider`, scope |
-| LiveData | `MutableLiveData`, `observe()`, lifecycle awareness |
-| Material Design | Material Components library, themes, styles |
-| Material Widgets | `MaterialButton`, `TextInputLayout`, `BottomNavigationView`, `Snackbar` |
-| Play Store Publishing | APK vs AAB, signing, release build, Play Console |
-
----
-
-## Unit Hours Distribution
-
-```mermaid
-pie title Unit Hours (Approximate)
-    "Unit 1: Intro to Android" : 20
-    "Unit 2: Intents & Fragments" : 18
-    "Unit 3: Data Storage" : 18
-    "Unit 4: Networking" : 16
-    "Unit 5: Advanced Android" : 18
-```
-
----
-
-## Reference Books & Resources
-
-| # | Resource | Notes |
-|---|----------|-------|
-| 1 | Android Developer Documentation | developer.android.com - always current |
-| 2 | Android Programming: The Big Nerd Ranch Guide | Comprehensive TY-level textbook |
-| 3 | Kotlin in Action | For Kotlin-specific syntax |
-| 4 | Head First Android Development | Visual, beginner-friendly |
-| 5 | Udacity Android Fundamentals (free) | Project-based online course |
-
----
-
-## Tools & Environment
-
-| Tool | Purpose |
-|------|---------|
-| Android Studio | Primary IDE (Chipmunk/Flamingo+ recommended) |
-| Android Emulator / AVD | Testing without physical device |
-| Gradle | Build system and dependency management |
-| Logcat | Runtime logging and debugging |
-| ADB | Android Debug Bridge - device communication |
-
----
-
-## Related Notes
-
-- [[Overview|Subject Overview]]
-- [[Unit-1|Unit 1: Introduction to Android]]
-- [[Unit-2|Unit 2: Activities and Intents]]
-- [[Unit-3|Unit 3: Data Storage]]
-- [[Unit-4|Unit 4: Networking & Web Services]]
-- [[Unit-5|Unit 5: Advanced Android]]
-- [[Important-Questions]]
-- [[Revision]]
-- [[Interview-Prep]]
+[[04-Labs/Semester-VI/CS-358-MJ-P/Lab-Overview|CS-358 practical]] · [[02-Semester-VI/CS-357-MJ-T-Android-Programming/Revision|Revision]] · [[02-Semester-VI/CS-357-MJ-T-Android-Programming/Important-Questions|Practice questions]] · [[11-Tracking/Semester-VI-Coverage-Matrix|Coverage audit]]

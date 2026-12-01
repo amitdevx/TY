@@ -1,125 +1,50 @@
 ---
-title: "Design Framework (Angular) - Subject Overview"
-subject: "CS-352-MJ-T"
+title: "Design Framework — overview"
+subject: "Design Framework"
+subject_code: "CS-352-MJ-T"
 semester: VI
+credits: 2
+hours: 30
 type: overview
-tags:
-  - angular
-  - design-framework
-  - typescript
-  - semester-vi
-  - frontend
-aliases:
-  - "Angular Overview"
-  - "Design Framework"
-created: 2026-06-16
-updated: 2026-06-16
-credits: 4
-exam_marks: 80
-internal_marks: 20
+content_status: in-progress
+study_status: not-started
+tags: [semester-vi, angular, typescript]
+aliases: [Design Framework, CS352]
 ---
 
-[[00-Dashboard/Home|Home]] | [[02-Semester-VI/Semester-VI-Dashboard|Semester VI]] | [[Overview]] | [[Syllabus]] | [[Unit-1]] | [[Unit-2]] | [[Unit-3]] | [[Unit-4]] | [[Unit-5]] | [[Important-Questions|Imp. Qs]] | [[Revision]] | [[Interview-Prep]]
+# CS-352-MJ-T — Design Framework
 
-# CS-352-MJ-T - Design Framework (Angular)
+This major core theory course focuses on **Angular and TypeScript**. It has 2 credits, 2 teaching hours/week, and 15 internal + 35 university marks. The official chapter hours are **4+7+7+6+6 = 30**. See [[02-Semester-VI/CS-352-MJ-T-Design-Framework/Syllabus|official syllabus]] for exact subsections, outcomes, reference books and PDF pages.
 
-> [!important] Subject at a Glance
-> This subject covers Angular - Google's production-grade frontend framework - along with TypeScript fundamentals, component-driven architecture, routing, services, dependency injection, and form handling.
+## What and why
 
-## Learning Objectives
+A single-page application needs a way to render changing state, compose views, move between routes, share logic, and validate input. Angular provides components/templates, a router, dependency injection, services and forms for these jobs. Prior React experience helps with component thinking but does not replace understanding Angular's change/rendering model, dependency injection or route configuration.
 
-After completing this subject, students will be able to:
+## Prerequisites and outcomes
 
-- [ ] Understand Angular's architecture and how SPAs work
-- [ ] Write TypeScript code with types, interfaces, classes, and decorators
-- [ ] Build Angular components with templates and data binding
-- [ ] Configure client-side routing with guards and lazy loading
-- [ ] Create and inject services using Angular's DI system
-- [ ] Build template-driven and reactive forms with validation
+Revise JavaScript/TypeScript functions, classes, modules, objects, promises and browser events. By the end, explain data flow, build a component-based SPA, configure routing, use DI and services, and validate forms. The syllabus includes traditional NgModule vocabulary and modern standalone components/signals; learn the relation rather than conflating them.
 
-## Subject Map
+## Roadmap and preparation order
 
-```mermaid
-mindmap
-  root((Angular))
-    Unit 1
-      Angular Architecture
-      SPA Concepts
-      TypeScript Basics
-    Unit 2
-      Components
-      Lifecycle Hooks
-      Data Binding
-      Directives and Pipes
-    Unit 3
-      Routing Module
-      Route Guards
-      Lazy Loading
-    Unit 4
-      Services
-      Dependency Injection
-      HTTP Client
-    Unit 5
-      Template-Driven Forms
-      Reactive Forms
-      Validation
-```
+| Chapter | Hours | Personal difficulty estimate | Practical connection |
+|---|---:|---|---|
+| [[02-Semester-VI/CS-352-MJ-T-Design-Framework/Unit-1|1. Introduction to Angular]] | 4 | Easy–moderate | CS-355 |
+| [[02-Semester-VI/CS-352-MJ-T-Design-Framework/Unit-2|2. Components and Data Bindings]] | 7 | Moderate | CS-355 |
+| [[02-Semester-VI/CS-352-MJ-T-Design-Framework/Unit-3|3. Angular Routing]] | 7 | Moderate–hard | CS-355 |
+| [[02-Semester-VI/CS-352-MJ-T-Design-Framework/Unit-4|4. Services and Dependency Injection]] | 6 | Hard | CS-355 |
+| [[02-Semester-VI/CS-352-MJ-T-Design-Framework/Unit-5|5. Forms and Validation]] | 6 | Moderate | CS-355 |
 
-## Units Summary
+The difficulty labels are study estimates, not official marks. Study in order; connect each chapter to [[04-Labs/Semester-VI/CS-355-MJ-P/Lab-Overview|CS-355 practical]]. The exact assignment mapping and Chapters 1–4 still need detailed review.
 
-| Unit | Topic | Hours | Weight |
-|------|-------|-------|--------|
-| [[Unit-1|Unit 1: Introduction to Angular]] | Introduction to Angular and TypeScript | 4H | |
-| [[Unit-2|Unit 2: Components and Data Binding]] | Components, Lifecycle, Data Binding, Directives | 7H | |
-| [[Unit-3|Unit 3: Angular Routing]] | Routing, Guards, Lazy Loading | 7H | |
-| [[Unit-4|Unit 4: Services and DI]] | Services, DI, HTTP | 6H | |
-| [[Unit-5|Unit 5: Forms and Validation]] | Forms (Template and Reactive), Validation | 6H | |
+## Study progress
 
-**Total: 30 Hours**
+- [ ] Explain SPA rendering and TypeScript modules
+- [ ] Build and explain component input/output and bindings
+- [ ] Route with parameters, guards, lazy loading and errors
+- [ ] Trace provider scope and a service dependency
+- [ ] Validate static and dynamic forms
+- [ ] Answer [[02-Semester-VI/CS-352-MJ-T-Design-Framework/Important-Questions|practice questions]]
 
-## Reference Books
+## Revision and references
 
-1. **Yakov Fain and Anton Moiseev** - *Angular Development with TypeScript* (Primary)
-2. **Aristeidis Bampakos and Pablo Garcia** - *Learning Angular\*
-3. **Shyam Seshadri** - *Angular: Up and Running*
-4. **Pablo Garcia** - *Getting Started with Angular\*
-
-## Quick Navigation
-
-- [[Syllabus]] - Detailed syllabus breakdown
-- [[Unit-1|Unit 1: Introduction to Angular]] - Angular and TypeScript fundamentals
-- [[Unit-2|Unit 2: Components and Data Binding]] - Core building blocks
-- [[Unit-3|Unit 3: Angular Routing]] - Navigation and guards
-- [[Unit-4|Unit 4: Services and DI]] - Services and HTTP
-- [[Unit-5|Unit 5: Forms and Validation]] - Form handling
-- [[Important-Questions]] - Exam-focused questions
-- [[Revision]] - Quick revision notes
-- [[Interview-Prep]] - Interview Q&A
-
-## Why This Subject Matters
-
-> [!tip] Industry Relevance
-> Angular is used by enterprises like Google, Microsoft, Forbes, and Samsung. Frontend roles requiring Angular/TypeScript skills are among the **fastest-growing in the industry**. Combined with Spring Boot (AJ), this gives you full-stack Java web development capability.
-
-## Angular Ecosystem
-
-```mermaid
-graph LR
-  A[TypeScript] --> B[Angular Core]
-  B --> C[Components]
-  B --> D[Services and DI]
-  B --> E[Router]
-  B --> F[Forms]
-  B --> G[HTTP Client]
-  C --> H[Templates]
-  C --> I[Directives]
-  C --> J[Pipes]
-```
-
-## Related Subjects
-
-- [[02-Semester-VI/CS-351-MJ-T-Advanced-Java/Overview|Advanced Java]] - Backend complement (Spring Boot)
-- [[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Overview|Web Technology II]] - HTML/CSS/JS foundation
-
----
-*Last updated: 2026-06-16 | Semester VI | CS-352-MJ-T*
+[[02-Semester-VI/CS-352-MJ-T-Design-Framework/Revision|Revision]] · [[02-Semester-VI/CS-352-MJ-T-Design-Framework/Interview-Prep|Interview preparation (supplementary)]]. [Angular documentation](https://angular.dev/overview) · [Angular version compatibility](https://angular.dev/reference/versions). The syllabus lists the official reference books.

@@ -1,108 +1,54 @@
 ---
-title: "CS-351 Advanced Java Interview Preparation"
-tags: [cs-351, advanced-java, java, interview, semester-vi]
-subject_code: CS-351-MJ-T
+title: "Advanced Java interview preparation"
+subject: "Advanced Java"
+subject_code: "CS-351-MJ-T"
+semester: VI
 type: interview-prep
+tags: [semester-vi, advanced-java, interview]
+content_status: in-progress
+study_status: not-started
 ---
 
-[[00-Dashboard/Home|Home]] | [[02-Semester-VI/Semester-VI-Dashboard|Semester VI]] | [[Overview]] | [[Syllabus]] | [[Unit-1]] | [[Unit-2]] | [[Unit-3]] | [[Unit-4]] | [[Unit-5]] | [[Important-Questions|Imp. Qs]] | [[Revision]] | [[Interview-Prep]]
+# Advanced Java — interview preparation
 
-# Advanced Java Interview Preparation
+This page is **supplementary** career preparation. The [[02-Semester-VI/CS-351-MJ-T-Advanced-Java/Syllabus|official syllabus]] and [[02-Semester-VI/CS-351-MJ-T-Advanced-Java/Unit-1|chapter notes]] are the primary academic material. These prompts focus on applying concepts rather than reproducing the chapters.
 
-> [!summary] About
-> Top 20+ Advanced Java interview questions covering Collections, Multithreading, JDBC, Servlets, and Spring Boot. Crucial for backend and full-stack developer roles.
+## Collections
 
----
+**Why might a `HashMap` lookup degrade?** Keys map to buckets using hashes, then collisions require equality checks. Good `hashCode` distribution helps average lookup; tree bins may improve some collision cases. Do not promise O(1) worst-case behavior. If a key's fields used by `equals`/`hashCode` change after insertion, lookup may fail. See [[02-Semester-VI/CS-351-MJ-T-Advanced-Java/Unit-1|Collections]].
 
-## 1. Collections Framework
+**When is `LinkedList` a good fit?** When inserting/removing near a *known position* through an iterator. Finding an arbitrary index still costs traversal, so it is rarely a blanket replacement for `ArrayList`.
 
-> [!question] 1. What is the difference between ArrayList and LinkedList?
-> - **ArrayList:** Uses a dynamic array under the hood. Best for scenarios with frequent read operations (O(1) access time). Insertion/deletion in the middle is slow because elements must be shifted.
-> - **LinkedList:** Uses a doubly-linked list. Best for scenarios with frequent insertions and deletions (O(1) if node reference is known). Read operations are slow (O(n)) because it requires traversal.
+## Threads
 
-> [!question] 2. How does a HashMap work internally?
-> A HashMap stores elements as Key-Value pairs using an array of Nodes (or linked lists). 
-> 1. When `put(key, value)` is called, it calculates the hash code of the key.
-> 2. The hash code determines the index (bucket) in the array.
-> 3. If multiple keys hash to the same bucket (collision), they are stored in a Linked List (or a Red-Black Tree in Java 8+ if the list gets too long).
-> 4. `get(key)` calculates the hash to find the bucket, then uses `.equals()` to find the exact key in the list/tree.
+**Why can a counter be wrong even if `int` reads are atomic?** `count++` has multiple operations. Atomicity of one read does not make the full update atomic. Use a shared lock or, supplementary, `AtomicInteger` when its semantics fit. See [[02-Semester-VI/CS-351-MJ-T-Advanced-Java/Unit-2|Multithreading]].
 
-> [!question] 3. Difference between HashSet and TreeSet?
-> - **HashSet:** Backed by a HashMap. Does not guarantee any order of elements. Allows one `null` value. Faster operations (O(1)).
-> - **TreeSet:** Backed by a TreeMap (NavigableMap). Elements are sorted in ascending/natural order (or by a provided Comparator). Does not allow `null` values. Slower operations (O(log n)).
+**Why does `wait` need a loop?** It releases the object's monitor and may return after notification or a spurious wakeup. The condition might still be false or another thread may have consumed the resource. Hold the monitor, loop on the condition, and signal after changing state. `notify` selects one waiter; `notifyAll` wakes all to recheck.
 
-> [!question] 4. Difference between Iterator and ListIterator?
-> - **Iterator:** Can traverse elements only in the forward direction. Can be used for any Collection (List, Set, Queue).
-> - **ListIterator:** Can traverse elements in both forward and backward directions. Has extra methods like `add()`, `hasPrevious()`, `previous()`. Can only be used for Lists.
+## JDBC
 
----
+**Does `PreparedStatement` always run faster than `Statement`?** No universal speed guarantee. Driver and database may prepare/cache in different ways. Its main correctness/security benefit for external values is separating SQL structure from bound data. See [[02-Semester-VI/CS-351-MJ-T-Advanced-Java/Unit-3|Database Programming]].
 
-## 2. Multithreading
+**Why avoid one shared `Connection` field in a servlet?** Many requests can execute concurrently; a single shared connection creates contention and state/transaction coupling. Acquire a connection per operation, normally from a `DataSource` pool, and close it promptly.
 
-> [!question] 5. Difference between extending Thread vs implementing Runnable?
-> Implementing `Runnable` is highly preferred because:
-> 1. Java does not support multiple class inheritance. If you extend `Thread`, your class cannot extend any other class. If you implement `Runnable`, you can still extend another class.
-> 2. Implementing `Runnable` separates the task (code to run) from the thread (execution mechanism).
+## Servlet and JSP
 
-> [!question] 6. Explain `wait()`, `notify()`, and `notifyAll()`.
-> These methods are used for inter-thread communication and belong to the `Object` class (not `Thread`).
-> - `wait()`: Causes the current thread to release the lock on the object and wait until another thread calls `notify()`.
-> - `notify()`: Wakes up a single thread that is waiting on this object's monitor.
-> - `notifyAll()`: Wakes up all threads that are waiting on this object's monitor.
+**What is the difference between authentication, session tracking and authorization?** Authentication verifies identity; session tracking associates later requests with server state; authorization checks whether the identified user may perform an action. A cookie or hidden field claiming `role=admin` is not itself trustworthy. See [[02-Semester-VI/CS-351-MJ-T-Advanced-Java/Unit-4|Servlets and JSP]].
 
-> [!question] 7. What is a Deadlock and how can it be prevented?
-> Deadlock occurs when two or more threads are blocked forever, waiting for each other to release locks.
-> **Prevention:** Avoid nested locks, lock objects in a consistent order across all threads, or use a timeout when attempting to acquire locks (e.g., `tryLock()` in `java.util.concurrent.locks`).
+**Why can a JSP declaration field be unsafe?** `<%! int count; %>` becomes a field on the generated servlet instance. Concurrent requests can race on it. A scriptlet local variable is request-local, although modern page design limits scriptlets.
 
----
+**When does a redirect lose data?** It creates a new browser request, so request attributes do not survive. A server-side forward keeps the same request. Session attributes can persist across both while the session remains valid.
 
-## 3. JDBC
+## Spring Boot and REST
 
-> [!question] 8. Statement vs PreparedStatement?
-> - **Statement:** Used for executing static SQL queries. The query is compiled every time it runs. Vulnerable to SQL injection.
-> - **PreparedStatement:** Extends Statement. Used for executing parameterized SQL queries (`?`). The query is pre-compiled by the database, making it faster for repeated executions. **Prevents SQL injection attacks.**
+**What does dependency injection improve?** A component receives its dependencies through a constructor or another injection mechanism. Its collaborators are explicit and can be replaced in tests; the Spring container manages creation/wiring. It does not automatically make logic correct. See [[02-Semester-VI/CS-351-MJ-T-Advanced-Java/Unit-5|Spring Boot and REST API]].
 
-> [!question] 9. What is the difference between `execute()`, `executeQuery()`, and `executeUpdate()`?
-> - `executeQuery()`: Used for `SELECT` statements. Returns a `ResultSet`.
-> - `executeUpdate()`: Used for `INSERT`, `UPDATE`, `DELETE` statements. Returns an integer representing the number of rows affected.
-> - `execute()`: Can be used for any SQL statement. Returns a boolean (true if it returned a ResultSet, false if it returned an update count).
+**What is the difference between JPA, Hibernate and Spring Data JPA?** JPA is a persistence specification/API, Hibernate is a common implementation, and Spring Data JPA helps implement repository interfaces on top of JPA. A repository does not remove the need to design transactions and constraints.
 
----
+**How would you explain a 404 from a REST controller?** The requested resource was not found. Return a suitable HTTP status with a deliberate response body instead of returning a successful empty entity by accident. Distinguish 400 for invalid input, 401 for unauthenticated access, and 403 for authenticated users lacking permission.
 
-## 4. Servlets and JSP
+## Further supplementary topics
 
-> [!question] 10. Explain the Lifecycle of a Servlet.
-> 1. **Class Loading & Instantiation:** Container loads the servlet class and creates an instance.
-> 2. **Initialization:** Container calls `init(ServletConfig)` once. Used for setup.
-> 3. **Request Handling:** Container calls the `service(ServletRequest, ServletResponse)` method for every client request. It dispatches to `doGet`, `doPost`, etc.
-> 4. **Destruction:** Container calls `destroy()` once before removing the servlet instance. Used to clean up resources.
+Connection pooling, modern concurrency utilities, Spring Security, and ORM internals are useful after the prescribed chapters. They are not substitutes for the official syllabus. The prior ORM/Hibernate note is preserved as [[08-Resources/Advanced-Java-Previous-ORM-Hibernate-Notes-Supplementary|unreviewed supplementary material]].
 
-> [!question] 11. Difference between `sendRedirect()` and `forward()`?
-> - **`sendRedirect()` (response method):** Sends a status code (302) to the client's browser, telling it to make a completely new request to a new URL. The URL changes in the browser. State/request attributes are lost.
-> - **`RequestDispatcher.forward()` (request method):** The request is transferred to another resource on the *same server\* internally. The browser URL does not change. Request attributes are preserved.
-
-> [!question] 12. What are implicit objects in JSP?
-> Objects automatically created by the Web Container that you can use in scriptlets/expressions without explicitly declaring them.
-> Examples: `request`, `response`, `out`, `session`, `application`, `config`, `pageContext`, `page`, `exception`.
-
----
-
-## 5. Spring Boot
-
-> [!question] 13. What is Dependency Injection (DI) and Inversion of Control (IoC)?
-> - **IoC:** A design principle where the control flow of a program is inverted. Instead of the programmer calling libraries, the framework (Spring) controls the program flow and object creation.
-> - **DI:** A specific implementation of IoC where an object receives its dependencies from an external source (the Spring IoC Container) rather than creating them itself using the `new` keyword.
-
-> [!question] 14. What is `@SpringBootApplication`?
-> A meta-annotation that combines three annotations:
-> 1. `@Configuration`: Marks the class as a source of bean definitions.
-> 2. `@EnableAutoConfiguration`: Tells Spring Boot to automatically configure beans based on classpath dependencies.
-> 3. `@ComponentScan`: Tells Spring to scan the current package and sub-packages for other components/beans.
-
-> [!question] 15. Difference between `@Controller` and `@RestController`?
-> - `@Controller`: Used to create web controllers returning Views (HTML pages). Requires `@ResponseBody` on methods if returning raw data.
-> - `@RestController`: A combination of `@Controller` and `@ResponseBody`. Used to create REST APIs. Every method automatically serializes the return object to JSON/XML and writes it directly to the HTTP response body.
-
----
-
-[[02-Semester-VI/CS-351-MJ-T-Advanced-Java/Revision|Revision Summary]] | [[02-Semester-VI/CS-351-MJ-T-Advanced-Java/Unit-1|Unit 1]]
+[[02-Semester-VI/CS-351-MJ-T-Advanced-Java/Overview|Subject overview]] · [[02-Semester-VI/CS-351-MJ-T-Advanced-Java/Important-Questions|Academic practice questions]]

@@ -1,5 +1,10 @@
 ---
 title: OJT Progress Tracker
+subject_code: CS-381-OJT
+semester: VI
+type: progress-tracker
+content_status: syllabus-checked
+study_status: not-started
 tags:
   - ojt
   - tracking
@@ -14,6 +19,12 @@ last_modified: 2026-06-16
 
 
 # OJT - Weekly Progress Tracker
+
+This is an empty planning template, not a record of work performed. The official OJT is **4–6 weeks (PDF: “minimum 120–160 hours”)**, 8 teaching hours/week, 4 credits, 30 internal + 70 external marks. Record actual hours and dates only after supervised work. [[05-Projects/Semester-VI-OJT/OJT-Overview|The overview]] contains the verified assessment rubric and report requirements.
+
+| Actual start | Actual end | Total supervised hours | Organization / supervisor |
+|---|---|---:|---|
+| | | | |
 
 > [!note] Quick Links
 > [[OJT-Overview]] | [[06-Revision/Final-Revision/Semester-VI-Final]]
@@ -143,7 +154,7 @@ last_modified: 2026-06-16
 - [ ] Final OJT report submitted to college
 - [ ] OJT certificate received
 - [ ] Completion letter received
-- [ ] Viva completed (if required)
+- [ ] External viva completed (15 assessed marks)
 - [ ] Grade/marks received
 
 ---

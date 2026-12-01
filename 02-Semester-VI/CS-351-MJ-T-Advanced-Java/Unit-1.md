@@ -1,6 +1,7 @@
 ---
-title: "Advanced Java - Unit 1: Collections Framework"
-subject: "CS-351-MJ-T"
+title: "Collections"
+subject: "Advanced Java"
+subject_code: "CS-351-MJ-T"
 unit: 1
 semester: VI
 type: unit-note
@@ -15,16 +16,28 @@ aliases:
   - "Java Collections"
 created: 2026-06-16
 updated: 2026-06-16
-hours: 6
+hours: 4
+content_status: in-progress
+study_status: not-started
 ---
 
 [[00-Dashboard/Home|Home]] | [[02-Semester-VI/Semester-VI-Dashboard|Semester VI]] | [[Overview]] | [[Syllabus]] | [[Unit-1]] | [[Unit-2]] | [[Unit-3]] | [[Unit-4]] | [[Unit-5]] | [[Important-Questions|Imp. Qs]] | [[Revision]] | [[Interview-Prep]]
 
 
-# Unit 1 - Collections Framework
+# Chapter 1 — Collections
 
 > [!note] Unit Overview
 > The Java Collections Framework provides a unified architecture for storing and manipulating groups of objects. This unit covers all major collection types, iterators, ordering mechanisms, and generics.
+
+Why do we need several collection types? A timetable needs to preserve course order, a set of enrolled IDs must reject duplicates, and a grade lookup needs a key-to-value mapping. Choosing the representation controls which operations are cheap and which invariants the program can rely on. The **official 4-hour scope** is 1.1 (List, Set, Map) and 1.2 (Comparator, Iterator, ListIterator, Enumeration). Queue, generics and other examples below are supplementary.
+
+## Official syllabus checklist
+
+- [ ] 1.1.1 List: ArrayList, LinkedList
+- [ ] 1.1.2 Set: HashSet, TreeSet
+- [ ] 1.1.3 Map: HashMap, Hashtable, TreeMap
+- [ ] 1.2.1 Comparator, Iterator, ListIterator
+- [ ] 1.2.2 Enumeration
 
 ## Learning Objectives
 
@@ -36,7 +49,7 @@ hours: 6
 
 ---
 
-## 1.1 Collections Framework Overview
+## 1.1 Introduction to the Collection framework
 
 The ==Java Collections Framework (JCF)== is a set of classes and interfaces in `java.util` package that provides ready-made data structures.
 
@@ -67,9 +80,9 @@ graph LR
 
 ---
 
-## 1.2 List Interface
+### 1.1.1 List — ArrayList and LinkedList
 
-The ==List interface== represents an **ordered, index-based, duplicate-allowing** collection.
+The List interface preserves encounter order and permits duplicates, so index 0 still means the first item. ArrayList stores references in a resizable array; LinkedList stores nodes connected in both directions. Inserting into the middle of an ArrayList shifts later elements. A LinkedList can relink a *known node* cheaply, but finding the node at index 500 still requires traversal. For most indexed reading, ArrayList is the simpler default.
 
 ### ArrayList
 
@@ -105,7 +118,7 @@ public class ArrayListDemo {
 ### LinkedList
 
 - Backed by a **doubly linked list**
-- Fast insertions/deletions: O(1) at head/tail
+- Fast insertions/deletions at head/tail: O(1); indexed middle insertion requires O(n) traversal
 - Slow random access: O(n)
 - Implements both `List` and `Deque`
 
@@ -127,19 +140,19 @@ System.out.println(ll);  // [2]
 |---------|-----------|------------|
 | Internal Structure | Dynamic Array | Doubly Linked List |
 | Random Access | O(1)  | O(n)  |
-| Insertion at middle | O(n)  | O(1)  |
+| Insertion at a given middle index | O(n) shifting | O(n) traversal; O(1) relink after locating node |
 | Memory overhead | Low | High (node pointers) |
-| Implements Deque |  |  |
-| Thread-safe |  |  |
+| Implements Deque | No | Yes |
+| Thread-safe | No | No |
 | Best for | Read-heavy | Insert/Delete-heavy |
 
 ^arraylist-vs-linkedlist
 
 ---
 
-## 1.3 Set Interface
+### 1.1.2 Set — HashSet and TreeSet
 
-The ==Set interface== represents an **unordered collection of unique elements** - no duplicates allowed.
+The Set interface prevents duplicate elements. It does not promise a universal iteration order: HashSet gives no order guarantee, while TreeSet keeps elements sorted by natural ordering or a Comparator. Use HashSet for membership checks when order is irrelevant; use TreeSet when sorted traversal or range operations are required. Mutating an element in a way that changes its hash/equality or sort order while it is inside a set can break lookup behavior.
 
 ### HashSet
 
@@ -197,9 +210,9 @@ System.out.println(lhs);  // [Banana, Apple, Cherry] - insertion order!
 
 ---
 
-## 1.4 Map Interface
+### 1.1.3 Map — HashMap, Hashtable and TreeMap
 
-The ==Map interface== represents **key-value pairs** - keys must be unique, values can be duplicated.
+The Map interface associates a unique key with a value. A second `put` for the same key replaces the old value, which is why a grade lookup can use student ID as its key. Map is a separate hierarchy from Collection. HashMap offers average constant-time lookup without ordering, while TreeMap orders keys and typically takes logarithmic time. These bounds assume suitable key/hash behavior.
 
 ### HashMap
 
@@ -241,6 +254,17 @@ System.out.println(tm.firstKey());  // Apple
 System.out.println(tm.lastKey());   // Cherry
 ```
 
+### Hashtable
+
+`Hashtable` is a legacy synchronized map. Unlike `HashMap`, it rejects `null` keys and values. Synchronizing its individual methods does not make a multi-step sequence such as “check then put” atomic without additional coordination. It appears in the official syllabus because older Java APIs expose it; a new concurrent map commonly uses a more suitable `ConcurrentHashMap` when its semantics fit.
+
+```java
+Hashtable<String, Integer> marks = new Hashtable<>();
+marks.put("Asha", 90);
+System.out.println(marks.get("Asha")); // 90
+// marks.put(null, 1); // NullPointerException
+```
+
 ### LinkedHashMap
 
 - Maintains **insertion order** or **access order**
@@ -266,7 +290,7 @@ System.out.println(lhm);  // {First=1, Second=2, Third=3}
 
 ---
 
-## 1.5 Queue and Deque
+## Supplementary — Queue and Deque
 
 ### Queue Interface
 
@@ -315,7 +339,11 @@ System.out.println(dq);  // [A]
 
 ---
 
-## 1.6 Iterator
+## 1.2 Interfaces
+
+### 1.2.1 Comparator, Iterator and ListIterator
+
+An iterator is a cursor for traversing values without exposing the data structure's internal nodes or array. Its `hasNext()` checks whether a value remains, and `next()` advances. The following example removes B through the iterator itself; removing through the list while using that iterator would invalidate many standard fail-fast iterators. Fail-fast behavior is a bug-detection aid, not a thread-safety guarantee.
 
 ==Iterator== provides a standard way to traverse any collection.
 
@@ -332,12 +360,12 @@ while (it.hasNext()) {
 System.out.println(list);  // [A, C, D]
 ```
 
-### ListIterator
+#### ListIterator
 
 - Bidirectional iteration (for List only)
 
 ```java
-ListIterator<String> lit = list.listIterator();
+ListIterator<String> lit = list.listIterator(list.size());
 while (lit.hasPrevious()) {
     System.out.println(lit.previous());  // Backward traversal
 }
@@ -348,9 +376,9 @@ while (lit.hasPrevious()) {
 
 ---
 
-## 1.7 Comparable vs Comparator
+### Comparator and supplementary Comparable
 
-### Comparable - Natural Ordering
+#### Comparable - Natural Ordering
 
 - Interface in `java.lang`
 - Implement `compareTo()` in the class itself
@@ -368,7 +396,7 @@ class Student implements Comparable<Student> {
     
     @Override
     public int compareTo(Student other) {
-        return this.marks - other.marks;  // Sort by marks ascending
+        return Integer.compare(this.marks, other.marks); // avoids overflow
     }
     
     @Override
@@ -387,7 +415,7 @@ Collections.sort(students);
 System.out.println(students);  // [Bob(75), Charlie(85), Alice(90)]
 ```
 
-### Comparator - Custom Ordering
+#### Comparator - Custom Ordering
 
 - Interface in `java.util`
 - External class or lambda - separates sorting logic from data class
@@ -398,7 +426,8 @@ System.out.println(students);  // [Bob(75), Charlie(85), Alice(90)]
 Comparator<Student> byName = (s1, s2) -> s1.name.compareTo(s2.name);
 
 // Sort by marks descending
-Comparator<Student> byMarksDesc = (s1, s2) -> s2.marks - s1.marks;
+Comparator<Student> byMarksDesc =
+    (s1, s2) -> Integer.compare(s2.marks, s1.marks);
 
 students.sort(byName);
 System.out.println(students);  // Alphabetical
@@ -411,7 +440,7 @@ students.sort(Comparator.comparing((Student s) -> s.marks)
                         .thenComparing(s -> s.name));
 ```
 
-### Comparable vs Comparator
+#### Comparable vs Comparator
 
 | Feature | Comparable | Comparator |
 |---------|------------|------------|
@@ -426,7 +455,20 @@ students.sort(Comparator.comparing((Student s) -> s.marks)
 
 ---
 
-## 1.8 Generics
+### 1.2.2 Enumeration
+
+`Enumeration` is an older traversal interface with `hasMoreElements()` and `nextElement()`. For example, `Hashtable.keys()` returns an Enumeration. Unlike Iterator it has no `remove()` operation. In modern collection code use Iterator/for-each unless an older API returns Enumeration.
+
+```java
+Hashtable<String, Integer> table = new Hashtable<>();
+table.put("Asha", 90);
+Enumeration<String> keys = table.keys();
+while (keys.hasMoreElements()) {
+    System.out.println(keys.nextElement()); // Asha
+}
+```
+
+## Supplementary — Generics
 
 ==Generics== enable type-safe code by parameterizing classes, interfaces, and methods with type parameters.
 
@@ -458,6 +500,7 @@ System.out.println(strBox.getValue());  // Hello
 
 ```java
 public static <T extends Comparable<T>> T findMax(T[] arr) {
+    if (arr.length == 0) throw new IllegalArgumentException("empty array");
     T max = arr[0];
     for (T item : arr) {
         if (item.compareTo(max) > 0) max = item;
@@ -507,9 +550,9 @@ public double sumList(List<? extends Number> list) {
 
 | Term | Definition |
 |------|------------|
-| ==Collection== | Root interface for all collections except Map |
+| ==Collection== | Main collection interface under Iterable; Map is separate |
 | ==ArrayList== | Resizable array - fast random access |
-| ==LinkedList== | Doubly linked list - fast insertions |
+| ==LinkedList== | Doubly linked list; cheap relink after a position is known |
 | ==HashSet== | Unordered set backed by HashMap |
 | ==TreeSet== | Sorted set backed by Red-Black Tree |
 | ==HashMap== | Key-value store with hash-based lookup |
@@ -532,6 +575,13 @@ public double sumList(List<? extends Number> list) {
 8. What is `ConcurrentModificationException` and how is it caused?
 9. Explain `Comparable` vs `Comparator` with an example.
 10. What is the time complexity of operations in `TreeMap` vs `HashMap`?
+
+> [!question]- Check a practice answer
+> For question 4, `put` with an equal key replaces that key's old value and returns the old value. The map still has one entry for the key. The meaning of “equal” depends on the key's `equals` and `hashCode` contract; changing a key after insertion can make it unreachable.
+
+## References
+
+[Java List](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html) · [Enumeration](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Enumeration.html) · [[02-Semester-VI/CS-351-MJ-T-Advanced-Java/Syllabus|Official syllabus]]. The snippets beyond the complete ArrayList demonstration were reviewed but not independently compiled as standalone programs.
 
 ---
 

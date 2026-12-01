@@ -1,539 +1,234 @@
 ---
-title: "Design Framework (Angular) - Unit 4: Services & Dependency Injection"
-subject: "CS-352-MJ-T"
-unit: 4
+title: "Services and Dependency Injection"
+subject: "Design Framework"
+subject_code: "CS-352-MJ-T"
 semester: VI
-type: unit-note
-tags:
-  - angular
-  - services
-  - dependency-injection
-  - httpclient
-  - rxjs
-  - semester-vi
-aliases:
-  - "Angular Unit 4"
-  - "Angular Services DI"
-created: 2026-06-16
-updated: 2026-06-16
+unit: 4
 hours: 6
+type: unit-note
+tags: [semester-vi, angular, services, dependency-injection]
+content_status: in-progress
+study_status: not-started
 ---
 
-[[00-Dashboard/Home|Home]] | [[02-Semester-VI/Semester-VI-Dashboard|Semester VI]] | [[Overview]] | [[Syllabus]] | [[Unit-1]] | [[Unit-2]] | [[Unit-3]] | [[Unit-4]] | [[Unit-5]] | [[Important-Questions|Imp. Qs]] | [[Revision]] | [[Interview-Prep]]
+# Chapter 4 — Services and Dependency Injection
 
+## Chapter overview and motivation
 
-# Unit 4 - Services & Dependency Injection
+A component should decide *what to display* and respond to UI events. If several components each fetch students and each repeats URL handling, errors and sorting, updates become inconsistent. A **service** holds reusable work. **Dependency injection (DI)** lets Angular create and supply that service where needed. This chapter follows official 4.1–4.3 (SPPU PDF p. 55) with standalone Angular examples and clear notes about the older NgModule arrangement.
 
-> [!note] Unit Overview
-> Services encapsulate business logic and data access, while Angular's DI framework provides them to components without tight coupling. This unit covers service creation, the DI hierarchy, HTTP communication, and provider configurations.
+## Prerequisites, learning objectives and checklist
 
-## Learning Objectives
+Revise TypeScript classes/interfaces and Angular components in [[02-Semester-VI/CS-352-MJ-T-Design-Framework/Unit-1|Chapter 1]] and [[02-Semester-VI/CS-352-MJ-T-Design-Framework/Unit-2|Chapter 2]]. Know what a REST GET request and JSON response are. After studying, you should trace component → injector → service → `HttpClient` → API → component state, explain provider scope and token resolution, and write a small service that handles success/error outcomes.
 
-- [ ] Create and inject Angular services
-- [ ] Use `HttpClient` to communicate with REST APIs
-- [ ] Understand Angular's hierarchical injector system
-- [ ] Configure providers using `useClass`, `useValue`, `useFactory`
-- [ ] Handle HTTP responses with RxJS Observables
-- [ ] Use injection tokens for non-class dependencies
+- [ ] 4.1 Introduction to Services: 4.1.1 creating a service; 4.1.2 built-in HTTP, routing and form services (PDF prints “From Services”)
+- [ ] 4.2 Dependency Injection: 4.2.1 core ideas; 4.2.2 need; 4.2.3 benefits; 4.2.4 Angular framework; 4.2.5 providing dependencies; 4.2.6 injection tokens; 4.2.7 DI decorators
+- [ ] 4.3 Providers: 4.3.1 types of providers; 4.3.2 RESTful services with DI
 
----
+## 4.1 Introduction to Services
 
-## 4.1 What is a Service?
-
-An Angular ==Service== is a class with focused purpose - it contains **reusable business logic** that doesn't belong in a component.
-
-### Why Use Services?
-
-### Without Service - Tightly Coupled
+A service is usually an `@Injectable` TypeScript class that carries a focused responsibility: loading records, formatting rules, or coordinating application state. A component uses it through DI instead of constructing it with `new`. The service may be shared or scoped depending on where it is provided. Calling every class a service is unnecessary; use one when work is reused, needs a clear owner, or depends on another injectable facility.
 
 ```mermaid
-graph TD
-    subgraph Without Service - Tightly Coupled
-    C1[Component A] -->|Direct logic| L1[Business Logic]
-    C2[Component B] -->|Duplicated| L2[Same Logic]
-    C3[Component C] -->|Duplicated| L3[Same Logic]
-        C1 ~~~ C2 ~~~ C3
-      end
+flowchart LR
+  A[Student list component] --> C[StudentService]
+  B[Student detail component] --> C
+  C --> D[HttpClient]
+  D --> E[REST API]
 ```
 
-### With Service - Loose Coupling
+The diagram means both components ask one service for student data. The service still needs its own error handling policy; sharing a class does not automatically make requests or data correct.
 
-```mermaid
-graph TD
-    subgraph With Service - Loose Coupling
-    C4[Component A] --> S[Service]
-    C5[Component B] --> S
-    C6[Component C] --> S
-    S --> L[Business Logic - One<br/>Place]
-        C4 ~~~ C5 ~~~ C6
-      end
-```
+### 4.1.1 Creating a Service
 
-
-### When to Create a Service
-
-- Sharing data between unrelated components
-- HTTP/API calls
-- Business logic that doesn't belong in a component
-- Stateful data that persists across route changes
-
----
-
-## 4.2 Creating Services
-
-```bash
-# Angular CLI command
-ng generate service services/user
-# Creates: src/app/services/user.service.ts
-# src/app/services/user.service.spec.ts
-```
+Run `ng generate service student` in an Angular project, or create the file manually. The following small service needs no HTTP setup and shows the dependency clearly:
 
 ```typescript
-// user.service.ts
 import { Injectable } from '@angular/core';
+
+export interface Student { id: number; name: string; }
+
+@Injectable({ providedIn: 'root' })
+export class StudentStore {
+  private readonly students: Student[] = [{ id: 1, name: 'Asha' }];
+
+  find(id: number): Student | undefined {
+    return this.students.find(student => student.id === id);
+  }
+}
+```
+
+A component can write `private store = inject(StudentStore);` in a field initializer (import `inject` from `@angular/core`). Angular resolves `StudentStore` from the app's root injector because of `providedIn: 'root'`. `find(1)` returns Asha; `find(2)` returns `undefined`, so the caller must handle missing data. The array is illustrative in-memory data, not a completed lab submission.
+
+### 4.1.2 Built-in services: HTTP, routing and forms
+
+`HttpClient` constructs HTTP requests and returns Observables; `Router` navigates between routes; `ActivatedRoute` exposes current route information. Angular forms provide `FormBuilder` for constructing reactive controls. These are different responsibilities: a service wrapping HTTP should not navigate merely because a request failed unless the app deliberately assigns it that policy.
+
+For standalone app configuration, `provideHttpClient()` in `app.config.ts` explicitly configures HTTP. Angular v21+ documentation says HttpClient can be available for injection by default, but explicit configuration remains useful for features such as interceptors. Older NgModule applications may use `HttpClientModule`; current Angular documentation marks that module API deprecated in favor of `provideHttpClient`. `RouterModule.forRoot` similarly describes the traditional routing setup; see [[02-Semester-VI/CS-352-MJ-T-Design-Framework/Unit-3|Chapter 3]].
+
+## 4.2 Dependency Injection
+
+### 4.2.1 Core concepts in DI
+
+A **dependency** is an object a class needs to do its job. An **injection token** identifies what is requested. A **provider** tells Angular how to create or retrieve the value. An **injector** looks up that provider, creates the value if needed, and passes it to the requester. Example: `StudentApi` needs `HttpClient`; Angular uses the `HttpClient` token/provider rather than requiring `StudentApi` to call `new HttpClient(...)`.
+
+```text
+component asks for StudentApi
+  → injector finds StudentApi provider
+  → injector sees StudentApi needs HttpClient
+  → injector resolves HttpClient provider
+  → constructs/returns StudentApi
+```
+
+`inject(Token)` works only in an injection context, such as a constructor, field initializer or provider factory. Calling it later from an arbitrary click callback is an error; capture the injected service in a field first.
+
+### 4.2.2 Need for DI in modern applications
+
+Without DI, `new StudentApi(new HttpClient(...))` couples a component to construction details and makes tests harder. `HttpClient` itself needs framework configuration. DI centralizes wiring so a component states *what it needs* while the injector decides *how it is supplied*. A test can provide a fake service; a route can provide a scoped version. DI does not replace input validation or server access control.
+
+### 4.2.3 Benefits of DI
+
+DI makes dependencies explicit, supports focused tests, and lets a shared instance serve multiple consumers. Its **scope** matters. A root provider is typically one instance for the application injector; a component provider yields a separate instance for each component instance and its descendants. If a service stores a counter, placing it in `providers: [CounterService]` on two sibling components means they see different counters. Do not assume every service is globally singleton.
+
+### 4.2.4 Angular DI framework
+
+Angular uses a hierarchy of injectors. Resolution begins at the requesting element/route context and searches upward through suitable parents. The nearest provider for a token wins; if none is found, Angular reports a missing-provider error unless the lookup is optional. Environment injectors cover application/route configuration; element injectors cover components and directives. A diagram that has only “component → module → root” describes an older simplified NgModule view and can miss route-scoped providers.
+
+**Worked trace:** root provides `ThemeService` as `light`; a subtree component provides another `ThemeService` as `dark`. That component and its descendants obtain `dark`; a sibling outside the subtree obtains root `light`. The instances need not be equal. Move the provider to root if shared state is desired.
+
+### 4.2.5 Providing dependencies
+
+The simple class pattern is `@Injectable({ providedIn: 'root' })`. A standalone app can also put providers in `ApplicationConfig.providers`; a route can use `Route.providers`; and a component can use `@Component({ providers: [...] })`. Traditional NgModule code can list providers in `@NgModule`; this is not required for a standalone component. Choose the lowest scope that reflects intended sharing, while avoiding accidental resets as components are recreated.
+
+### 4.2.6 Injection tokens
+
+Interfaces disappear when TypeScript compiles to JavaScript, so `inject(AppConfig)` cannot use a plain interface as a runtime token. Use `InjectionToken<AppConfig>`:
+
+```typescript
+import { InjectionToken, inject } from '@angular/core';
+
+export interface AppConfig { apiBaseUrl: string; }
+export const APP_CONFIG = new InjectionToken<AppConfig>('app.config');
+
+// In ApplicationConfig.providers:
+// { provide: APP_CONFIG, useValue: { apiBaseUrl: '/api' } }
+
+// In an injectable class's field initializer:
+// private config = inject(APP_CONFIG);
+```
+
+The generic parameter checks types at compile time; the token object provides the runtime identity. Two separately created `InjectionToken('app.config')` objects are not the same token even though their description text matches. Avoid putting secrets into front-end configuration: browser JavaScript is visible to the user.
+
+### 4.2.7 DI decorators
+
+`@Injectable` marks a class for injection and may register `providedIn`. `@Inject(TOKEN)` specifies a token for constructor parameter injection. `@Optional()` returns `null` when absent instead of throwing; code must handle null. `@Self()` restricts lookup to the local injector; `@SkipSelf()` begins at a parent; `@Host()` limits lookup at a host boundary. The equivalent `inject(Token, { optional: true })` options are common in standalone code. Do not use `@Self` for a root-only provider: it deliberately prevents reaching root. Example: a child that writes `inject(ThemeService, { skipSelf: true })` requests a parent's theme even if it has a local override.
+
+## 4.3 Providers
+
+### 4.3.1 Types of providers
+
+A provider associates a token with a value creation rule. For the same token, a nearer provider overrides a farther one.
+
+| Rule | Meaning | Example |
+|---|---|---|
+| `useClass` | Construct a class for this token | `{ provide: Logger, useClass: ConsoleLogger }` |
+| `useValue` | Return an existing constant/object | `{ provide: APP_CONFIG, useValue: { apiBaseUrl: '/api' } }` |
+| `useFactory` | Call a function to create the value | `{ provide: Clock, useFactory: () => new Clock() }` |
+| `useExisting` | Alias another already provided token | `{ provide: OldLogger, useExisting: Logger }` |
+
+With `useExisting`, both tokens resolve to the *same* provider instance. With a separate `useClass`, another instance may be created. For test doubles, `useValue` can supply a fake with the same methods. The exact class and token definitions must exist; this table illustrates provider forms, not an independent runnable program.
+
+### 4.3.2 Using RESTful services with DI
+
+A browser app should request student data from an API through `HttpClient`, then render success or a controlled error. `HttpClient.get<T>()` returns an Observable; the generic type describes what TypeScript expects but does not validate the JSON at runtime. Subscribing starts the request. The server remains responsible for authentication, authorization and input validation.
+
+The following complete *service and component pair* assumes an Angular standalone project with `provideHttpClient()` in `app.config.ts`, plus a same-origin API at `/api/students` returning JSON arrays. Create the two files shown. This code has been reviewed against Angular documentation but **not compiled or run here**.
+
+`src/app/student-api.ts`:
+
+```typescript
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { map, catchError } from 'rxjs/operators';
 
-export interface User {
-  id: number;
-  name: string;
-  email: string;
-  role: string;
-}
+export interface Student { id: number; name: string; }
 
-@Injectable({
-  providedIn: 'root'  // Available throughout entire app (singleton)
-})
-export class UserService {
-  private apiUrl = 'https://api.example.com/users';
-  private selectedUser: User | null = null;
-  
-  constructor(private http: HttpClient) {}
-  
-  // Return Observable - component subscribes to it
-  getUsers(): Observable<User[]> {
-    return this.http.get<User[]>(this.apiUrl);
-  }
-  
-  getUserById(id: number): Observable<User> {
-    return this.http.get<User>(`${this.apiUrl}/${id}`);
-  }
-  
-  createUser(user: User): Observable<User> {
-    return this.http.post<User>(this.apiUrl, user);
-  }
-  
-  updateUser(id: number, user: User): Observable<User> {
-    return this.http.put<User>(`${this.apiUrl}/${id}`, user);
-  }
-  
-  deleteUser(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/${id}`);
-  }
-  
-  // Shared state in service
-  setSelectedUser(user: User): void {
-    this.selectedUser = user;
-  }
-  
-  getSelectedUser(): User | null {
-    return this.selectedUser;
+@Injectable({ providedIn: 'root' })
+export class StudentApi {
+  private http = inject(HttpClient);
+
+  list(): Observable<Student[]> {
+    return this.http.get<Student[]>('/api/students');
   }
 }
 ```
 
-### Consuming a Service in a Component
+`src/app/student-list.ts`:
 
 ```typescript
-// user-list.component.ts
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import { Subscription } from 'rxjs';
-import { UserService, User } from '../services/user.service';
+import { Component, inject, OnInit } from '@angular/core';
+import { StudentApi, Student } from './student-api';
 
 @Component({
-  selector: 'app-user-list',
+  selector: 'app-student-list',
+  standalone: true,
   template: `
-    <div *ngIf="loading">Loading...</div>
-    <div *ngIf="error" class="error">{{ error }}</div>
-    <ul *ngIf="!loading">
-      <li *ngFor="let user of users">
-        {{ user.name }} - {{ user.email }}
-        <button (click)="deleteUser(user.id)">Delete</button>
-      </li>
-    </ul>
+    @if (loading) { <p>Loading...</p> }
+    @else if (error) { <p role="alert">{{ error }}</p> }
+    @else {
+      <ul>@for (student of students; track student.id) {
+        <li>{{ student.name }}</li>
+      }</ul>
+    }
   `
 })
-export class UserListComponent implements OnInit, OnDestroy {
-  users: User[] = [];
-  loading = false;
+export class StudentList implements OnInit {
+  private api = inject(StudentApi);
+  students: Student[] = [];
+  loading = true;
   error = '';
-  private subscription = new Subscription();
-  
-  constructor(private userService: UserService) {}  // DI via constructor
-  
+
   ngOnInit(): void {
-    this.loadUsers();
-  }
-  
-  loadUsers(): void {
-    this.loading = true;
-    this.subscription.add(
-      this.userService.getUsers().subscribe({
-        next: (users) => {
-          this.users = users;
-          this.loading = false;
-        },
-        error: (err) => {
-          this.error = 'Failed to load users: ' + err.message;
-          this.loading = false;
-        },
-        complete: () => {
-          console.log('Users loaded completely');
-        }
-      })
-    );
-  }
-  
-  deleteUser(id: number): void {
-    this.userService.deleteUser(id).subscribe(() => {
-      this.users = this.users.filter(u => u.id !== id);
+    this.api.list().subscribe({
+      next: students => { this.students = students; this.loading = false; },
+      error: () => { this.error = 'Could not load students.'; this.loading = false; }
     });
   }
-  
-  ngOnDestroy(): void {
-    this.subscription.unsubscribe();  // Prevent memory leaks!
-  }
 }
 ```
 
----
+For response `[{"id":1,"name":"Asha"}]`, the expected page shows Asha. For an HTTP error, it shows a controlled message, not the raw server exception. HttpClient request Observables usually complete after one response; for long-lived streams use explicit cleanup. Template interpolation escapes text in ordinary text context; never bypass Angular sanitization to render arbitrary HTML. A real API should validate its response shape before relying on fields, and mutations need separate POST/PUT/DELETE methods with error handling and appropriate authorization.
 
-## 4.3 Built-in Angular Services
+**Execution steps:** Install a Node version compatible with the chosen Angular release, create a standalone Angular project with the CLI, add `provideHttpClient()` to the app's providers, add these two files, render `<app-student-list />` from the root component, and serve a same-origin `/api/students` endpoint or configure a development proxy. `ng serve` starts the app; inspect Network tab to see request/status/body. Without that endpoint, an HTTP error message is the expected outcome. Angular 22 documentation specifies its own Node and TypeScript compatibility; check the official version table before installing.
 
-### HttpClient Service
+## Common mistakes, examination answer and practice
 
-```typescript
-// 1. Import HttpClientModule in AppModule
-@NgModule({
-  imports: [BrowserModule, HttpClientModule]
-})
-export class AppModule { }
+- An `InjectionToken` description string is not its identity; import the **same token object** wherever used.
+- A `useValue` object in browser code is visible to users; it cannot hold a secret API key.
+- Component-scoped providers make new service instances and can reset state.
+- `HttpClient.get<Student[]>` does not prove the server returned valid `Student` objects.
+- Injecting `Router` into a service does not make navigation a substitute for server authorization.
+- Do not present `HttpClientModule` as the only setup on a standalone app.
 
-// 2. Use HttpClient in service
-@Injectable({ providedIn: 'root' })
-export class ApiService {
-  constructor(private http: HttpClient) {}
-  
-  // GET with headers and params
-  getData(filters: any): Observable<any[]> {
-    const headers = new HttpHeaders({
-      'Authorization': 'Bearer ' + localStorage.getItem('token'),
-      'Content-Type': 'application/json'
-    });
-    
-    const params = new HttpParams()
-      .set('page', '1')
-      .set('limit', '10')
-      .set('sort', filters.sort || 'name');
-    
-    return this.http.get<any[]>('/api/data', { headers, params });
-  }
-  
-  // POST with body
-  createItem(item: any): Observable<any> {
-    return this.http.post<any>('/api/items', item);
-  }
-  
-  // Error handling with operators
-  getUsers(): Observable<User[]> {
-    return this.http.get<User[]>('/api/users').pipe(
-      map(users => users.filter(u => u.role !== 'admin')),
-      catchError(error => {
-        console.error('Error:', error);
-        return throwError(() => new Error(error.message));
-      })
-    );
-  }
-}
-```
+**Exam-style answer:** Define service, token, provider and injector. Trace one request through the injector hierarchy, compare root and component scope, give all four provider rules, then show a `StudentApi` method returning `Observable<Student[]>`. Explain the subscription success/error branches and the server's separate security role.
 
-### Router Service
+**Practice:** (1) Two sibling components each provide `CartService`; predict whether they share cart items. (2) Replace root `APP_CONFIG` with a route-scoped value; explain which descendants receive it. (3) Add `getById(id: number)` using `HttpClient.get<Student>` and a path parameter; validate `id` before calling. (4) Make `StudentList` distinguish an empty array from a failed request.
 
-```typescript
-@Injectable({ providedIn: 'root' })
-export class NavigationService {
-  constructor(private router: Router, private route: ActivatedRoute) {}
-  
-  goToProfile(userId: number): void {
-    this.router.navigate(['/profile', userId]);
-  }
-  
-  goBack(): void {
-    window.history.back();
-  }
-  
-  getCurrentUrl(): string {
-    return this.router.url;
-  }
-}
-```
+> [!question]- Check your reasoning
+> (1) No, each component instance owns its local provider. (2) The route and its descendants resolve the nearer route provider. (3) Reject non-positive/non-integer IDs before constructing the URL. (4) Empty success means “No students”; an HTTP error means “Could not load students.”
 
----
+## Quick revision, references and navigation
 
-## 4.4 Angular Dependency Injection Framework
+A service owns reusable work. A token identifies a dependency; a provider says how to create it; an injector resolves it. `providedIn: 'root'` shares one root-scoped instance; component providers isolate instances. `useClass` constructs, `useValue` returns a value, `useFactory` calls a factory, `useExisting` aliases. `HttpClient` returns Observables; subscribe or use an async integration to execute and consume the request.
 
-### Hierarchical Injectors
+- [ ] I can predict which provider wins in a hierarchy.
+- [ ] I can explain why an interface needs an InjectionToken for runtime injection.
+- [ ] I can trace loading, success, error and empty REST outcomes.
 
-Angular has a **tree of injectors** corresponding to the component tree:
+- SPPU, *T.Y.B.Sc. (Computer Science), NEP CBCS 2026–27*, PDF p. 55.
+- [Angular DI overview](https://angular.dev/guide/di).
+- [Angular dependency providers](https://angular.dev/guide/di/defining-dependency-providers).
+- [Angular hierarchical DI](https://angular.dev/guide/di/hierarchical-dependency-injection).
+- [Angular HttpClient setup](https://angular.dev/guide/http/setup) and [requests](https://angular.dev/guide/http/making-requests).
 
-```mermaid
-graph TD
-  ROOT[Root Injector<br/> providedIn: 'root' <br/>Singleton across app] --> MOD[Module Injector<br/> @NgModule providers <br/>Shared in module]
-  MOD --> COMP[Component Injector<br/> @Component providers <br/>New instance per component]
-  COMP --> CHILD[Child Component<br/>Injector]
-```
-
-### What Happens When DI Can't Find a Token?
-
-```
-1. Look in Component injector → Not found
-2. Look in Parent Component injector → Not found
-3. Look in Module injector → Not found
-4. Look in Root injector → Found! Return singleton
-5. If not found anywhere → NullInjectorError!
-```
-
----
-
-## 4.5 Provider Configuration
-
-### providedIn: 'root' (Singleton - Preferred)
-
-```typescript
-@Injectable({
-  providedIn: 'root'  // Single instance shared by entire app
-})
-export class AuthService { }
-```
-
-### Module-level Providers
-
-```typescript
-@NgModule({
-  providers: [DataService]  // New instance for each module
-})
-export class FeatureModule { }
-```
-
-### Component-level Providers (New Instance per Component)
-
-```typescript
-@Component({
-  selector: 'app-counter',
-  template: '...',
-  providers: [CounterService]  // Each CounterComponent gets its OWN instance
-})
-export class CounterComponent { }
-```
-
-### Provider Types (`useClass`, `useValue`, `useFactory`, `useExisting`)
-
-```typescript
-// useClass - provide a different implementation
-{ provide: LoggingService, useClass: ProdLoggingService }
-// In tests:
-{ provide: LoggingService, useClass: MockLoggingService }
-
-// useValue - provide a constant value
-{ provide: API_URL, useValue: 'https://api.example.com' }
-{ provide: MAX_RETRIES, useValue: 3 }
-
-// useFactory - provide a value from a factory function
-{
-  provide: ConfigService,
-  useFactory: (http: HttpClient) => {
-    return new ConfigService(http, environment.apiUrl);
-  },
-  deps: [HttpClient]  // Inject these into factory
-}
-
-// useExisting - alias one token to another
-{ provide: OldService, useExisting: NewService }
-```
-
----
-
-## 4.6 Injection Tokens
-
-==InjectionToken== allows injecting non-class values (strings, objects, functions):
-
-```typescript
-import { InjectionToken, Inject } from '@angular/core';
-
-// Define token
-export const API_URL = new InjectionToken<string>('API_URL');
-export const APP_CONFIG = new InjectionToken<AppConfig>('App Config');
-
-// Define interface
-export interface AppConfig {
-  apiUrl: string;
-  maxRetries: number;
-  debug: boolean;
-}
-
-// Provide the value
-@NgModule({
-  providers: [
-    { provide: API_URL, useValue: 'https://api.example.com' },
-    {
-      provide: APP_CONFIG,
-      useValue: {
-        apiUrl: 'https://api.example.com',
-        maxRetries: 3,
-        debug: !environment.production
-      }
-    }
-  ]
-})
-export class AppModule { }
-
-// Inject using @Inject
-@Injectable({ providedIn: 'root' })
-export class DataService {
-  constructor(
-    private http: HttpClient,
-    @Inject(API_URL) private apiUrl: string,        // Inject string token
-    @Inject(APP_CONFIG) private config: AppConfig   // Inject object token
-  ) {
-    console.log('API URL:', this.apiUrl);
-    console.log('Max retries:', this.config.maxRetries);
-  }
-}
-```
-
----
-
-## 4.7 DI Decorators
-
-| Decorator | Purpose | Example |
-|-----------|---------|---------|
-| `@Injectable()` | Mark class as injectable | `@Injectable({ providedIn: 'root' })` |
-| `@Inject()` | Inject specific token | `@Inject(API_URL) url: string` |
-| `@Optional()` | Make dependency optional | `@Optional() private log: LogService` |
-| `@Self()` | Only look in own injector | `@Self() private service: Service` |
-| `@SkipSelf()` | Skip own injector, look in parent | `@SkipSelf() private service: Service` |
-| `@Host()` | Look in host component only | `@Host() private dir: Directive` |
-
-```typescript
-@Component({ ... })
-export class MyComponent {
-  constructor(
-    private required: RequiredService,         // Must exist - error if not
-    @Optional() private optional: OptService,  // OK if not provided
-    @Inject(API_URL) private apiUrl: string,   // Inject non-class token
-    @Self() private selfOnly: LocalService,    // Only from this component
-    @SkipSelf() private fromParent: Service    // Skip this, go to parent
-  ) {
-    if (this.optional) {
-      console.log('Optional service found!');
-    }
-  }
-}
-```
-
----
-
-## 4.8 RESTful Services with DI and RxJS
-
-```typescript
-import { Injectable } from '@angular/core';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Observable, throwError, BehaviorSubject } from 'rxjs';
-import { catchError, retry, map, tap, shareReplay } from 'rxjs/operators';
-
-@Injectable({ providedIn: 'root' })
-export class ProductService {
-  private apiUrl = 'https://api.example.com/products';
-  
-  // BehaviorSubject for shared state
-  private productsSubject = new BehaviorSubject<Product[]>([]);
-  public products$ = this.productsSubject.asObservable();
-  
-  constructor(private http: HttpClient) {}
-  
-  // Fetch and cache products
-  getProducts(): Observable<Product[]> {
-    return this.http.get<Product[]>(this.apiUrl).pipe(
-      retry(2),           // Retry up to 2 times on error
-      tap(products => this.productsSubject.next(products)),  // Update shared state
-      shareReplay(1),     // Cache and share result
-      catchError(this.handleError)
-    );
-  }
-  
-  getProduct(id: number): Observable<Product> {
-    return this.http.get<Product>(`${this.apiUrl}/${id}`).pipe(
-      catchError(this.handleError)
-    );
-  }
-  
-  // Error handler
-  private handleError(error: HttpErrorResponse): Observable<never> {
-    let message = 'An error occurred';
-    if (error.error instanceof ErrorEvent) {
-      // Client-side error
-      message = error.error.message;
-    } else {
-      // Server-side error
-      message = `Server Error ${error.status}: ${error.message}`;
-    }
-    console.error(message);
-    return throwError(() => new Error(message));
-  }
-}
-```
-
----
-
-## Key Terms Summary
-
-| Term | Definition |
-|------|------------|
-| ==Service== | Reusable class for business logic, HTTP, shared state |
-| ==`@Injectable()`== | Marks class as injectable by DI |
-| ==`providedIn: 'root'`== | Singleton service available app-wide |
-| ==Injector== | Framework component that creates and provides services |
-| ==Hierarchical DI== | Tree of injectors - component → module → root |
-| ==`InjectionToken`== | Token for non-class injectables (strings, objects) |
-| ==`HttpClient`== | Angular service for HTTP requests |
-| ==Observable== | RxJS stream of asynchronous data |
-| ==`subscribe()`== | Start listening to an Observable |
-| ==`BehaviorSubject`== | Observable with current value - useful for shared state |
-
----
-
-## Practice Questions
-
-1. What is a service in Angular? Why are services used instead of putting logic in components?
-2. How do you create an Angular service using CLI? Write a basic service example.
-3. Explain Angular's hierarchical DI system with a diagram.
-4. What is the difference between `providedIn: 'root'` and providing a service in a component?
-5. What are the four provider types (`useClass`, `useValue`, `useFactory`, `useExisting`)? Give an example of each.
-6. What is an `InjectionToken`? When would you use it?
-7. Explain the DI decorators: `@Optional()`, `@Self()`, `@SkipSelf()`.
-8. How do you use `HttpClient` to make GET, POST, PUT, DELETE requests in Angular?
-9. What is an `Observable` in RxJS? How is it different from a `Promise`?
-10. What is `BehaviorSubject`? How is it used for shared state between components?
-
----
-
-## Navigation
-
-- [[Overview]] | [[Syllabus]]
-- ← Previous: [[Unit-3|Unit-3 - Angular Routing]]
-- → Next: [[Unit-5|Unit-5 - Forms & Validation]]
-- [[Important-Questions]] | [[Revision]] | [[Interview-Prep]]
-
----
-*CS-352-MJ-T Design Framework (Angular) | Unit 4 | Semester VI*
+[[02-Semester-VI/CS-352-MJ-T-Design-Framework/Unit-3|Previous chapter]] · [[02-Semester-VI/CS-352-MJ-T-Design-Framework/Unit-5|Next chapter]] · [[02-Semester-VI/CS-352-MJ-T-Design-Framework/Syllabus|Official syllabus]] · [[02-Semester-VI/CS-352-MJ-T-Design-Framework/Revision|Revision]]

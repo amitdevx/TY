@@ -1,445 +1,201 @@
 ---
-title: "Advanced Java - Unit 2: Multithreading"
-subject: "CS-351-MJ-T"
-unit: 2
+title: "Multithreading"
+subject: "Advanced Java"
+subject_code: "CS-351-MJ-T"
 semester: VI
+unit: 2
+hours: 4
 type: unit-note
-tags:
-  - advanced-java
-  - multithreading
-  - concurrency
-  - synchronization
-  - java
-  - semester-vi
-aliases:
-  - "AJ Unit 2"
-  - "Java Multithreading"
-created: 2026-06-16
-updated: 2026-06-16
-hours: 6
+tags: [semester-vi, advanced-java, multithreading]
+content_status: in-progress
+study_status: not-started
 ---
 
-[[00-Dashboard/Home|Home]] | [[02-Semester-VI/Semester-VI-Dashboard|Semester VI]] | [[Overview]] | [[Syllabus]] | [[Unit-1]] | [[Unit-2]] | [[Unit-3]] | [[Unit-4]] | [[Unit-5]] | [[Important-Questions|Imp. Qs]] | [[Revision]] | [[Interview-Prep]]
+# Chapter 2 — Multithreading
 
+## Chapter overview
 
-# Unit 2 - Multithreading
+A program often has independent work: receive input while loading data, or process two requests at once. A **thread** is an execution path inside a process. Threads share heap objects, so they can cooperate but can also interfere with one another. This chapter teaches the official 2.1–2.5.2 scope using Java 17-compatible code.
 
-> [!important] Critical Unit
-> Multithreading is one of the **most frequently asked** topics in Java interviews. Understanding race conditions, synchronization, and the Executor framework is essential for any professional Java developer.
+## Why we need this chapter and prerequisites
 
-## Learning Objectives
+A single sequential task would block all following work until it finishes. Concurrency keeps independent tasks progressing, but correctness now depends on scheduling and shared state. Revise Java objects, method calls and exceptions. Study order: lifecycle → creation → priorities → synchronization → communication.
 
-- [ ] Create threads using `Thread` class and `Runnable` interface
-- [ ] Describe all states in the thread lifecycle
-- [ ] Use `synchronized`, `wait()`, `notify()` correctly
-- [ ] Use `ExecutorService` for thread pool management
-- [ ] Understand `volatile` keyword semantics
-- [ ] Identify and prevent deadlock
+## Official syllabus checklist and objectives
 
----
+- [ ] 2.1 Introduction of Thread
+- [ ] 2.2 Life cycle of thread
+- [ ] 2.3.1 Thread class; 2.3.2 Runnable interface
+- [ ] 2.4 Thread priorities
+- [ ] 2.5 Multiple Thread; 2.5.1 Synchronization; 2.5.2 Interthread communication
 
-## 2.1 Thread Creation: Two Approaches
+You should be able to distinguish a Thread object from its task, name the six Java states, explain a lost update, repair it with a monitor, and trace `wait`/`notifyAll`.
 
-### Approach 1: Extending Thread Class
+## 2.1 Introduction of Thread
 
-```java
-class MyThread extends Thread {
-    private String threadName;
-    
-    MyThread(String name) {
-        this.threadName = name;
-    }
-    
-    @Override
-    public void run() {
-        for (int i = 1; i <= 5; i++) {
-            System.out.println(threadName + " - Count: " + i);
-            try { Thread.sleep(500); } catch (InterruptedException e) {}
-        }
-    }
-}
+When `main` executes, it runs on a thread. `new Thread(task).start()` asks the JVM to run `task.run()` concurrently on another thread. Calling `task.run()` directly is just a normal method call on the current thread. **Concurrent** means execution periods overlap; it does not guarantee two CPU cores or a fixed print order. Shared objects live in the same process, while each thread has its own call stack.
 
-// Usage
-public class ThreadDemo {
-    public static void main(String[] args) {
-        MyThread t1 = new MyThread("Thread-A");
-        MyThread t2 = new MyThread("Thread-B");
-        t1.start();  // start() internally calls run() in a new thread
-        t2.start();
-    }
-}
-```
+For example, if two threads both increment the same `count`, the source expression `count++` entails a read, an addition and a write. The JVM may interleave them. This is why multithreading is more than creating two Thread objects.
 
-### Approach 2: Implementing Runnable Interface
+## 2.2 Life cycle of thread
 
-```java
-class MyTask implements Runnable {
-    private String taskName;
-    
-    MyTask(String name) { this.taskName = name; }
-    
-    @Override
-    public void run() {
-        for (int i = 1; i <= 5; i++) {
-            System.out.println(taskName + " - Step: " + i);
-        }
-    }
-}
+Java's `Thread.State` defines six states, which differ from a simplified operating-system “running/ready” diagram:
 
-// Usage
-Thread t = new Thread(new MyTask("Task-1"));
-t.start();
-
-// With Lambda (since Runnable is a functional interface)
-Thread t2 = new Thread(() -> System.out.println("Lambda thread!"));
-t2.start();
-```
-
-### Thread vs Runnable - Comparison
-
-| Feature | Thread (extends) | Runnable (implements) |
-|---------|-------------------|----------------------|
-| Inheritance | Single inheritance used up | Free to extend another class |
-| Coupling | Tight - logic tied to Thread | Loose - separates task from thread |
-| Reusability | Lower | Higher (same Runnable with multiple threads) |
-| Flexibility | Less | More (can pass to Executor) |
-| **Preferred approach** |  Rarely |  Preferred |
-
-^thread-vs-runnable
-
----
-
-## 2.2 Thread Lifecycle
+| Java state | Meaning | Example |
+|---|---|---|
+| `NEW` | Object created, not started | `new Thread(...)` |
+| `RUNNABLE` | Eligible/running in the JVM | After `start()` |
+| `BLOCKED` | Waiting to enter a synchronized monitor | Another thread owns that monitor |
+| `WAITING` | Waiting indefinitely for an action | `wait()` without timeout, `join()` |
+| `TIMED_WAITING` | Waiting up to a time limit | `sleep(100)`, timed `wait` |
+| `TERMINATED` | `run()` returned or threw | Task finished |
 
 ```mermaid
 stateDiagram-v2
-    [*] --> New : Thread t = new Thread()
-    New --> Runnable : t.start()
-    Runnable --> Running : CPU scheduler
-    Running --> Runnable : yield() / preemption
-    Running --> Blocked : wait() / sleep() / I/O
-    Blocked --> Runnable : notify() / timeout / I/O done
-    Running --> Dead : run() completes
-    Dead --> [*]
+  [*] --> NEW
+  NEW --> RUNNABLE: start()
+  RUNNABLE --> BLOCKED: monitor unavailable
+  BLOCKED --> RUNNABLE: monitor acquired
+  RUNNABLE --> WAITING: wait() or join()
+  WAITING --> RUNNABLE: notified or joined thread ends
+  RUNNABLE --> TIMED_WAITING: sleep() or timed wait()
+  TIMED_WAITING --> RUNNABLE: timeout or notification
+  RUNNABLE --> TERMINATED: run() exits
 ```
 
-### States Description
+The diagram omits some transitions (including interruption) to remain readable. `RUNNABLE` includes ready and actually running execution; Java has no separate `RUNNING` enum value. A thread may wake from `wait()` and then be `BLOCKED` while reacquiring the monitor. `Thread.getState()` is a snapshot; a concurrent thread can change immediately after you read it.
 
-| State | Description | Method Causing Transition |
-|-------|-------------|--------------------------|
-| **New** | Thread object created but not started | `new Thread()` |
-| **Runnable** | Ready to run, waiting for CPU | `start()` |
-| **Running** | CPU is executing thread | Scheduler picks it |
-| **Blocked/Waiting** | Waiting for monitor/lock/condition | `wait()`, `sleep()`, I/O |
-| **Timed Waiting** | Waiting with timeout | `sleep(ms)`, `wait(ms)` |
-| **Dead/Terminated** | Thread finished execution | `run()` returns |
+## 2.3 Creating threads
 
----
+### 2.3.1 Thread class
 
-## 2.3 Thread Priorities
+Extend `Thread` and override `run()` when learning the lifecycle:
 
 ```java
-Thread t = new Thread(() -> System.out.println("Task"));
-t.setPriority(Thread.MAX_PRIORITY);  // 10
-t.setPriority(Thread.NORM_PRIORITY); // 5 (default)
-t.setPriority(Thread.MIN_PRIORITY);  // 1
-
-System.out.println(t.getPriority()); // Get priority
-```
-
-> [!warning] Priority Note
-> Thread priority is a **hint** to the scheduler - it does not guarantee execution order. The JVM and OS may or may not honor priorities.
-
----
-
-## 2.4 Synchronization
-
-Without synchronization, concurrent access to shared data leads to **race conditions**.
-
-### Example - Race Condition (Problem)
-
-```java
-class Counter {
-    int count = 0;
-    
-    void increment() {
-        count++;  // NOT atomic! Read-Modify-Write = 3 steps
-    }
-}
-
-Counter c = new Counter();
-Thread t1 = new Thread(() -> { for(int i=0; i<1000; i++) c.increment(); });
-Thread t2 = new Thread(() -> { for(int i=0; i<1000; i++) c.increment(); });
-t1.start(); t2.start();
-t1.join(); t2.join();
-
-// Expected: 2000, Actual: < 2000 (race condition!)
-System.out.println(c.count);
-```
-
-### Synchronized Method
-
-```java
-class Counter {
-    int count = 0;
-    
-    synchronized void increment() {
-        count++;  // Only one thread can execute at a time
-    }
-    
-    synchronized int getCount() {
-        return count;
-    }
-}
-```
-
-### Synchronized Block (Finer-grained)
-
-```java
-class Counter {
-    int count = 0;
-    Object lock = new Object();
-    
-    void increment() {
-        synchronized (lock) {  // Lock on specific object
-            count++;
+public class ThreadClassDemo {
+    static class Worker extends Thread {
+        @Override public void run() {
+            System.out.println("worker: " + Thread.currentThread().getName());
         }
-        // Other code here runs concurrently
     }
-}
-```
-
-### wait() and notify()
-
-`wait()` and `notify()` are used for **thread communication** (Producer-Consumer pattern):
-
-```java
-class SharedQueue {
-    private Queue<Integer> queue = new LinkedList<>();
-    private int maxSize = 5;
-    
-    synchronized void produce(int item) throws InterruptedException {
-        while (queue.size() == maxSize) {
-            System.out.println("Queue full, producer waiting...");
-            wait();  // Releases lock and waits
-        }
-        queue.add(item);
-        System.out.println("Produced: " + item);
-        notify();  // Wake up a waiting consumer
-    }
-    
-    synchronized int consume() throws InterruptedException {
-        while (queue.isEmpty()) {
-            System.out.println("Queue empty, consumer waiting...");
-            wait();  // Releases lock and waits
-        }
-        int item = queue.poll();
-        System.out.println("Consumed: " + item);
-        notify();  // Wake up a waiting producer
-        return item;
-    }
-}
-```
-
-> [!important] wait/notify Rules
-> - Must be called from **synchronized** context
-> - `wait()` releases the lock temporarily
-> - `notify()` wakes one thread, `notifyAll()` wakes all
-> - After `notify()`, the awakened thread must still re-acquire the lock
-
----
-
-## 2.5 Thread Pool - ExecutorService
-
-Creating a new thread for every task is expensive. ==ExecutorService== provides a **pool of reusable threads**.
-
-```java
-import java.util.concurrent.*;
-
-public class ExecutorDemo {
     public static void main(String[] args) throws InterruptedException {
-        // Fixed thread pool - 3 threads
-        ExecutorService executor = Executors.newFixedThreadPool(3);
-        
-        for (int i = 1; i <= 10; i++) {
-            final int taskId = i;
-            executor.submit(() -> {
-                System.out.println("Task " + taskId + " executed by " 
-                    + Thread.currentThread().getName());
-                try { Thread.sleep(500); } catch (InterruptedException e) {}
-            });
-        }
-        
-        executor.shutdown();  // Stop accepting new tasks
-        executor.awaitTermination(10, TimeUnit.SECONDS);  // Wait for completion
-        System.out.println("All tasks done!");
+        Worker worker = new Worker();
+        worker.start();
+        worker.join();
+        System.out.println("main finished");
     }
 }
 ```
 
-### ExecutorService Factory Methods
+Save as `ThreadClassDemo.java`; run `javac ThreadClassDemo.java && java ThreadClassDemo`. `join()` waits for Worker before main prints its final line. Starting the same Thread object twice throws `IllegalThreadStateException`. A subclass is bound to Thread inheritance, which is why reusable tasks often use Runnable.
 
-| Method | Description |
-|--------|-------------|
-| `Executors.newFixedThreadPool(n)` | Pool of n threads |
-| `Executors.newCachedThreadPool()` | Dynamic pool, reuses idle threads |
-| `Executors.newSingleThreadExecutor()` | Single background thread |
-| `Executors.newScheduledThreadPool(n)` | For scheduled/periodic tasks |
+### 2.3.2 Runnable interface
 
-### Callable and Future
-
-`Callable` is like `Runnable` but **can return a value** and throw exceptions:
+`Runnable` defines a `void run()` task independent of how it is executed. `new Thread(runnable)` associates the task with a Thread. A lambda works because Runnable has one abstract method:
 
 ```java
-ExecutorService exec = Executors.newFixedThreadPool(2);
-
-Callable<Integer> task = () -> {
-    Thread.sleep(1000);
-    return 42;
-};
-
-Future<Integer> future = exec.submit(task);
-System.out.println("Doing other work...");
-Integer result = future.get();  // Blocks until result is ready
-System.out.println("Result: " + result);  // 42
-
-exec.shutdown();
+Runnable task = () ->
+    System.out.println(Thread.currentThread().getName());
+Thread worker = new Thread(task, "report-worker");
+worker.start();
+worker.join(); // enclosing method must handle InterruptedException
 ```
 
----
+This fragment belongs inside a method that declares or catches `InterruptedException`. Expected line: `report-worker`. A Runnable cannot directly return a value or checked exception through `run`; advanced executor/Callable APIs are supplementary to this chapter.
 
-## 2.6 volatile Keyword
+## 2.4 Thread priorities
 
-The ==volatile keyword== ensures **visibility** of changes across threads. Without it, threads may read stale cached values.
+Java priorities are integers from `Thread.MIN_PRIORITY` (1) through `NORM_PRIORITY` (5) to `MAX_PRIORITY` (10). `setPriority` changes a scheduling hint, not a correctness rule. The JVM/OS may schedule a lower-priority thread first, and a priority does not make `count++` atomic. Use synchronization for correctness and priorities only with measured scheduling reasons.
+
+## 2.5 Multiple Thread
+
+Two or more threads can act on the same object. If they only read immutable data, coordination may be simple. If they update shared data, a *race condition* occurs when the result depends on the unpredictable interleaving. Consider `count=0`: A reads 0; B reads 0; A writes 1; B writes 1. Two increments produced 1, not 2. A run may still print the expected value by chance; success once is not proof of thread safety.
+
+### 2.5.1 Synchronization
+
+A `synchronized` instance method acquires that object's monitor. Only one thread can own the same monitor at a time, and releasing/acquiring it also establishes the visibility relation needed for the protected data. Both reads and writes should follow a consistent synchronization policy. This complete example has a deterministic final count:
 
 ```java
-class StatusChecker {
-    private volatile boolean running = true;  // Visible to all threads
-    
-    void stop() {
-        running = false;  // Change visible immediately to all threads
+public class CounterDemo {
+    static final class Counter {
+        private int count;
+        synchronized void increment() { count++; }
+        synchronized int value() { return count; }
     }
-    
-    void checkStatus() {
-        while (running) {  // Reads fresh value each time
-            System.out.println("Running...");
-            try { Thread.sleep(500); } catch (InterruptedException e) {}
-        }
-        System.out.println("Stopped!");
+
+    public static void main(String[] args) throws InterruptedException {
+        Counter counter = new Counter();
+        Runnable thousand = () -> {
+            for (int i = 0; i < 1000; i++) counter.increment();
+        };
+        Thread first = new Thread(thousand);
+        Thread second = new Thread(thousand);
+        first.start();
+        second.start();
+        first.join();
+        second.join();
+        System.out.println(counter.value()); // 2000
     }
 }
 ```
 
-> [!note] volatile vs synchronized
-> - `volatile` guarantees **visibility** but NOT **atomicity**
-> - `volatile` is suitable for simple flag variables
-> - `synchronized` guarantees both visibility and atomicity
-> - `volatile` does NOT prevent race conditions on compound operations like `count++`
+Save as `CounterDemo.java` and run with Java 17+. `join` ensures both tasks finish before the final read; synchronized methods prevent lost updates. Removing `synchronized` creates a race, but a particular run **may still** print 2000. `volatile` alone would make an individual read/write visible; it does not make `count++` atomic.
 
----
+### 2.5.2 Interthread communication
 
-## 2.7 Deadlock
-
-==Deadlock== occurs when two or more threads are waiting for each other to release locks - circular dependency.
-
-### Deadlock Example
+A producer should wait when a bounded buffer is full; a consumer should wait when it is empty. Busy polling wastes CPU. Java monitors support `wait()`, which releases the monitor and waits, and `notifyAll()`, which wakes waiting threads so they can compete to reacquire the monitor. The condition must be tested in a **while** loop because a wakeup does not guarantee the condition is now true. Calls must occur while owning the same object's monitor.
 
 ```java
-Object lock1 = new Object();
-Object lock2 = new Object();
+public class BufferDemo {
+    static final class OneSlot {
+        private Integer value;
 
-Thread t1 = new Thread(() -> {
-    synchronized (lock1) {
-        System.out.println("T1: holding lock1, waiting for lock2");
-        try { Thread.sleep(100); } catch (InterruptedException e) {}
-        synchronized (lock2) {  // Waiting for lock2
-            System.out.println("T1: holding both locks");
+        synchronized void put(int item) throws InterruptedException {
+            while (value != null) wait();
+            value = item;
+            notifyAll();
+        }
+
+        synchronized int take() throws InterruptedException {
+            while (value == null) wait();
+            int item = value;
+            value = null;
+            notifyAll();
+            return item;
         }
     }
-});
 
-Thread t2 = new Thread(() -> {
-    synchronized (lock2) {  // lock2 acquired by T2
-        System.out.println("T2: holding lock2, waiting for lock1");
-        try { Thread.sleep(100); } catch (InterruptedException e) {}
-        synchronized (lock1) {  // Waiting for lock1 - DEADLOCK!
-            System.out.println("T2: holding both locks");
-        }
+    public static void main(String[] args) throws InterruptedException {
+        OneSlot slot = new OneSlot();
+        Thread producer = new Thread(() -> {
+            try {
+                for (int n = 1; n <= 3; n++) slot.put(n);
+            } catch (InterruptedException error) {
+                Thread.currentThread().interrupt();
+            }
+        });
+        Thread consumer = new Thread(() -> {
+            try {
+                for (int n = 1; n <= 3; n++)
+                    System.out.println(slot.take());
+            } catch (InterruptedException error) {
+                Thread.currentThread().interrupt();
+            }
+        });
+        producer.start();
+        consumer.start();
+        producer.join();
+        consumer.join();
     }
-});
-
-t1.start(); t2.start();  // DEADLOCK! Both threads wait forever
+}
 ```
 
-### Deadlock Conditions (Coffman's 4 Conditions)
+Expected output is 1, 2, 3 on separate lines. The one-slot rule preserves their order, although the exact timing varies. In a real application, design cancellation/shutdown and consider `BlockingQueue`; the latter is a supplementary higher-level API. Do not swallow interruption silently.
 
-| Condition | Description |
-|-----------|-------------|
-| **Mutual Exclusion** | Resources cannot be shared |
-| **Hold and Wait** | Thread holds one resource, waits for another |
-| **No Preemption** | Resources cannot be forcibly taken |
-| **Circular Wait** | Circular chain of threads, each waiting for next |
+## Common mistakes, active recall and practice
 
-### Deadlock Prevention
+Do not call `run()` when you intend a new thread; do not add a separate RUNNING enum state; do not put `wait()` outside a synchronized region or replace its while with if. For independent practice, draw the lost-update interleaving for initial count 10; predict the result (11). Explain why both `join` and `synchronized` appear in CounterDemo. Modify OneSlot to hold at most two integers and prove it never exceeds capacity. A strong exam answer names the monitor, condition, wakeup and recheck.
 
-```java
-// Fix: Always acquire locks in the SAME ORDER
-Thread t1 = new Thread(() -> {
-    synchronized (lock1) {
-        synchronized (lock2) {  // Both threads acquire lock1 first, then lock2
-            System.out.println("T1 done");
-        }
-    }
-});
+## Quick revision, references and navigation
 
-Thread t2 = new Thread(() -> {
-    synchronized (lock1) {  // Same order as t1
-        synchronized (lock2) {
-            System.out.println("T2 done");
-        }
-    }
-});
-```
-
----
-
-## Key Terms Summary
-
-| Term | Definition |
-|------|------------|
-| ==Thread== | Lightweight process - unit of execution |
-| ==Runnable== | Functional interface with `run()` method |
-| ==synchronized== | Keyword ensuring mutual exclusion |
-| ==wait()== | Releases lock, waits for `notify()` |
-| ==notify()== | Wakes one thread waiting on the object |
-| ==ExecutorService== | Thread pool management interface |
-| ==volatile== | Ensures variable visibility across threads |
-| ==Deadlock== | Circular wait - all threads blocked forever |
-| ==Race Condition== | Bug from unsynchronized concurrent access |
-
----
-
-## Practice Questions
-
-1. What is the difference between `Thread` class and `Runnable` interface? Which is preferred?
-2. Explain all states of a thread's lifecycle with a diagram.
-3. What is a race condition? Write an example demonstrating it.
-4. What is the difference between `synchronized` method and `synchronized` block?
-5. Explain `wait()`, `notify()`, and `notifyAll()` with a Producer-Consumer example.
-6. What is `ExecutorService`? What are the benefits of using a thread pool?
-7. What is the `volatile` keyword? How is it different from `synchronized`?
-8. What is deadlock? State the four Coffman conditions.
-9. Write a program that demonstrates deadlock and then fix it.
-10. What is `Callable`? How does it differ from `Runnable`?
-
----
-
-## Navigation
-
-- [[Overview]] | [[Syllabus]]
-- ← Previous: [[Unit-1|Unit-1 - Collections Framework]]
-- → Next: [[Unit-3|Unit-3 - JDBC]]
-- [[Important-Questions]] | [[Revision]] | [[Interview-Prep]]
-
----
-*CS-351-MJ-T Advanced Java | Unit 2 | Semester VI*
+A thread is an execution path; Java exposes NEW/RUNNABLE/BLOCKED/WAITING/TIMED_WAITING/TERMINATED. Thread and Runnable create work; priorities are hints; synchronized protects shared state; `wait` releases the monitor and `notifyAll` wakes waiters. The three complete Java programs above were extracted, compiled with `javac --release 17` on JDK 25 and executed; outputs matched their stated examples. The Runnable fragment is illustrative, not a standalone compiled file. [Java Thread.State](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.State.html) · [Object wait/notifyAll](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html) · [[02-Semester-VI/CS-351-MJ-T-Advanced-Java/Syllabus|Syllabus]] · [[02-Semester-VI/CS-351-MJ-T-Advanced-Java/Unit-1|Previous]] · [[02-Semester-VI/CS-351-MJ-T-Advanced-Java/Unit-3|Next]]

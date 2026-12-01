@@ -1,129 +1,72 @@
 ---
-title: "Compiler Construction - Subject Overview"
-subject: "CS-354-MJ-T"
+title: "Compiler Construction — subject overview"
+subject: "Compiler Construction"
+subject_code: "CS-354-MJ-T"
 semester: VI
+credits: 2
+hours: 30
+internal_marks: 15
+external_marks: 35
 type: overview
-tags:
-  - compiler-construction
-  - semester-vi
-  - theory
-  - overview
-  - compiler
-aliases:
-  - "CC Overview"
-  - "Compiler Construction"
-created: 2026-06-16
-updated: 2026-06-16
-credits: 4
-exam_marks: 80
-internal_marks: 20
+content_status: in-progress
+study_status: not-started
+tags: [semester-vi, compiler-construction, overview]
 ---
 
-[[00-Dashboard/Home|Home]] | [[02-Semester-VI/Semester-VI-Dashboard|Semester VI]] | [[Overview]] | [[Syllabus]] | [[Unit-1]] | [[Unit-2]] | [[Unit-3]] | [[Unit-4]] | [[Unit-5]] | [[Important-Questions|Imp. Qs]] | [[Revision]] | [[Interview-Prep]]
+# CS-354-MJ-T — Compiler Construction
 
-# CS-354-MJ-T - Compiler Construction
+[[02-Semester-VI/Semester-VI-Dashboard|Semester VI]] · [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Syllabus|Official syllabus]] · [[11-Tracking/Semester-VI-Coverage-Matrix|Coverage matrix]]
 
-> [!important] Subject at a Glance
-> Compiler Construction dives deep into how programming languages are translated to machine code. From Context-Free Grammars to lexical analysis, parsing techniques, and code optimization - this subject builds the foundation of language design and systems programming.
+## Subject information
 
-## Learning Objectives
+This is a **major core theory** course: 2 teaching hours/week, 2 credits, 15 internal + 35 university marks. The official chapters total 30 hours. Source: SPPU *T.Y.B.Sc. (Computer Science)_02072026.pdf*, PDF pp. 58–61. It has no separately named Compiler Construction practical in the Semester VI scheme; CS-355 and CS-356 cover other theory subjects. Small parser exercises in these notes are for independent learning.
 
-After completing this subject, students will be able to:
+## What this subject is about and why it matters
 
-- [ ] Construct and analyze Context-Free Grammars (CFG)
-- [ ] Identify and resolve ambiguous grammars
-- [ ] Describe all phases of a compiler with clear data flow
-- [ ] Build a lexical analyzer using finite automata
-- [ ] Compute FIRST and FOLLOW sets for grammars
-- [ ] Construct LL(1), SLR, CLR, and LALR parsing tables
-- [ ] Generate and optimize intermediate code representations
+A compiler translates a program while preserving the language's rules. The work starts with **grammar** (which strings have legal structure), continues through scanning and parsing, and ends with an intermediate representation, target instructions and safe optimizations. This explains what Java, C and other language tools do between source code and executable behavior. Software project experience helps with examples, but FIRST/FOLLOW and LR tables require their own mathematical practice.
 
-## Subject Map
+## Prerequisites
 
-```mermaid
-mindmap
-  root((Compiler<br/>Construction))
-    Unit 1
-      CFG Basics
-      Parse Trees
-      Ambiguity
-    Unit 2
-      Compiler Structure
-      Phases Overview
-      Compiler Types
-    Unit 3
-      Lexical Analysis
-      Tokens and Patterns
-      Finite Automata
-    Unit 4
-      Syntax Analysis
-      Top-Down Parsing
-      Bottom-Up Parsing
-      LL 1 LALR SLR CLR
-    Unit 5
-      Code Generation
-      Intermediate Code
-      Optimization
-```
+Revise regular expressions and finite automata, context-free grammars, stacks, trees, graphs and basic algorithms. The course also names symbol tables and elementary machine instructions. [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Unit-1|Chapter 1]] starts CFGs from their formal definition; [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Unit-2|Chapter 2]] introduces compiler representations.
 
-## Units Summary
+## Official objectives and outcomes
 
-| Unit | Topic | Hours | Weight |
-|------|-------|-------|--------|
-| [[Unit-1|Unit 1: CFG and Languages]] | CFG, Parse Trees, Ambiguity | 6H | |
-| [[Unit-2|Unit 2: Introduction to Compiler]] | Compiler Structure and Phases | 4H | |
-| [[Unit-3|Unit 3: Lexical Analysis]] | Lexer, Tokens, FA | 5H | |
-| [[Unit-4|Unit 4: Syntax Analysis]] | All Parsers (LL, LR, SLR, LALR) | **12H** | |
-| [[Unit-5|Unit 5: Code Generation and Optimization]] | Code Gen, Intermediate Code, Optimization | 3H | |
+The PDF objectives are to understand lexical/syntax/semantic analysis, compiler stages, runtime environments and intermediate code, symbol tables and error handling, and practical compiler components. Its outcomes are to describe compiler phases (CO1), build lexical analyzers (CO2), build CFG-based LL/LR parsers (CO3), understand simple target code generation and runtime environments (CO4), apply optimization (CO5), and use CFGs to parse languages (CO6). Some objective language is broader than the detailed chapter list; the [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Syllabus|numbered syllabus]] determines required section scope.
 
-**Total: 30 Hours**
+## Chapter-wise learning roadmap
 
-> [!warning] Heaviest Unit
-> Unit 4 (Syntax Analysis) is **12 hours** - the largest unit. It covers all parser types and is the most exam-heavy chapter. Plan extra study time for this unit.
+| Order | Official chapter | Hours | What you should be able to do | Personal difficulty estimate* |
+|---:|---|---:|---|---|
+| 1 | [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Unit-1|Context-Free Grammars and Languages]] | 6 | Derive strings and distinguish two parse trees | Medium |
+| 2 | [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Unit-2|Introduction to Compiler]] | 4 | Trace a small program through phases | Low–medium |
+| 3 | [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Unit-3|Lexical Analysis(Scanner)]] | 5 | Trace and build identifier/number DFAs | Medium |
+| 4 | [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Unit-4|Syntax Analysis (Parser)]] | 12 | Construct FIRST/FOLLOW, LL(1), SLR and CLR tables and traces | High |
+| 5 | [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Unit-5|Code Generation and Optimization]] | 3 | Produce intermediate forms and justify transformations | Medium |
 
-## Reference Books
+*Difficulty is a planning estimate for this student, not an official SPPU weight or examination prediction. Chapter 4 takes the most teaching time, which warrants extra practice but does not establish its exam frequency.
 
-1. **Alfred V. Aho, Monica S. Lam, Ravi Sethi, Jeffrey D. Ullman** - *Compilers: Principles, Techniques, and Tools* (Dragon Book) - **Primary**
-2. **Andrew Appel** - *Modern Compiler Implementation in Java/C/ML\*
-3. **Steven Muchnick** - *Advanced Compiler Design and Implementation*
+## Recommended preparation order
 
-## Quick Navigation
+Study 1 → 2 → 3 → 4 → 5. Before Chapter 4, be comfortable with CFG derivations, nullable productions, stacks and DFAs. After each solved table, compute a fresh grammar without looking at the worked answer. For Chapter 5, trace one expression through tree, postfix, triples and quadruples.
 
-- [[Syllabus]] - Detailed syllabus breakdown
-- [[Unit-1|Unit 1: CFG and Languages]] - CFG, LMD, RMD, Ambiguity
-- [[Unit-2|Unit 2: Introduction to Compiler]] - Phases and structure
-- [[Unit-3|Unit 3: Lexical Analysis]] - Tokens and FA
-- [[Unit-4|Unit 4: Syntax Analysis]] - All parsing techniques (LARGEST)
-- [[Unit-5|Unit 5: Code Generation and Optimization]] - Backend
-- [[Important-Questions]] - Exam-focused questions
-- [[Revision]] - Quick revision notes
-- [[Interview-Prep]] - Interview Q&A
+## Revision, questions and progress
 
-## Why This Subject Matters
+[[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Revision|Revision]] · [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Important-Questions|Practice questions]] · [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Interview-Prep|Supplementary interview preparation]] · [[07-Exams/Semester-VI/CS-354-PYQ|Generated question collection; historical-paper status pending verification]]
 
-> [!tip] Foundational Knowledge
-> Understanding compilers gives you deep insight into how programming languages work - essential for systems programming, language design, virtual machines (JVM/V8), and even interview questions at top companies about interpreters, ASTs, and optimizations.
+- [ ] I can explain the compiler pipeline without notes.
+- [ ] I can draw and verify two genuinely different ambiguity trees.
+- [ ] I can calculate FIRST/FOLLOW and construct an LL(1) table for a new grammar.
+- [ ] I can construct LR item states, ACTION/GOTO and a complete stack trace.
+- [ ] I can justify optimization with a preservation argument.
 
-## Compiler Pipeline Flow
+These boxes are for the student's own progress; editorial verification is tracked separately in [[11-Tracking/Semester-VI-Rebuild-Progress|the rebuild record]].
 
-```mermaid
-flowchart TD
-  A[Source Code] --> B[Lexical Analyzer]
-  B --> C[Tokens]
-  C --> D[Syntax Analyzer]
-  D --> E[Parse Tree/AST]
-  E --> F[Semantic Analyzer]
-  F --> G[Annotated AST]
-  G --> H[Intermediate Code<br/>Gen]
-  H --> I[Optimizer]
-  I --> J[Code Generator]
-  J --> K[Target Code]
-```
+## References
 
-## Related Subjects
+- SPPU syllabus PDF pp. 58–61 (official scope and books).
+- Aho, Sethi and Ullman, *Compilers: Principles, Techniques, and Tools* (official reference).
+- [Cornell CS 4120 parsing notes](https://www.cs.cornell.edu/courses/cs4120/2026sp/notes.html?id=topdown) and [LR notes](https://www.cs.cornell.edu/courses/cs4120/2026sp/notes.html?id=lr) (technical teaching support).
 
-- [[02-Semester-VI/CS-351-MJ-T-Advanced-Java/Overview|Advanced Java]] - Language being compiled
-- Theory of Computation - Automata foundation for Unit 3
+## Navigation
 
----
-*Last updated: 2026-06-16 | Semester VI | CS-354-MJ-T*
+[[02-Semester-VI/Semester-VI-Dashboard|Dashboard]] · [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Syllabus|Syllabus]] · [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Unit-1|Start Chapter 1]]

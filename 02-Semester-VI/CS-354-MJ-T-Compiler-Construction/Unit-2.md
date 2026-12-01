@@ -1,330 +1,128 @@
 ---
-title: "Compiler Construction - Unit 2: Introduction to Compiler"
-subject: "CS-354-MJ-T"
-unit: 2
+title: "Introduction to Compiler"
+subject: "Compiler Construction"
+subject_code: "CS-354-MJ-T"
 semester: VI
-type: unit-note
-tags:
-  - compiler-construction
-  - compiler-phases
-  - lexical-analysis
-  - semantic-analysis
-  - semester-vi
-aliases:
-  - "CC Unit 2"
-  - "Compiler Intro"
-created: 2026-06-16
-updated: 2026-06-16
+unit: 2
 hours: 4
+type: unit-note
+content_status: in-progress
+study_status: not-started
+tags: [semester-vi, compiler-construction, compiler-phases]
 ---
 
-[[00-Dashboard/Home|Home]] | [[02-Semester-VI/Semester-VI-Dashboard|Semester VI]] | [[Overview]] | [[Syllabus]] | [[Unit-1]] | [[Unit-2]] | [[Unit-3]] | [[Unit-4]] | [[Unit-5]] | [[Important-Questions|Imp. Qs]] | [[Revision]] | [[Interview-Prep]]
+# Chapter 2 — Introduction to Compiler
 
+[[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Overview|Overview]] · [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Syllabus|Syllabus]] · [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Unit-1|Previous]] · [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Unit-3|Next]]
 
-# Unit 2 - Introduction to Compiler
+## Chapter Overview and Motivation
 
-> [!note] Unit Overview
-> This unit provides a holistic understanding of what compilers do, how they are structured into phases, and the different types of compilers. This is the conceptual foundation for the detailed analysis in later units.
+A computer executes instructions from a target language, while programmers write in a source language. A compiler bridges that gap. It must recognize source structure, check meaning, choose a target representation and report errors clearly. This four-hour chapter maps the whole journey; later chapters zoom in on scanning, parsing and code generation.
 
-## Learning Objectives
+## Learning Objectives and Prerequisites
 
-- [ ] Define a compiler and distinguish it from an interpreter
-- [ ] Explain all six phases of a compiler with data flow
-- [ ] Distinguish front-end (analysis) from back-end (synthesis)
-- [ ] Identify the role of the Symbol Table and Error Handler
-- [ ] Classify compilers by type (one-pass, multi-pass, cross)
+You should be able to state a compiler's input/output, distinguish its front and back ends, trace the six named phases, and compare one-pass, multi-pass and cross compilers with a realistic example. Revise tokens, trees and data structures as needed; [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Unit-1|Chapter 1]] introduces grammar and trees.
 
----
+## Official Syllabus Checklist
 
-## 2.1 What is a Compiler?
+- [ ] 2.1 Definition of Compiler
+- [ ] 2.2 Structure: front end and back end
+- [ ] 2.3 Six phases: lexical, syntax, semantic (idea), IR (idea), optimization (idea), generation (idea)
+- [ ] 2.4 One-pass, multi-pass and cross compiler: definition, advantages/disadvantages/features, examples
 
-A ==compiler== is a **translator program** that converts source code written in a **high-level language** (HLL) into **target code** (usually machine code or assembly language) without changing the meaning of the program.
+## 2.1 Definition of Compiler
 
-### Compiler vs Interpreter
+A **compiler** translates a source program into a target program while preserving the source program's specified behavior. The target may be machine instructions, assembly, bytecode or another language. A successful translation does not guarantee the program does what its author intended; it means the generated program implements the semantics of the source under the language rules.
 
-| Feature | Compiler | Interpreter |
-|---------|----------|-------------|
-| Translation | Entire program at once | Statement by statement |
-| Execution | After compilation | During translation |
-| Speed | Faster execution (pre-compiled) | Slower (translate per statement) |
-| Error reporting | After entire analysis | Stops at first error |
-| Output | Object/machine code file | Direct execution |
-| Examples | GCC (C), javac (Java) | Python, Ruby, early BASIC |
-| Portability | Object code is platform-specific | Source runs with interpreter |
+For example, a Java compiler can translate Java source to JVM bytecode. The JVM may then interpret or compile that bytecode during execution. Thus “compiler” and “interpreter” describe *translation and execution strategies*, not an exclusive classification of programming languages. A compiler may process functions incrementally rather than translating every line before any execution. The simple textbook contrast “entire program versus one statement” is too rigid.
 
-> [!note] Java is Hybrid
-> Java uses **javac** (compiler to bytecode) + **JVM** (interpreter/JIT of bytecode) - a hybrid approach.
+## 2.2 Structure of Compiler
 
----
+### 2.2.1 Front End
 
-## 2.2 Compiler Structure - Front End vs Back End
+The **front end** reads a particular source language and produces an intermediate representation (IR), often after checking syntax and types. It understands source tokens, grammar and meaning; it need not know every detail of the final processor. A symbol table is a shared data structure that records identifiers and their types/scopes; diagnostics are produced as errors are found.
+
+### 2.2.2 Back End
+
+The **back end** consumes IR and produces a target representation. It chooses target instructions and registers and may perform target-specific optimization. The front/back boundary varies across compilers: some optimizations happen on IR between them. It is a conceptual separation, not a claim that every compiler has exactly two physical modules.
 
 ```mermaid
-graph TD
-  SRC[Source Program] --> FE
-
-  subgraph FE[Front End -<br/>Analysis]
-    LEX[Lexical Analyzer]
-    SYN[Syntax Analyzer]
-    SEM[Semantic Analyzer]
-    ICG[Intermediate Code<br/>Generator]
-        LEX ~~~ SYN ~~~ SEM ~~~ ICG
-  end
-
-  subgraph BE[Back End -<br/>Synthesis]
-    OPT[Code Optimizer]
-    CG[Code Generator]
-        OPT ~~~ CG
-  end
-
-  subgraph SUPPORT[Support Components]
-    ST[Symbol Table]
-    EH[Error Handler]
-        ST ~~~ EH
-  end
-
-  FE --> BE
-  BE --> TGT[Target Program]
-
-  ST <--> FE
-  ST <--> BE
-  EH <--> FE
-  EH <--> BE
+flowchart LR
+    SRC[Source program] --> LEX[Lexical analysis]
+    LEX --> PAR[Syntax analysis]
+    PAR --> SEM[Semantic analysis]
+    SEM --> IR[Intermediate representation]
+    IR --> OPT[Optimization]
+    OPT --> GEN[Code generation]
+    GEN --> TARGET[Target program]
 ```
 
-### Front End (Analysis Phase)
-- **Language-dependent** - specific to source language
-- Analyzes source code and checks for correctness
-- Produces an **Intermediate Representation (IR)**
+The arrows carry a changed representation: characters, tokens, tree, checked tree, IR, optimized IR, then target code. The symbol table and error reporting serve multiple stages; they are not extra linear phases in this diagram.
 
-### Back End (Synthesis Phase)
-- **Machine-dependent** - specific to target hardware
-- Generates target code from IR
-- Performs optimizations
+## 2.3 Phases of Compiler
 
----
+### 2.3.1 Lexical Analysis
 
-## 2.3 Phases of a Compiler
+A **lexeme** is the actual character sequence and a **token** is its category. For `result = x + 2`, scanning can produce `ID(result) ASSIGN ID(x) PLUS INTEGER(2)`. Whitespace is normally not a token, although it can separate lexemes. The lexer may distinguish keywords from identifiers and report malformed lexemes. [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Unit-3|Chapter 3]] develops finite-automaton recognition.
 
-A compiler works in **six major phases**, each transforming the source program:
+### 2.3.2 Syntax Analysis
 
-```mermaid
-flowchart TD
-  A["Source Program: 'position =<br/>initial + rate * 60'"] --> B
-  B["Lexical Analyzer<br/>↓<br/>Token stream:<br/>id₁ = id₂ + id₃ * 60"] --> C
-  C["Syntax Analyzer<br/>↓<br/>Syntax tree (AST)"] --> D
-  D["Semantic Analyzer<br/>↓<br/>Annotated tree<br/>(types checked)"] --> E
-  E["Intermediate Code Gen<br/>↓<br/>t1 = inttofloat(60)<br/>t2 = id₃ * t1<br/>t3 = id₂ + t2<br/>id₁ = t3"] --> F
-  F["Code Optimizer<br/>↓<br/>t1 = id₃ * 60.0<br/>id₁ = id₂ + t1"] --> G
-  G["Code Generator<br/>↓<br/>LDF R2, id₃<br/>MULF R2, #60.0<br/>LDF R1, id₂<br/>ADDF R1, R2<br/>STF id₁, R1"] --> H
-  H["Target Machine<br/>Code"]
-```
+Parsing checks whether the token order fits the grammar and builds structure. `ID + INTEGER` may be an expression; `ID + * INTEGER` is a syntax error. For `x + 2 * y`, the tree must place `*` under `+` if multiplication binds more tightly. [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Unit-4|Chapter 4]] constructs LL and LR parsers.
 
-### Phase 1: Lexical Analysis (Scanning)
+### 2.3.3 Semantic Analysis (idea only)
 
-- **Input:** Character stream
-- **Output:** Token stream
-- **Tasks:** Group characters into tokens, remove whitespace/comments
+A syntactically valid program can still be meaningless: `x` might be undeclared or an operation might combine incompatible types. Semantic analysis uses declarations, scope and type rules to annotate or reject the tree. The syllabus asks only for the idea at this stage; a full type-checker algorithm is supplementary.
 
-```
-Source: position = initial + rate * 60
-Tokens: [id:"position"] [=] [id:"initial"] [+] [id:"rate"] [*] [num:60]
-```
+### 2.3.4 Intermediate Code Generation (idea)
 
-### Phase 2: Syntax Analysis (Parsing)
+IR expresses operations in a form that is easier to analyze than source text and less tied to a target than machine code. For `z = x + 2 * y`, three-address-style IR can be `t1 = 2 * y; t2 = x + t1; z = t2`. The temporary names are compiler-created. The ordering follows the expression tree.
 
-- **Input:** Token stream
-- **Output:** Abstract Syntax Tree (AST) / Parse Tree
-- **Tasks:** Check grammatical structure, build tree
+### 2.3.5 Code Optimization (idea)
 
-```
-AST for: position = initial + rate * 60
+Optimization seeks an equivalent program with some improved property, such as fewer repeated calculations. `t1 = 2 * 3; z = x + t1` can become `z = x + 6` if the language's numeric rules make that transformation safe. Some optimizations change instruction count without improving speed on a particular target, so performance is a separate measurement. [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Unit-5|Chapter 5]] covers the prescribed transformations.
 
-        =
-       / \
-  position  +
-           / \
-       initial  *
-               / \
-            rate   60
-```
+### 2.3.6 Code Generation (idea)
 
-### Phase 3: Semantic Analysis
+Code generation chooses target operations and locations for values. On an *illustrative* accumulator machine, `t1 = 2 * y` might use `LOAD y; MUL 2; STORE t1`. This is teaching notation rather than a verified instruction sequence for a real processor. The target program must preserve the meaning of the checked source.
 
-- **Input:** Parse tree / AST
-- **Output:** Annotated AST
-- **Tasks:** Type checking, type coercion, scope resolution, semantic errors
+### One expression through the phases
 
-```
-Checks:
-- position, initial, rate must be declared (scope)
-- 60 is int, but expression context is float → insert inttofloat()
-- Types of + and * operands must be compatible
-```
+Assume `x` and `y` are declared integers and the language gives `*` higher precedence than `+`. Input `z = x + 2 * y` scans to `ID ASSIGN ID PLUS INT STAR ID`. Parsing groups it as `z = x + (2 * y)`. Semantic analysis checks the declarations and integer operations. IR may be `t1 = 2 * y; t2 = x + t1; z = t2`. If no safe simplification applies, optimization can leave it unchanged. The back end maps those operations to its actual target. The point of each phase is clear even when the optimizer has nothing to change.
 
-### Phase 4: Intermediate Code Generation
+## 2.4 Types of Compiler (One-pass, Multi-pass, Cross Compiler)
 
-- **Input:** Annotated AST
-- **Output:** Three-address code (or other IR)
-- **Tasks:** Generate machine-independent intermediate code
+### 2.4.1 Definitions and examples
 
-```
-Three-address code:
-  t1 = inttofloat(60)     ← Integer 60 → float
-  t2 = id3 * t1
-  t3 = id2 + t2
-  id1 = t3
-```
+A **pass** is a traversal of a source or intermediate representation. A one-pass compiler performs its main analysis/translation in one traversal, often generating output as it reads. A multi-pass compiler revisits source or IR for different analyses and transformations. A **cross compiler** runs on one host platform but emits code for another target platform; this is an independent axis, so a cross compiler can also be multi-pass. A generic example is a compiler running on an x86 development computer and producing ARM machine code for an embedded board.
 
-### Phase 5: Code Optimization
+### 2.4.2 Advantages, disadvantages and features
 
-- **Input:** Intermediate code
-- **Output:** Optimized intermediate code
-- **Tasks:** Improve efficiency - reduce operations, eliminate redundancy
+| Type | Useful when | Main limitation |
+|---|---|---|
+| One-pass | Fast or low-memory translation of a language designed for it | Information needed later may be unavailable when code is emitted; forward references and global optimization can be harder |
+| Multi-pass | Type checks and optimizations benefit from a complete earlier representation | More traversals and intermediate storage may be needed |
+| Cross compiler | Building for a device that cannot compile itself | Target architecture, ABI and libraries must match the device even though compilation happens elsewhere |
 
-```
-Optimized:
-  t1 = id3 * 60.0         ← Constant folding (int 60 → 60.0 at compile time)
-  id1 = id2 + t1          ← Fewer temporaries needed
-```
+The number of passes does not by itself prove code quality or compilation speed. A compiler may use several passes over IR even if it scans source only once. “Cross” describes host versus target, not a particular count of passes.
 
-### Phase 6: Code Generation
+## Solved Examples and Independent Practice
 
-- **Input:** Optimized intermediate code
-- **Output:** Target machine code
-- **Tasks:** Map to CPU instructions, register allocation
+**Worked classification:** A program running on a laptop reads C source, constructs IR, revisits IR for optimization and emits code for an ARM device. It is **cross** because host and target differ, and **multi-pass** because IR is revisited. The classifications do not conflict.
 
-```
-Target Assembly (RISC):
-  LDF  R2, id3        // Load rate into register R2
-  MULF R2, #60.0      // Multiply by 60.0
-  LDF  R1, id2        // Load initial into R1
-  ADDF R1, R2         // R1 = initial + rate*60.0
-  STF  id1, R1        // Store result in position
-```
+1. For `a = b + c * d`, write the token categories, a parenthesized parse, three-address IR and one possible syntax error. Check: `a = b + (c*d)`; `t1=c*d; t2=b+t1; a=t2`.
+2. A compiler runs and targets the same architecture but makes three IR traversals. Classify it and explain why “cross” does not apply.
+3. Give a source program that is lexically and syntactically valid but fails a declaration/type check.
 
-### Phases Summary Table
+## Common Mistakes, Examination Preparation and Quick Revision
 
-| Phase | Input | Output | Key Tools |
-|-------|-------|--------|-----------|
-| Lexical Analysis | Characters | Tokens | Regular expressions, DFA |
-| Syntax Analysis | Tokens | Parse Tree | CFG, LL/LR parsers |
-| Semantic Analysis | Parse Tree | Annotated Tree | Type system, symbol table |
-| Intermediate Code Gen | Annotated Tree | IR (3-addr code) | IR design |
-| Code Optimization | IR | Optimized IR | Data flow analysis |
-| Code Generation | Optimized IR | Machine code | Register allocation |
+Do not identify a language itself as “compiled” or “interpreted” without specifying its implementation. Do not equate an optimization with a guaranteed faster runtime. Do not assume source and target machines match. In an exam answer, draw the six-phase flow and explain the input/output of each stage using one small expression. The official section 2.4 asks specifically for the three named compiler types; JIT and decompilers are supplementary topics.
 
-^compiler-phases
+## Mastery Checklist and References
 
----
+- [ ] I can trace a new expression through all six phases without conflating tokens, tree and IR.
+- [ ] I can classify a compiler by pass count and host/target independently.
+- [ ] I can explain why a parser cannot catch an undeclared identifier by grammar alone.
 
-## 2.4 Symbol Table
+Sources: SPPU syllabus PDF p. 59; Aho, Sethi and Ullman, *Compilers: Principles, Techniques, and Tools*; [Cornell CS 4120 compiler course notes](https://courses.cs.cornell.edu/courses/cs4120/2026sp/index.html).
 
-The ==Symbol Table== is a data structure maintained throughout compilation that stores information about identifiers.
-
-```
-Symbol Table Example:
-┌────────────┬────────┬──────────┬───────────┬─────────┐
-│ Name       │ Type   │ Scope    │ Address   │ Value   │
-├────────────┼────────┼──────────┼───────────┼─────────┤
-│ position   │ float  │ global   │ 0x1000    │ -       │
-│ initial    │ float  │ global   │ 0x1004    │ 0.0     │
-│ rate       │ float  │ global   │ 0x1008    │ -       │
-│ count      │ int    │ main()   │ 0x100C    │ 0       │
-└────────────┴────────┴──────────┴───────────┴─────────┘
-```
-
-### Symbol Table Operations
-- **Insert** - add new identifier entry
-- **Lookup** - find identifier info (used in semantic analysis)
-- **Update** - add type/address info as compilation progresses
-- **Delete** - remove identifiers going out of scope
-
-### Implementation Approaches
-
-| Structure | Lookup | Insert | Use Case |
-|-----------|--------|--------|----------|
-| Linear list | O(n) | O(1) | Small programs |
-| Hash table | O(1) avg | O(1) avg | **Most common**  |
-| Binary tree | O(log n) | O(log n) | Ordered access |
-
----
-
-## 2.5 Error Handler
-
-The ==Error Handler== detects and reports errors encountered during compilation phases.
-
-### Types of Errors
-
-| Phase | Error Type | Example |
-|-------|------------|---------|
-| Lexical | **Lexical error** | Illegal character `@price`, unterminated string `"abc` |
-| Syntax | **Syntax error** | Missing `;`, unmatched `}`, invalid expression |
-| Semantic | **Semantic error** | Type mismatch (`int = "hello"`), undeclared variable |
-| Code Gen | **Logical error** | Division by zero (sometimes) |
-
-### Error Recovery Strategies
-
-1. **Panic Mode** - skip tokens until synchronizing token (`;`, `}`)
-2. **Phrase-level** - locally replace/insert/delete tokens
-3. **Error productions** - grammar rules for common errors
-4. **Global correction** - find minimum edits (expensive)
-
----
-
-## 2.6 Types of Compilers
-
-| Type | Description | Example |
-|------|-------------|---------|
-| **One-pass compiler** | Processes source once, generates code immediately | Early Fortran compilers |
-| **Two-pass (Multi-pass)** | Multiple passes for analysis and synthesis | GCC, most modern compilers |
-| **Cross compiler** | Runs on Platform A, generates code for Platform B | Android NDK (compiles on PC for ARM) |
-| **Incremental compiler** | Recompiles only changed parts | IDE background compilation |
-| **Bootstrapping** | Compiler written in its own language | First GCC compiled by C compiler, then GCC compiles itself |
-| **Just-In-Time (JIT)** | Compiles at runtime | Java JVM, V8 (JavaScript) |
-| **Ahead-Of-Time (AOT)** | Compiles before deployment | Angular AOT compilation |
-| **Decompiler** | Machine code → High-level code | Reverse engineering tools |
-
----
-
-## Key Terms Summary
-
-| Term | Definition |
-|------|------------|
-| ==Compiler== | Translates entire source program to target code |
-| ==Interpreter== | Translates and executes source line by line |
-| ==Front End== | Analysis phases - language-dependent |
-| ==Back End== | Synthesis phases - machine-dependent |
-| ==Lexeme== | Actual string in source (`count`, `42`) |
-| ==Token== | Category of lexeme (IDENTIFIER, NUMBER) |
-| ==AST== | Abstract Syntax Tree - hierarchical program structure |
-| ==IR== | Intermediate Representation - machine-independent code |
-| ==Symbol Table== | Stores information about program identifiers |
-| ==Cross Compiler== | Compiles for a different target architecture |
-
----
-
-## Practice Questions
-
-1. Define a compiler. How does it differ from an interpreter?
-2. Draw and explain the structure of a compiler showing front-end and back-end phases.
-3. What are the six phases of a compiler? Explain the input and output of each phase.
-4. Trace the compilation of `x = a + b * 2` through all six phases.
-5. What is the role of the Symbol Table in a compiler?
-6. What is the role of the Error Handler? Name four types of errors in compilation.
-7. What is a cross compiler? Give a real-world example.
-8. What is bootstrapping in the context of compilers?
-9. What is the difference between a one-pass and a multi-pass compiler?
-10. What is a JIT compiler? How does Java use it?
-
----
-
-## Navigation
-
-- [[Overview]] | [[Syllabus]]
-- ← Previous: [[Unit-1|Unit-1 - CFG and Languages]]
-- → Next: [[Unit-3|Unit-3 - Lexical Analysis]]
-- [[Important-Questions]] | [[Revision]] | [[Interview-Prep]]
-
----
-*CS-354-MJ-T Compiler Construction | Unit 2 | Semester VI*
+[[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Unit-1|Previous]] · [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Unit-3|Next]] · [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Revision|Revision]]

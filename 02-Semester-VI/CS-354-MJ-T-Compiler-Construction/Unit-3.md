@@ -1,407 +1,160 @@
 ---
-title: "Compiler Construction - Unit 3: Lexical Analysis"
-subject: "CS-354-MJ-T"
-unit: 3
+title: "Lexical Analysis(Scanner)"
+subject: "Compiler Construction"
+subject_code: "CS-354-MJ-T"
 semester: VI
-type: unit-note
-tags:
-  - compiler-construction
-  - lexical-analysis
-  - tokens
-  - finite-automata
-  - dfa
-  - semester-vi
-aliases:
-  - "CC Unit 3"
-  - "Lexical Analysis"
-created: 2026-06-16
-updated: 2026-06-16
+unit: 3
 hours: 5
+type: unit-note
+content_status: in-progress
+study_status: not-started
+tags: [semester-vi, compiler-construction, lexical-analysis]
 ---
 
-[[00-Dashboard/Home|Home]] | [[02-Semester-VI/Semester-VI-Dashboard|Semester VI]] | [[Overview]] | [[Syllabus]] | [[Unit-1]] | [[Unit-2]] | [[Unit-3]] | [[Unit-4]] | [[Unit-5]] | [[Important-Questions|Imp. Qs]] | [[Revision]] | [[Interview-Prep]]
+# Chapter 3 — Lexical Analysis(Scanner)
+
+[[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Overview|Overview]] · [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Syllabus|Syllabus]] · [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Unit-2|Previous]] · [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Unit-4|Next]]
+
+## Chapter Overview and Motivation
+
+A parser works with meaningful categories such as identifier, number and `+`, not with one character at a time. A **lexical analyzer**, or scanner, groups characters into lexemes and emits tokens. The parser can then focus on grammar. This five-hour chapter explains patterns, deterministic finite automata (DFAs), recognition of identifiers and numbers, and lexical error detection.
+
+## Learning Objectives and Prerequisite Revision
+
+You should be able to label token/lexeme/pattern in source code, draw and trace a DFA, explain maximal token matching and keyword recognition, and identify an actual lexical error under a stated alphabet. Revise finite-state machines and [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Unit-2|compiler phases]]. A finite automaton has states, an input alphabet, transitions, a start state and accepting states. It has no unbounded memory, so it recognizes regular token patterns rather than arbitrary nested syntax.
+
+## Official Syllabus Checklist
+
+- [ ] 3.1 Role of Lexical Analyzer
+- [ ] 3.2 Tokens, lexemes and patterns, with definitions and example
+- [ ] 3.3 Finite automata: role, structure, working, identifier/number recognition, errors and advantages
+
+## 3.1 Role of Lexical Analyzer
+
+The scanner receives a source-character stream and returns a token stream. For `sum = a + 12`, it can emit `ID(sum) ASSIGN ID(a) PLUS INT(12)`. It may ignore whitespace and comments where the language says they are insignificant, but it must keep positions to report errors. The lexer can pass an identifier's spelling to a symbol table or let later phases insert it. Whether a word such as `if` is a keyword is determined by the language's keyword list; the same character pattern can initially match an identifier.
+
+This separation simplifies parsing: the parser asks for `ID`, not whether each character is a letter. It also makes token recognition efficient because regular patterns can be converted into finite automata. The parser still handles syntax such as matching parentheses; a lexer alone cannot validate nested expressions.
+
+## 3.2 Tokens, Lexemes and Patterns
+
+### 3.2.1 Definitions and complete example
+
+A **token** is a category (often with an attribute), a **lexeme** is the exact source substring, and a **pattern** describes the allowed substrings for that category. Assume this teaching language has identifiers matching `[A-Za-z_][A-Za-z0-9_]*`, unsigned integers matching `[0-9]+`, keywords `{if, else}`, and punctuation `= + * ( ) ;`. These are *this example's* rules, not universal Java or C rules.
+
+| Source substring | Lexeme | Token | Pattern or rule |
+|---|---|---|---|
+| `sum2` | `sum2` | `ID` with attribute `sum2` | Letter/underscore, then letters/digits/underscore |
+| `12` | `12` | `INT` with value 12 | One or more digits |
+| `if` | `if` | `IF` | Identifier-shaped lexeme found in keyword list |
+| `+` | `+` | `PLUS` | Literal `+` |
+
+In `if (sum2 + 12)`, `if` is one lexeme and one keyword token, not two identifier tokens. If a rule for `=` and a rule for `==` coexist, the lexer normally takes the **longest valid lexeme** at the current position; rule priority resolves equal-length matches, such as keyword versus identifier. This is called maximal munch. For a source fragment `12abc`, the stated rules allow `INT(12)` followed by `ID(abc)`; whether that token sequence is legal is a parser question. Calling it a lexical error without a language rule forbidding it would be incorrect.
+
+## 3.3 Finite Automata as Lexical Analyzer
+
+### 3.3.1 Role of FA in token recognition
+
+A regular expression specifies a token *language*; a DFA recognizes whether a character sequence belongs to it. The scanner runs an automaton while reading input and remembers the most recent accepting state. When no transition is possible, it emits the longest token accepted so far and starts again at that boundary. A combined DFA can recognize several token categories at once; accepting states carry token labels and priorities.
+
+### 3.3.2 FA structure and working
+
+A DFA is a tuple $(Q,\Sigma,\delta,q_0,F)$: finite states $Q$, alphabet $\Sigma$, transition function $\delta:Q\times\Sigma\to Q$, start state $q_0$, and accepting states $F$. The mathematical function is total if an explicit dead state is included. A scanner diagram may omit dead-state arrows and show only useful transitions; an omitted arrow then means failure at that character. An NFA may have multiple transitions for a symbol or $\varepsilon$ transitions; it can be converted to a DFA by subset construction. There is no universal rule that an NFA has one state per regular-expression operator.
+
+### 3.3.3 Identifier and number recognition using FA
+
+For the example identifier pattern, state `q0` is start, `qI` is accepting, and `qD` is dead:
+
+| State | Letter or `_` | Digit | Other character | Accepting? |
+|---|---|---|---|---|
+| `q0` | `qI` | `qD` | `qD` | No |
+| `qI` | `qI` | `qI` | `qD` | Yes: ID |
+| `qD` | `qD` | `qD` | `qD` | No |
+
+Trace `a2+`: `q0 --a--> qI --2--> qI`; `+` would go dead, so emit `ID(a2)` and leave `+` for the next token. Trace `2a` from `q0`: the identifier DFA rejects `2` immediately, but the **number** DFA can accept `2`, after which `a` starts an identifier. A combined lexer chooses among all token automata.
+
+For unsigned integer `[0-9]+`, use `q0 --digit--> qN`, `qN --digit--> qN`, with `qN` accepting. Any non-digit stops the number. In `007;`, the accepted lexeme is `007`; interpretation as a numeric value and leading-zero policy belong to the language definition. A more complex decimal/floating grammar needs additional states, especially if a decimal point or exponent may be incomplete.
+
+### 3.3.4 Lexical error detection
+
+Under the **stated teaching alphabet**, `@` has no token rule. The scanner reports its character offset (or line and column) instead of silently dropping it. An unterminated quoted string is also a lexical error **if** the language includes quoted strings and the scanner reaches end of input before a closing quote. A token sequence such as `ID PLUS STAR ID` contains individually valid tokens; its failure is syntactic, not lexical. A character like `#` is not inherently invalid in every language.
+
+### 3.3.5 Advantages of FA in lexical analysis
+
+A DFA decision depends only on its current state and next input character, so recognition is straightforward and linear in input length for a fixed automaton. Regular-expression token definitions can be turned into an automaton, while the parser sees only token categories. The limitation is equally important: balanced parentheses of arbitrary depth require more memory than a finite automaton supplies.
+
+## Worked Scanner Implementation
+
+The following complete Python 3 program implements the same identifier and integer transition logic, keyword priority, whitespace skipping and punctuation rules. `i` is the index of the next source character. It checks a lexeme boundary before emitting each token. It is a teaching implementation of this small language, not a full Java lexer.
+
+```python
+KEYWORDS = {'if': 'IF', 'else': 'ELSE'}
+PUNCTUATION = {'=': 'ASSIGN', '+': 'PLUS', '*': 'STAR',
+               '(': 'LPAREN', ')': 'RPAREN', ';': 'SEMICOLON'}
 
 
-# Unit 3 - Lexical Analysis
+def scan(source):
+    tokens = []
+    i = 0
+    while i < len(source):
+        ch = source[i]
+        if ch.isspace():
+            i += 1
+            continue
+        start = i
+        if ('A' <= ch <= 'Z') or ('a' <= ch <= 'z') or ch == '_':
+            i += 1
+            while i < len(source):
+                c = source[i]
+                if ('A' <= c <= 'Z') or ('a' <= c <= 'z') or ('0' <= c <= '9') or c == '_':
+                    i += 1
+                else:
+                    break
+            lexeme = source[start:i]
+            tokens.append((KEYWORDS.get(lexeme, 'ID'), lexeme, start))
+        elif '0' <= ch <= '9':
+            i += 1
+            while i < len(source) and '0' <= source[i] <= '9':
+                i += 1
+            tokens.append(('INT', source[start:i], start))
+        elif ch in PUNCTUATION:
+            tokens.append((PUNCTUATION[ch], ch, start))
+            i += 1
+        else:
+            raise ValueError(f"invalid character {ch!r} at offset {i}")
+    tokens.append(('EOF', '', len(source)))
+    return tokens
 
-> [!note] Unit Overview
-> Lexical Analysis (scanning) is the **first phase** of a compiler. It reads the source program character by character and groups them into meaningful tokens using patterns defined by regular expressions and recognized by finite automata.
 
-## Learning Objectives
-
-- [ ] Distinguish between tokens, lexemes, and patterns
-- [ ] Draw transition diagrams for token recognition
-- [ ] Explain how a DFA functions as a lexical analyzer
-- [ ] Describe identifier and number recognition algorithms
-- [ ] Identify types of lexical errors
-
----
-
-## 3.1 Role of Lexical Analyzer (Lexer/Scanner)
-
-The ==Lexical Analyzer== (also called lexer or scanner) is the first phase of compilation:
-
-```mermaid
-graph TD
-  SRC[Source Character<br/>Stream] --> LA[Lexical Analyzer]
-  LA --> TOK[Token Stream]
-  TOK --> SA[Syntax Analyzer]
-  
-  LA <--> ST[Symbol Table]
-  LA --> EH[Error Handler]
+print(scan('if (sum2 + 12);'))
 ```
 
-### Tasks of the Lexical Analyzer
+The printed output is `[('IF', 'if', 0), ('LPAREN', '(', 3), ('ID', 'sum2', 4), ('PLUS', '+', 9), ('INT', '12', 11), ('RPAREN', ')', 13), ('SEMICOLON', ';', 14), ('EOF', '', 15)]`. The code was executed with this input, `12abc`, and `a@b` on 2026-12-01; the latter raised `ValueError` at offset 1. Explain why `12abc` emits two tokens before checking the result yourself.
 
-1. **Read** source program characters
-2. **Group** characters into lexemes
-3. **Classify** lexemes into token categories
-4. **Remove** whitespace and comments
-5. **Report** lexical errors
-6. **Interface** with the symbol table (insert identifiers)
+## Common Mistakes and Misconceptions
 
-### Why Separate Lexical Analysis?
+Do not use “token” and “lexeme” interchangeably: `ID` is a category while `sum2` is a spelling. Do not claim a DFA recognizes nesting. Do not call every unfamiliar character a lexical error without specifying the language alphabet. A partial match must not consume the first character of the next token. Longest-match and priority both matter when token patterns overlap.
 
-| Reason | Explanation |
-|--------|-------------|
-| Simplicity | Parser operates on tokens, not individual characters |
-| Efficiency | Buffering and scanning techniques improve speed |
-| Portability | Lexer handles machine-specific I/O, parser is portable |
-| Modularity | Cleaner separation of concerns |
+## Examination Preparation, Active Recall and Practice
 
----
+For a DFA question, state the pattern, start/accept/dead states, complete transition classes and at least one accepted and rejected trace. For a tokenization question, state the language rules first. Practice:
 
-## 3.2 Tokens, Lexemes, and Patterns
+1. Trace `ab_7;` through the identifier DFA and name the first character not part of the identifier. Check: `;` stops at accepting `qI`, so emit `ID(ab_7)`.
+2. Extend the integer DFA with `qDot` and `qFrac` for floats requiring at least one digit after `.`, then test `12.`, `12.3` and `.3`. Do not silently accept a form the stated pattern rejects.
+3. Give a source fragment where the lexer succeeds but the parser should fail. Check: `a + * b` under the example rules.
+4. Explain why `if` matches the identifier pattern yet becomes `IF`.
 
-These three concepts are closely related but distinct:
+## Quick Revision and Mastery Checklist
 
-### Definitions
+Characters form lexemes; lexemes are labeled as tokens; token patterns are regular rules recognized by FAs. DFA states track progress, accepting states identify legal endings, and the scanner emits the longest valid token before starting again. The grammar parser handles token order.
 
-| Concept | Definition | Example |
-|---------|------------|---------|
-| ==Token== | Category/type of a terminal symbol | `IDENTIFIER`, `NUMBER`, `KEYWORD`, `OPERATOR` |
-| ==Lexeme== | Actual character sequence from source | `count`, `42`, `if`, `+` |
-| ==Pattern== | Rule describing what lexemes belong to a token | Regex `[a-zA-Z_][a-zA-Z0-9_]*` for IDENTIFIER |
+- [ ] I can build and trace a new identifier or number DFA.
+- [ ] I can distinguish lexical and syntax errors using explicit language rules.
+- [ ] I can explain the scanner's output and error position on a new input.
 
-### Comprehensive Token Table
+## Supplementary context and references
 
-| Token | Pattern (Informal) | Sample Lexemes |
-|-------|--------------------|----------------|
-| `KEYWORD` | Reserved words | `if`, `while`, `for`, `int`, `class` |
-| `IDENTIFIER` | Letter (letter|digit|_)* | `count`, `myVar`, `_name` |
-| `INTEGER_LITERAL` | Digit+ | `42`, `100`, `0` |
-| `FLOAT_LITERAL` | Digit+ . Digit* (Digit+) | `3.14`, `2.5`, `100.0` |
-| `STRING_LITERAL` | " any-chars " | `"hello"`, `"world"` |
-| `OPERATOR` | Arithmetic/relational/logical ops | `+`, `-`, `*`, `/`, `==`, `&&` |
-| `DELIMITER` | Punctuation | `;`, `,`, `{`, `}`, `(`, `)` |
-| `ASSIGN` | Assignment operator | `=` |
-| `EOF` | End of file | - |
+Input buffering (including two-buffer schemes) can reduce I/O overhead in large lexers; it is not listed among this syllabus's 3.1–3.3 topics. The old note's buffering pseudocode was incomplete about lexemes crossing buffer boundaries, so it is not used as an implementation guide here.
 
-### Example Token Stream
+Sources: SPPU syllabus PDF p. 59; Aho, Sethi and Ullman, *Compilers: Principles, Techniques, and Tools*; [Stanford Dragon Book lexical-analysis lecture notes index](https://suif.stanford.edu/dragonbook/lecture-notes.html).
 
-```
-Source code:  if (count > 10) total = total + count;
-
-Token stream:
-(KEYWORD, "if")
-(DELIMITER, "(")
-(IDENTIFIER, "count")
-(RELOP, ">")
-(INTEGER, "10")
-(DELIMITER, ")")
-(IDENTIFIER, "total")
-(ASSIGN, "=")
-(IDENTIFIER, "total")
-(OPERATOR, "+")
-(IDENTIFIER, "count")
-(DELIMITER, ";")
-```
-
----
-
-## 3.3 Finite Automaton as Lexical Analyzer
-
-A ==Finite Automaton (FA)== is the mathematical model used to recognize tokens.
-
-### Types of FA
-
-| Type | States | Transitions | Deterministic |
-|------|--------|-------------|---------------|
-| **NFA** (Non-deterministic) | One state per regex operation | ε-transitions allowed, multiple on same input | No |
-| **DFA** (Deterministic) | Subset of NFA states | Exactly one transition per (state, input) | Yes |
-
-### DFA for Identifier Recognition
-
-A valid identifier: starts with letter or underscore, followed by letters, digits, or underscore.
-
-**Pattern (Regex):** `[a-zA-Z_][a-zA-Z0-9_]*`
-
-```
-Transition Diagram:
-
-     letter|_          letter|digit|_
-  [0] ────────────► [1] ──────────────► [1]   (Accept State)
-                       ◄──────────────
-                       (self-loop)
-  
-  From state 0: If see letter or _, go to state 1
-  State 1 (accept): On letter/digit/_, stay in state 1
-                    On anything else → output IDENTIFIER token, retract
-```
-
-**DFA Transition Table:**
-
-| State | Letter/_ | Digit | Other | Token Emitted |
-|-------|-----------|-------|-------|---------------|
-| **0 (Start)** | → 1 | Error | Error | - |
-| **1 (Accept)** | → 1 | → 1 | Retract | IDENTIFIER |
-
-### DFA for Integer Recognition
-
-**Pattern:** `[0-9]+`
-
-```
-Transition Diagram:
-
-      digit              digit
-  [0] ──────────► [1] ──────────► [1]
-                    (accept state)
-  
-  State 0: digit → State 1
-  State 1: digit → State 1 (self-loop), else retract → emit INTEGER
-```
-
-### DFA for Floating-Point Number
-
-**Pattern:** `[0-9]+\.[0-9]*`
-
-```
-Transition Diagram:
-
-      digit       .        digit
-  [0] ──────► [1] ──────► [2] ──────► [2]
-                               ↑_______↑
-                              (self-loop)
-  
-  Accept state: 2 (and 1 for integer)
-```
-
-### Transition Diagram for Relational Operators
-
-```
-Operators: < <= <> > >= = ==
-
-From start:
-  '<' → State A
-       State A: '=' → State B (accept: <=)
-               '>' → State C (accept: <>)
-               other → retract, accept: <
-  
-  '>' → State D
-       State D: '=' → State E (accept: >=)
-               other → retract, accept: >
-  
-  '=' → State F
-       State F: '=' → State G (accept: ==)
-               other → retract, accept: =
-```
-
----
-
-## 3.4 Identifier Recognition Algorithm
-
-```
-Algorithm: scanIdentifier()
-Input: Current character ch
-Output: Token (IDENTIFIER or KEYWORD)
-
-1. If ch is letter or '_':
-   a. buffer = ""
-   b. While ch is letter, digit, or '_':
-      i. buffer += ch
-      ii. ch = nextChar()
-   c. retract()  // Put back last non-identifier char
-   d. If buffer is in keywords table:
-      Return (KEYWORD, buffer)
-   e. Else:
-      Insert buffer in symbol table (if not present)
-      Return (IDENTIFIER, buffer)
-2. Else: Error - not an identifier start
-```
-
-### Implementation (Pseudocode)
-
-```java
-String[] keywords = {"if", "else", "while", "for", "int", "float", "return"};
-
-Token scanIdentifier(char startChar) {
-    StringBuilder buffer = new StringBuilder();
-    char ch = startChar;
-    
-    while (Character.isLetterOrDigit(ch) || ch == '_') {
-        buffer.append(ch);
-        ch = nextChar();
-    }
-    retract();  // Put back non-identifier character
-    
-    String lexeme = buffer.toString();
-    
-    // Check if it's a keyword
-    for (String kw : keywords) {
-        if (lexeme.equals(kw)) {
-            return new Token(TokenType.KEYWORD, lexeme);
-        }
-    }
-    
-    // It's an identifier - add to symbol table
-    symbolTable.insert(lexeme);
-    return new Token(TokenType.IDENTIFIER, lexeme);
-}
-```
-
----
-
-## 3.5 Number Recognition
-
-### Integer Recognition
-
-```
-Algorithm: scanInteger()
-buffer = ""
-While ch is digit:
-    buffer += ch
-    ch = nextChar()
-retract()
-Return (INTEGER_LITERAL, buffer)
-```
-
-### Floating-Point Recognition
-
-```
-Algorithm: scanNumber()
-buffer = ""
-While ch is digit:       // Integer part
-    buffer += ch
-    ch = nextChar()
-
-If ch == '.':            // Decimal point
-    buffer += '.'
-    ch = nextChar()
-    While ch is digit:   // Fractional part
-        buffer += ch
-        ch = nextChar()
-    retract()
-    Return (FLOAT_LITERAL, buffer)
-Else:
-    retract()
-    Return (INTEGER_LITERAL, buffer)
-```
-
----
-
-## 3.6 Lexical Errors and Recovery
-
-### Types of Lexical Errors
-
-| Error Type | Example | Description |
-|------------|---------|-------------|
-| Illegal character | `@`, `` ` ``, `#` (in most languages) | Character not part of alphabet |
-| Unterminated string | `"hello` (no closing `"`) | EOF before string ends |
-| Invalid number | `3.14.15`, `0xGG` | Malformed numeric literal |
-| Illegal identifier | `2name` (starts with digit) | Wrong start character |
-
-### Error Recovery Strategies
-
-1. **Delete** the illegal character and continue scanning
-2. **Replace** illegal character with valid one
-3. **Insert** missing character (e.g., closing quote)
-4. **Panic mode**: skip characters until a valid start is found
-5. **Report error** with line/column number and continue
-
-```
-Example error messages:
-  Error: Line 5, Col 12: Illegal character '@'
-  Error: Line 8, Col 1: Unterminated string literal
-  Error: Line 12, Col 5: Invalid float literal '3.14.15'
-```
-
----
-
-## 3.7 Buffering for Efficiency
-
-Reading one character at a time is slow. Lexers use **two-buffer scheme**:
-
-```
-Buffer Pair Scheme:
-┌─────────────────────┬─────────────────────┐
-│    Buffer 1 (4KB)   │    Buffer 2 (4KB)   │
-│ E = M + C * 2 \n   │  if (x > 0) ...     │
-└─────────────────────┴─────────────────────┘
-   ↑ lexemeBegin       ↑ forward
-```
-
-- **lexemeBegin**: Start of current lexeme
-- **forward**: Current scan position
-- When forward reaches end of buffer 1, buffer 2 is loaded
-
-### Input Buffering Algorithm
-
-```
-function advance():
-    if forward == end_of_buffer1:
-        load buffer2
-        forward = start_of_buffer2
-    elif forward == end_of_buffer2:
-        load buffer1
-        forward = start_of_buffer1
-    else:
-        forward++
-    return source[forward]
-
-function retract():
-    forward--  // Go back one position
-```
-
----
-
-## Key Terms Summary
-
-| Term | Definition |
-|------|------------|
-| ==Lexer/Scanner== | First compiler phase - produces tokens from characters |
-| ==Token== | Category of a syntactic element (IDENTIFIER, KEYWORD) |
-| ==Lexeme== | Actual string matching a token pattern |
-| ==Pattern== | Rule (regex) describing what strings belong to a token |
-| ==DFA== | Deterministic Finite Automaton - exact one transition per state-input |
-| ==NFA== | Non-deterministic FA - multiple transitions possible |
-| ==Transition Diagram== | State machine diagram for token recognition |
-| ==retract()== | Put back the last read character |
-| ==Symbol Table== | Stores identifier info; lexer inserts new identifiers |
-| ==Lexical Error== | Illegal character or malformed token in source |
-
----
-
-## Practice Questions
-
-1. What is the role of a Lexical Analyzer in a compiler?
-2. Distinguish between a token, a lexeme, and a pattern. Give examples for each.
-3. Draw a transition diagram (DFA) for recognizing identifiers in Java.
-4. Draw a transition diagram for recognizing unsigned integers.
-5. Draw a transition diagram for recognizing relational operators (<, <=, >, >=, ==).
-6. What is the difference between a DFA and an NFA?
-7. Write the algorithm for recognizing an identifier (including keyword check).
-8. What types of errors can occur during lexical analysis? Give an example of each.
-9. What is the two-buffer scheme? Why is it used in lexical analysis?
-10. How does a lexer interact with the Symbol Table?
-
----
-
-## Navigation
-
-- [[Overview]] | [[Syllabus]]
-- ← Previous: [[Unit-2|Unit-2 - Introduction to Compiler]]
-- → Next: [[Unit-4|Unit-4 - Syntax Analysis]]
-- [[Important-Questions]] | [[Revision]] | [[Interview-Prep]]
-
----
-*CS-354-MJ-T Compiler Construction | Unit 3 | Semester VI*
+[[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Unit-2|Previous]] · [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Unit-4|Next]] · [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Revision|Revision]]

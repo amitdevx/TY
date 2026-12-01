@@ -1,290 +1,205 @@
 ---
-title: "Unit 5: Forms and Validation in Angular"
-subject: CS-352-MJ-T
-unit_number: 5
-status: completed
-completion_percentage: 100
-tags: [cs-352, angular, forms, validation, unit-5, semester-vi]
+title: "Angular Forms and Validation"
+subject: "Design Framework"
+subject_code: "CS-352-MJ-T"
+semester: VI
+unit: 5
+hours: 6
+type: unit-note
+tags: [semester-vi, angular, forms]
+content_status: in-progress
+study_status: not-started
 ---
 
-[[00-Dashboard/Home|Home]] | [[02-Semester-VI/Semester-VI-Dashboard|Semester VI]] | [[Overview]] | [[Syllabus]] | [[Unit-1]] | [[Unit-2]] | [[Unit-3]] | [[Unit-4]] | [[Unit-5]] | [[Important-Questions|Imp. Qs]] | [[Revision]] | [[Interview-Prep]]
+# Chapter 5 — Angular Forms and Validation
 
-# Unit 5: Forms and Validation in Angular
+## Chapter overview
 
-> [!important] Learning Objectives
-> - Understand the two approaches to forms in Angular.
-> - Implement Template-driven forms.
-> - Implement Reactive forms.
-> - Apply built-in and custom validators to form controls.
-> - Handle form submission and display validation errors.
+A form is not just a collection of inputs. It must keep displayed values and application state in sync, report invalid input at the right time, and prevent an invalid submission. This chapter teaches the syllabus's template-driven and reactive approaches using **Angular 22 standalone components** and TypeScript 6.0. An older NgModule project imports `FormsModule` or `ReactiveFormsModule` in an NgModule instead of a component; the form concepts remain the same. Angular 22 requires a compatible Node/TypeScript combination; see the version reference below.
 
----
+## Objectives and prerequisites
 
-## 1. Introduction to Angular Forms
+Revise components, property/event binding and TypeScript objects from Chapters 1–2. Afterward, trace form data flow, build both form styles, implement custom and dynamic validation, and explain each error message condition.
 
-Handling user input with forms is the cornerstone of many common applications. Applications use forms to log in users, update profiles, enter sensitive information, and perform many other data-entry tasks.
+## Official syllabus checklist
 
-Angular provides two different approaches to handling user input through forms:
-1. **Template-driven forms:** Rely on directives in the template to create and manipulate the underlying object model.
-2. **Reactive forms:** Provide direct, explicit access to the underlying form's object model in the component class.
+- [ ] 5.1 forms and 5.1.1 data flow
+- [ ] 5.2 template-driven forms; 5.2.1 controls; 5.2.2 built-in; 5.2.3 custom validation
+- [ ] 5.3 reactive forms; 5.3.1 FormGroup/FormControl; 5.3.2 dynamic forms
+- [ ] 5.4 handling input
+- [ ] 5.5 printed `ngModel` & `ngGroup`
+- [ ] 5.6 validating; 5.6.1 group; 5.6.2 specific errors; 5.6.3 messages
 
-### Comparison
+## 5.1 Introduction to Angular Forms
 
-| Feature | Template-Driven | Reactive |
-|---|---|---|
-| **Setup Module** | `FormsModule` | `ReactiveFormsModule` |
-| **Logic Location** | HTML Template | Component Class |
-| **Form Model Creation** | Implicit (created by Angular directives) | Explicit (created in TypeScript code) |
-| **Data Binding** | Two-way (`[(ngModel)]`) | Mostly synchronous (Observables) |
-| **Validation** | HTML5 attributes (`required`, `minlength`) | Custom Validator functions in class |
-| **Testing** | Difficult | Easier |
-| **Use Case** | Simple, basic forms | Complex, dynamic, scalable forms |
+A form collects values, associates them with named controls, tracks state (`valid`, `dirty`, `touched`) and submits only acceptable data. **Template-driven** forms declare much of this in HTML via `FormsModule`; **reactive** forms build an explicit model in TypeScript via `ReactiveFormsModule`. Choose based on complexity: a short static form can be template-driven, while dynamic arrays and complex cross-field rules are often easier with reactive forms. Both require server-side validation for untrusted submissions.
 
----
+### 5.1.1 Data flow in forms
 
-## 2. Template-Driven Forms
+For a text input, the DOM reports a user edit; Angular updates its control; validation recalculates; the component can read the value; a model update changes the displayed input. `[(ngModel)]` combines a property input (`[ngModel]`) and a change output (`(ngModelChange)`) in template-driven forms. Reactive forms instead bind `[formControl]` or `formControlName` to a TypeScript control. Neither approach means the database updates on every keystroke unless application code explicitly sends a request.
 
-In template-driven forms, you write most of the logic directly in the HTML template using Angular directives.
-
-### Step-by-Step Implementation
-
-**1. Import FormsModule:**
-In your `app.module.ts`:
-```typescript
-import { FormsModule } from '@angular/forms';
-
-@NgModule({
-  imports: [
-    FormsModule
-  ]
-})
+```mermaid
+flowchart LR
+  U[User input] --> C[Form control value] --> V[Validators and status] --> H[Submit handler]
+  M[Component model update] --> C --> D[Displayed input]
 ```
 
-**2. Create the Template:**
-Use `ngForm` and `ngModel` directives.
+## 5.2 Template driven forms
 
-```html
-<div class="container">
-  <h2>User Registration (Template-Driven)</h2>
-  
-  <!-- #userForm creates a local template variable referencing the ngForm directive -->
-  <form #userForm="ngForm" (ngSubmit)="onSubmit(userForm)">
-    
-    <div class="form-group">
-      <label>Name:</label>
-      <!-- ngModel tells Angular to create a FormControl for this input -->
-      <!-- name attribute is strictly required when using ngModel in a form -->
-      <input type="text" name="name" ngModel required #nameRef="ngModel">
-      
-      <!-- Validation Error Display -->
-      <div *ngIf="nameRef.invalid && (nameRef.dirty || nameRef.touched)" class="error">
-        Name is required.
-      </div>
-    </div>
+### 5.2.1 Form Controls
 
-    <div class="form-group">
-      <label>Email:</label>
-      <input type="email" name="email" ngModel required email #emailRef="ngModel">
-      <div *ngIf="emailRef.errors?.['required'] && emailRef.touched" class="error">
-        Email is required.
-      </div>
-      <div *ngIf="emailRef.errors?.['email'] && emailRef.touched" class="error">
-        Invalid email format.
-      </div>
-    </div>
+A control needs a `name` inside an `ngForm` so Angular can register it. Here is a complete standalone component for a small contact form; save as `contact-form.ts`, then render its selector from the app root. It uses `FormsModule`, not a standalone `ngModel` import:
 
-    <!-- Submit button disabled until form is fully valid -->
-    <button type="submit" [disabled]="userForm.invalid">Register</button>
-  </form>
-</div>
-```
-
-**3. Component Class:**
 ```typescript
-import { Component } from '@angular/core';
-import { NgForm } from '@angular/forms';
+import {Component} from '@angular/core';
+import {FormsModule, NgForm} from '@angular/forms';
 
 @Component({
-  selector: 'app-registration',
-  templateUrl: './registration.component.html'
+  selector: 'app-contact-form',
+  imports: [FormsModule],
+  template: `
+    <form #form="ngForm" (ngSubmit)="submit(form)">
+      <label for="name">Name</label>
+      <input id="name" name="name" [(ngModel)]="name"
+             required minlength="2" #nameControl="ngModel">
+      @if (nameControl.invalid && (nameControl.touched || form.submitted)) {
+        @if (nameControl.hasError('required')) {
+          <p role="alert">Enter a name.</p>
+        } @else if (nameControl.hasError('minlength')) {
+          <p role="alert">Use at least two characters.</p>
+        }
+      }
+      <button type="submit">Save</button>
+    </form>
+    <p>{{message}}</p>
+  `
 })
-export class RegistrationComponent {
-  
-  onSubmit(form: NgForm) {
-    console.log('Form Submitted!', form.value);
-    console.log('Is Form Valid?', form.valid);
-  }
-}
-```
+export class ContactForm {
+  name = '';
+  message = '';
 
----
-
-## 3. Reactive Forms
-
-Reactive forms provide a model-driven approach to handling form inputs whose values change over time. You create a tree of Angular form control objects in the component class and bind them to native form control elements in the component template.
-
-### Core Classes
-- `FormControl`: Tracks the value and validation status of an individual form control.
-- `FormGroup`: Tracks the same values and status for a collection of form controls.
-- `FormBuilder`: A helper class to easily generate controls and groups.
-
-### Step-by-Step Implementation
-
-**1. Import ReactiveFormsModule:**
-```typescript
-import { ReactiveFormsModule } from '@angular/forms';
-
-@NgModule({
-  imports: [
-    ReactiveFormsModule
-  ]
-})
-```
-
-**2. Component Class (Logic):**
-```typescript
-import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-
-@Component({
-  selector: 'app-login',
-  templateUrl: './login.component.html'
-})
-export class LoginComponent implements OnInit {
-  loginForm!: FormGroup;
-
-  // Inject FormBuilder
-  constructor(private fb: FormBuilder) {}
-
-  ngOnInit() {
-    // Define the form model explicitly
-    this.loginForm = this.fb.group({
-      username: ['', [Validators.required, Validators.minLength(4)]],
-      password: ['', [Validators.required]]
-    });
-  }
-
-  // Getter for easy access in template
-  get f() { return this.loginForm.controls; }
-
-  onSubmit() {
-    if (this.loginForm.valid) {
-      console.log('Login Data:', this.loginForm.value);
-    } else {
-      console.log('Form is invalid');
+  submit(form: NgForm): void {
+    if (form.invalid || !this.name.trim()) {
+      this.message = 'Correct the name before saving.';
+      return;
     }
+    this.message = 'Saved: ' + this.name.trim();
   }
 }
 ```
 
-**3. HTML Template:**
-Bind the HTML form to the `FormGroup` using `[formGroup]`, and bind inputs to `FormControl` using `formControlName`.
+Expected: blank or one-character input shows a specific error after touch/submit; `Asha` shows “Saved: Asha”. This is UI-only: it does not persist a record. The additional trim check rejects whitespace-only names, which `required` alone may not catch as intended.
 
-```html
-<div class="container">
-  <h2>Login (Reactive Form)</h2>
-  
-  <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
-    
-    <div class="form-group">
-      <label>Username:</label>
-      <input type="text" formControlName="username">
-      
-      <!-- Validation Display -->
-      <div *ngIf="f['username'].touched && f['username'].invalid" class="error">
-        <div *ngIf="f['username'].errors?.['required']">Username is required.</div>
-        <div *ngIf="f['username'].errors?.['minlength']">Minimum 4 characters required.</div>
-      </div>
-    </div>
+### 5.2.2 Built-in Validators
 
-    <div class="form-group">
-      <label>Password:</label>
-      <input type="password" formControlName="password">
-      
-      <div *ngIf="f['password'].touched && f['password'].invalid" class="error">
-        Password is required.
-      </div>
-    </div>
+HTML attributes `required`, `minlength`, `maxlength`, `pattern`, and `email` connect to Angular validation directives in template-driven forms. The control's `errors` map identifies which rule failed. `invalid` alone says only that some rule failed; use `hasError('required')` or `hasError('minlength')` for useful messages. Avoid showing errors before the user has interacted, except after submit.
 
-    <button type="submit" [disabled]="loginForm.invalid">Login</button>
-  </form>
-</div>
-```
+### 5.2.3 Custom Validation
 
----
+For a reusable template-driven custom rule, implement an Angular `Validator` directive, provide it through `NG_VALIDATORS`, and return a `ValidationErrors` object or `null`. Merely calling a method in `submit` can block submission, but it does not automatically add an Angular control error. A cross-field rule belongs at the group/form level. See the official validation guide for the directive registration pattern; no custom directive is claimed as executed here.
 
-## 4. Form Validation
+## 5.3 Reactive forms
 
-Validation ensures that user input is correct and complete. Angular provides built-in validators and allows you to create custom ones.
+### 5.3.1 FormGroup and FormControl
 
-### Form Control States
+`FormControl` represents one value/status; `FormGroup` names a fixed set of controls. A component creates them before the template binds to them. Unlike two-way `ngModel`, TypeScript code explicitly calls `setValue` or `patchValue` to update the model. `setValue` requires the full group shape; `patchValue` can change a subset.
 
-Angular automatically applies CSS classes to form controls based on their state:
-- `ng-untouched` / `ng-touched` (Has the user visited the field?)
-- `ng-pristine` / `ng-dirty` (Has the user modified the value?)
-- `ng-valid` / `ng-invalid` (Does it pass validation?)
+### 5.3.2 Dynamic Forms
 
-### Built-in Validators
-Provided by the `Validators` class (for Reactive forms) or as HTML attributes (for Template-driven forms):
-- `required`
-- `minlength` / `maxlength`
-- `min` / `max`
-- `email`
-- `pattern` (Regex validation)
-
-### Custom Validators
-
-You can create custom validation logic. A validator is a simple function that takes a `AbstractControl` and returns an error object if validation fails, or `null` if it passes.
-
-**Example: Password Match Validator (Reactive Form)**
+A form whose number of course preferences changes at runtime needs an array of controls. `FormArray` supports insertion/removal and aggregates child validity. This complete standalone component keeps one required preference and lets the user add more:
 
 ```typescript
-import { AbstractControl, ValidationErrors } from '@angular/forms';
+import {Component} from '@angular/core';
+import {FormArray, FormControl, ReactiveFormsModule, Validators} from '@angular/forms';
 
-export function MustMatch(controlName: string, matchingControlName: string) {
-    return (formGroup: AbstractControl): ValidationErrors | null => {
-        const control = formGroup.get(controlName);
-        const matchingControl = formGroup.get(matchingControlName);
-
-        if (!control || !matchingControl) {
-          return null;
+@Component({
+  selector: 'app-preferences',
+  imports: [ReactiveFormsModule],
+  template: `
+    <form (ngSubmit)="save()">
+      <div [formArray]="courses">
+        @for (control of courses.controls; track control; let i = $index) {
+          <label [for]="'course-' + i">Course {{i + 1}}</label>
+          <input [id]="'course-' + i" [formControlName]="i">
+          @if (control.hasError('required') && (control.touched || submitted)) {
+            <p role="alert">Enter course {{i + 1}}.</p>
+          }
+          <button type="button" (click)="remove(i)"
+                  [disabled]="courses.length === 1">Remove</button>
         }
+      </div>
+      <button type="button" (click)="add()">Add course</button>
+      <button type="submit">Save</button>
+    </form>
+    <p>{{message}}</p>
+  `
+})
+export class Preferences {
+  courses = new FormArray<FormControl<string>>([
+    new FormControl('', {nonNullable: true, validators: [Validators.required]})
+  ]);
+  submitted = false;
+  message = '';
 
-        // return if another validator has already found an error
-        if (matchingControl.errors && !matchingControl.errors['mustMatch']) {
-            return null;
-        }
-
-        // set error on matchingControl if validation fails
-        if (control.value !== matchingControl.value) {
-            matchingControl.setErrors({ mustMatch: true });
-            return { mustMatch: true };
-        } else {
-            matchingControl.setErrors(null);
-            return null;
-        }
-    };
+  add(): void {
+    this.courses.push(new FormControl('', {
+      nonNullable: true, validators: [Validators.required]
+    }));
+  }
+  remove(index: number): void {
+    if (this.courses.length > 1) this.courses.removeAt(index);
+  }
+  save(): void {
+    this.submitted = true;
+    this.courses.markAllAsTouched();
+    if (this.courses.invalid ||
+        this.courses.value.some(value => !value?.trim())) {
+      this.message = 'Fill every course before saving.';
+      return;
+    }
+    this.message = 'Saved: ' + this.courses.value.join(', ');
+  }
 }
 ```
 
-Usage in FormBuilder:
-```typescript
-this.registerForm = this.fb.group({
-    password: ['', Validators.required],
-    confirmPassword: ['', Validators.required]
-}, {
-    validators: MustMatch('password', 'confirmPassword')
-});
+Press Add twice to get three controls; remove the second to retain two. Empty or whitespace-only values cannot be submitted. Expected output for “Java” and “Angular” is “Saved: Java, Angular”. This code is reviewed, **not executed**; it also only updates a message, not a database. For a dynamic form with field metadata and different control types, create controls from that metadata rather than hard-code a FormArray of strings.
+
+## 5.4 Handling input fields with forms
+
+Associate a visible `label` with each input's `id`. Use an appropriate HTML input type and read typed values through the form model. In both styles, validation is not sanitization and does not grant authorization. Trim and normalize where the domain requires it, and let the server enforce the same business rules. Disable or guard repeated submissions while an asynchronous save is in flight; this chapter's local demos complete synchronously.
+
+## 5.5 Use of `ngModel` & `ngGroup` (PDF wording)
+
+The syllabus prints **`ngGroup`**, but Angular's documented directive is **`ngModelGroup`**. Do not write `ngGroup` in a modern Angular template as though it were a supported grouping directive. Inside an `ngForm`:
+
+```html
+<div ngModelGroup="address" #address="ngModelGroup">
+  <input name="city" ngModel required>
+  <input name="pin" ngModel required>
+</div>
+<p *ngIf="address.invalid && address.touched">Complete the address.</p>
 ```
 
----
+This fragment uses traditional `*ngIf` (and therefore needs `NgIf`/CommonModule available) and shows the group concept; it is not a standalone complete component. The form value has nested shape `{address: {city: ..., pin: ...}}`. Modern templates may use `@if` instead. `ngModelGroup` groups template-driven controls; reactive `FormGroup` is a different model.
 
-> [!tip] Revision Summary
-> - Use **Template-Driven Forms** for simple scenarios (login, basic contact form). Rely on `ngModel`.
-> - Use **Reactive Forms** for complex, dynamic scenarios, or when you need strict testing. Build the model in TS using `FormBuilder`.
-> - Use the `[disabled]` property to prevent submission of invalid forms.
-> - Display error messages using `*ngIf` by checking `control.invalid` and `control.touched`.
+## 5.6 Angular Validating
 
----
+### 5.6.1 Validating forms with `ngModel` & `ngGroup` (PDF wording)
 
-[[02-Semester-VI/CS-352-MJ-T-Design-Framework/Unit-4|Previous: Unit 4]] | [[02-Semester-VI/CS-352-MJ-T-Design-Framework/Important-Questions|Important Questions]]
+Read `NgForm.valid` for the whole form, `NgModel.valid` for a control, or `NgModelGroup.valid` for a group. The printed `ngGroup` in this label corresponds to `ngModelGroup` in Angular. A group may be invalid because one child is invalid; to explain the problem, inspect child errors.
+
+### 5.6.2 Validating specific validation error
+
+A validator returns `null` for valid input or an error map such as `{required: true}`. `hasError('required')` checks one failure, while `errors?.['minlength']` can supply details for a length message. For cross-field validation, place the validator on the group and display its group-level error near both fields.
+
+### 5.6.3 Output error messages
+
+A useful message says what to change (“Use at least two characters”), appears near the relevant field after touch or submit, and remains visible until corrected. Avoid a transient toast for a form error. The code examples show `role="alert"` so assistive technology can announce errors; complex forms should also manage focus appropriately.
+
+## Practice and mastery
+
+Explain the diagram's two directions of data flow. Add an email field to the template-driven example with a specific invalid-email message. Add a maximum of three courses to the reactive example and explain where the rule is checked. Draw the nested value of `ngModelGroup="address"`. You have mastered the chapter when you can choose a form style and predict value/status changes after add, remove, touch and submit.
+
+## References and navigation
+
+[Angular version compatibility](https://angular.dev/reference/versions) · [Template-driven forms](https://angular.dev/guide/forms/template-driven-forms) · [Reactive forms](https://angular.dev/guide/forms/reactive-forms) · [Validation](https://angular.dev/guide/forms/form-validation) · [NgModelGroup](https://angular.dev/api/forms/NgModelGroup). [[02-Semester-VI/CS-352-MJ-T-Design-Framework/Unit-4|Previous]] · [[02-Semester-VI/CS-352-MJ-T-Design-Framework/Syllabus|Official syllabus]] · [[08-Resources/Design-Framework-Previous-Forms-Notes-Supplementary|Earlier notes (unreviewed)]]

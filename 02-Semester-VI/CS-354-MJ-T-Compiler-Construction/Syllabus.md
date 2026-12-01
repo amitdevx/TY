@@ -1,190 +1,164 @@
 ---
-title: "CS-354 Compiler Construction - Complete Syllabus"
+title: "Compiler Construction — official syllabus"
+subject: "Compiler Construction"
 subject_code: "CS-354-MJ-T"
-course_type: "Major"
-semester: "VI"
+semester: VI
 credits: 2
-teaching_hours: "2 Hours/Week"
-exam_marks: "IE: 15 | EE: 35 | Total: 50"
-tags:
-  - cs-354
-  - compiler-construction
-  - semester-vi
-  - syllabus
-  - compiler
-aliases:
-  - "Compiler Syllabus"
-  - "CS354 Syllabus"
-status: "not-started"
+hours: 30
+type: syllabus
+content_status: syllabus-checked
+study_status: not-started
+tags: [semester-vi, compiler-construction, syllabus]
 ---
 
-[[00-Dashboard/Home|Home]] | [[02-Semester-VI/Semester-VI-Dashboard|Semester VI]] | [[Overview]] | [[Syllabus]] | [[Unit-1]] | [[Unit-2]] | [[Unit-3]] | [[Unit-4]] | [[Unit-5]] | [[Important-Questions|Imp. Qs]] | [[Revision]] | [[Interview-Prep]]
+# CS-354-MJ-T — Compiler Construction syllabus
 
+Source: SPPU, *T.Y.B.Sc. (Computer Science)_02072026.pdf*, PDF pp. 58–61. Major core, 2 theory hours/week, 2 credits, 15 internal + 35 university marks. Chapter hours: **6 + 4 + 5 + 12 + 3 = 30**. The source prints `CS- 354-MJ-T` with an extra space; the course scheme uses `CS-354-MJ-T`.
 
-# CS-354 Compiler Construction - Complete Syllabus
+## Official course outcomes
 
-> [!info] Course Information
-> **Semester:** VI | **Credits:** 2 | **IE:** 15 | **EE:** 35
-> **Teaching:** 2 Hours/Week | **Total:** ~30 Hours
+- CO1: Describe compiler phases and structure.
+- CO2: Build lexical analyzers using finite automata and regular expressions.
+- CO3: Build parsers with context-free grammars and LL/LR methods.
+- CO4: Design straightforward target code generators and understand runtime environments.
+- CO5: Use code optimization strategies.
+- CO6: Use CFGs to parse programming languages.
 
-## Prerequisites
-- Familiarity with **Finite Automata (FA)**, **Regular Expressions (RE)**, and **Context-Free Grammars (CFG)** (from CS-304 TCS)
-- Knowledge of stacks, trees, graphs, symbol tables, and basic complexity
-- Basic understanding of machine coding and instruction sets
+## Chapter 1 — Context-Free Grammars and Languages (6 hours, PDF pp. 58–59)
 
-## Course Objectives
-- Understand lexical analysis, syntax analysis, and semantic analysis
-- Describe the basic ideas and stages involved in compiler design
-- Examine the runtime environment and intermediary code creation
-- Recognize symbol table management and error handling
-- Learn to build and implement compiler components
+- [ ] **1.1** Context-Free Grammar (CFG)
+  - [ ] **1.1.1** Basics of CFG
+  - [ ] **1.1.2** Parse Tree
+  - [ ] **1.1.3** Left-most Derivation (LMD) — definition and example
+  - [ ] **1.1.4** Right-most Derivation (RMD) — definition and example
+  - [ ] **1.1.5** Examples of CFG for simple expressions or statements
+- [ ] **1.2** Ambiguous Grammar
+  - [ ] **1.2.1** Definition/concept of ambiguity
+  - [ ] **1.2.2** Examples of ambiguous grammar
+  - [ ] **1.2.3** Effect of ambiguity on parsing
+  - [ ] **1.2.4** Resolving ambiguity (briefly: precedence and associativity)
 
-## Course Outcomes (COs)
+[[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Unit-1|Teaching note]].
 
-| CO | Description |
-|----|-------------|
-| CO1 | Describe compiler phases and structure |
-| CO2 | Build lexical analyzers using FA and RE |
-| CO3 | Build parsers with CFG and parsing methods (LL, LR) |
-| CO4 | Evaluate and design target code generators, understand runtime environments |
-| CO5 | Utilize code optimization strategies |
-| CO6 | Use CFGs to parse programming languages |
+## Chapter 2 — Introduction to Compiler (4 hours, PDF p. 59)
 
-## Chapter-wise Syllabus
+- [ ] **2.1** Definition of Compiler
+- [ ] **2.2** Structure of Compiler
+  - [ ] **2.2.1** Front End
+  - [ ] **2.2.2** Back End
+- [ ] **2.3** Phases of Compiler
+  - [ ] **2.3.1** Lexical Analysis
+  - [ ] **2.3.2** Syntax Analysis
+  - [ ] **2.3.3** Semantic Analysis (idea only)
+  - [ ] **2.3.4** Intermediate Code Generation (idea)
+  - [ ] **2.3.5** Code Optimization (idea)
+  - [ ] **2.3.6** Code Generation (idea)
+- [ ] **2.4** Types of Compiler (One-pass, Multi-pass, Cross Compiler)
+  - [ ] **2.4.1** Definition
+  - [ ] **2.4.2** Advantages/disadvantages/features
+  - [ ] **2.4.3** Examples
 
-### Chapter 1: Context-Free Grammars and Languages *(6 Hours)*
-→ [[Unit-1|Unit 1 Notes]]
+[[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Unit-2|Teaching note]].
 
-| Section | Topics |
-|---------|--------|
-| 1.1 | Context-Free Grammar (CFG) basics, Parse Tree, LMD, RMD, Examples |
-| 1.2 | Ambiguous Grammar: Definition, Examples, Effect on Parsing, Resolving Ambiguity (precedence & associativity) |
+## Chapter 3 — Lexical Analysis(Scanner) (5 hours, PDF p. 59)
 
-> [!note] Connection to CS-304
-> This chapter directly builds on [[01-Semester-V/CS-304-MJ-T-Theory-of-Computer-Science/Unit-3|CS-304 Unit 3 (CFG)]] learned in Semester V
+- [ ] **3.1** Role of Lexical Analyzer
+- [ ] **3.2** Tokens, Lexemes and Patterns
+  - [ ] **3.2.1** Definitions and example
+- [ ] **3.3** Finite Automata as Lexical Analyzer
+  - [ ] **3.3.1** Role of FA in token recognition
+  - [ ] **3.3.2** FA structure and working
+  - [ ] **3.3.3** Identifier and number recognition using FA
+  - [ ] **3.3.4** Lexical error detection
+  - [ ] **3.3.5** Advantages of FA in lexical analysis
 
-### Chapter 2: Introduction to Compiler *(4 Hours)*
-→ [[Unit-2|Unit 2 Notes]]
+[[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Unit-3|Teaching note]].
 
-| Section | Topics |
-|---------|--------|
-| 2.1 | Definition of Compiler |
-| 2.2 | Structure: Front End & Back End |
-| 2.3 | **Phases of Compiler**: Lexical Analysis → Syntax Analysis → Semantic Analysis → Intermediate Code Gen → Optimization → Code Gen |
-| 2.4 | **Types**: One-pass, Multi-pass, Cross Compiler (definition, advantages, examples) |
+## Chapter 4 — Syntax Analysis (Parser) (12 hours, PDF pp. 59–61)
 
-```mermaid
-graph TD
-    A[Source Code] --> B[Lexical Analyzer]
-    B --> C[Syntax Analyzer]
-    C --> D[Semantic Analyzer]
-    D --> E[Intermediate Code]
-    E --> F[Code Optimizer]
-    F --> G[Code Generator]
-    G --> H[Target Code]
-```
+- [ ] **4.1** Introduction to Parser
+  - [ ] **4.1.1** Definition of Parser
+  - [ ] **4.1.2** Types of Parsers
+    - [ ] **4.1.2.1** Top-Down Parsers
+    - [ ] **4.1.2.2** Bottom-Up Parsers
+- [ ] **4.2** Top-Down Parsers
+  - [ ] **4.2.1** Backtracking: method and problems
+  - [ ] **4.2.2** Drawbacks of top-down parsing with backtracking
+  - [ ] **4.2.3** Left Recursion
+    - [ ] **4.2.3.1** Direct Left Recursion
+    - [ ] **4.2.3.2** Indirect Left Recursion
+    - [ ] **4.2.3.3** Examples
+  - [ ] **4.2.4** Left Factoring
+    - [ ] **4.2.4.1** Need for Left Factoring
+    - [ ] **4.2.4.2** Examples
+- [ ] **4.3** Recursive Descent Parsing
+  - [ ] **4.3.1** Definition
+  - [ ] **4.3.2** Implementation using recursive procedures
+  - [ ] **4.3.3** Examples
+- [ ] **4.4** FIRST and FOLLOW
+  - [ ] **4.4.1** Definition of FIRST set
+  - [ ] **4.4.2** Definition of FOLLOW set
+  - [ ] **4.4.3** Rules to find FIRST and FOLLOW
+  - [ ] **4.4.4** Examples
+- [ ] **4.5** Predictive Parser (LL(1) Parser)
+  - [ ] **4.5.1** Definition
+  - [ ] **4.5.2** Model
+  - [ ] **4.5.3** Implementation
+  - [ ] **4.5.4** Examples
+- [ ] **4.6** Bottom-Up Parsers
+  - [ ] **4.6.1** Definition
+  - [ ] **4.6.2** Examples of bottom-up parser implementation
+  - [ ] **4.6.3** Types of Bottom-Up Parsers
+    - [ ] **4.6.3.1** Shift-Reduce Parsing
+    - [ ] **4.6.3.2** LR Parsers (SLR, CLR, LALR)
+    - [ ] **4.6.3.3** Operator Precedence Parsing
+- [ ] **4.7** Shift-Reduce Parsing
+  - [ ] **4.7.1** Stack implementation
+  - [ ] **4.7.2** Operations
+    - [ ] **4.7.2.1** Shift
+    - [ ] **4.7.2.2** Reduce
+    - [ ] **4.7.2.3** Accept
+    - [ ] **4.7.2.4** Error
+  - [ ] **4.7.3** Examples
+- [ ] **4.8** LR Parsers
+  - [ ] **4.8.1** Components: stack, input buffer, ACTION and GOTO tables
+  - [ ] **4.8.2** Types of LR Parsers
+    - [ ] **4.8.2.1** SLR(1)
+    - [ ] **4.8.2.2** Canonical LR (CLR)
+    - [ ] **4.8.2.3** LALR
+  - [ ] **4.8.3** Differentiation between LR parsers, examples
+- [ ] **4.9** Operator Precedence Parser
+  - [ ] **4.9.1** Definition
+  - [ ] **4.9.2** Operator precedence and associativity and example
 
-### Chapter 3: Lexical Analysis *(5 Hours)*
-→ [[Unit-3|Unit 3 Notes]]
+[[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Unit-4|Teaching note]].
 
-| Section | Topics |
-|---------|--------|
-| 3.1 | Role of Lexical Analyzer |
-| 3.2 | Tokens, Lexemes & Patterns: Definitions + Examples |
-| 3.3 | Finite Automata as Lexical Analyzer |
-| 3.3.1 | Role of FA in token recognition |
-| 3.3.2 | FA Structure and Working |
-| 3.3.3 | Identifier and Number Recognition using FA |
-| 3.3.4 | Lexical Error Detection |
-| 3.3.5 | Advantages of FA in Lexical Analysis |
+## Chapter 5 — Code Generation and Optimization (3 hours, PDF p. 61)
 
-### Chapter 4: Syntax Analysis (Parser) *(12 Hours)*  MOST IMPORTANT
-→ [[Unit-4|Unit 4 Notes]]
+- [ ] **5.1** Compilation of expression
+- [ ] **5.2** Concepts of operand descriptors and register descriptors with example
+- [ ] **5.3** Intermediate code for expressions
+  - [ ] **5.3.1** Postfix notations
+  - [ ] **5.3.2** Triples
+  - [ ] **5.3.3** Quadruples
+  - [ ] **5.3.4** Expression trees
+- [ ] **5.4** Code Optimization
+  - [ ] **5.4.1** Optimizing transformations
+  - [ ] **5.4.2** Compile time evaluation
+  - [ ] **5.4.3** Elimination of common sub expressions
+  - [ ] **5.4.4** Dead code elimination
+  - [ ] **5.4.5** Frequency reduction
+  - [ ] **5.4.6** Strength reduction
 
-> [!warning] Heavy Weightage
-> Chapter 4 carries **12 hours** - the LARGEST chapter. Expect multiple exam questions.
+[[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Unit-5|Teaching note]]. Basic blocks, flow graphs, DAGs and register allocation depth beyond the listed descriptors are supplementary.
 
-#### 4.1 Introduction to Parser
-- Definition, Types (Top-Down, Bottom-Up)
+## Official reference books (PDF p. 61)
 
-#### 4.2 Top-Down Parsers
-- Backtracking: Method & Problems
-- Drawbacks of Top-Down Parsing
-- **Left Recursion**: Direct & Indirect, Examples
-- **Left Factoring**: Need, Examples
+1. Alfred V. Aho, Ravi Sethi and Jeffrey D. Ullman, *Compilers: Principles, Techniques, and Tools*.
+2. Andrew Appel and Jens Palsberg, *Modern Compiler Implementation*.
+3. Steven S. Muchnick, *Advanced Compiler Design and Implementation*.
+4. Alfred V. Aho and Jeffrey D. Ullman, *Principles of Compiler Design*, Narosa Publication House.
 
-#### 4.3 Recursive Descent Parsing
-- Definition, Implementation via recursive procedures, Examples
+## Navigation
 
-#### 4.4 FIRST & FOLLOW 
-- Definition of FIRST Set, Rules, Examples
-- Definition of FOLLOW Set, Rules, Examples
-
-#### 4.5 Predictive Parser - LL(1) Parser
-- Definition, Model, Implementation, Examples
-
-#### 4.6 Bottom-Up Parsers
-- Definition, Examples of implementation
-- Types: Shift-Reduce, LR, Operator Precedence
-
-#### 4.7 Shift-Reduce Parsing
-- Stack implementation
-- Operations: Shift, Reduce, Accept, Error
-- Examples
-
-#### 4.8 LR Parsers
-- Components: Stack, Input Buffer, ACTION Table, GOTO Table
-- Types: **SLR(1)**, **Canonical LR (CLR)**, **LALR**
-- Differentiation & Examples
-
-#### 4.9 Operator Precedence Parser
-- Definition, Operator precedence & associativity
-
-### Chapter 5: Code Generation and Optimization *(3 Hours)*
-→ [[Unit-5|Unit 5 Notes]]
-
-| Section | Topics |
-|---------|--------|
-| 5.1 | Compilation of expressions |
-| 5.2 | Operand and Register descriptors |
-| 5.3 | Intermediate code: **Postfix**, **Triples**, **Quadruples**, **Expression trees** |
-| 5.4 | Code Optimization techniques: compile-time eval, common sub-expression elimination, dead code elimination, frequency reduction, strength reduction |
-
-## Reference Books
-
-| # | Book | Author |
-|---|------|--------|
-| R1 | Compilers: Principles, Techniques, and Tools (**Dragon Book**) | Aho, Sethi, Ullman |
-| R2 | Modern Compiler Implementation | Andrew Appel, Jens Palsberg |
-| R3 | Advanced Compiler Design and Implementation | Steven S. Muchnick |
-| R4 | Principles of Compiler Design | Aho, Ullman (Narosa) |
-
-## Most Important Topics for Exam
-
-> [!warning] Definitely Coming in Exam
-> 1. **FIRST & FOLLOW** set computation (always numerical)
-> 2. **LL(1) parsing table** construction
-> 3. **Left recursion elimination** examples
-> 4. **Left factoring** examples
-> 5. **SLR vs CLR vs LALR** differences
-> 6. **Shift-Reduce** parsing trace
-> 7. **Intermediate code** (Triples/Quadruples from expression)
-> 8. **Compiler phases** diagram and description
-
-## Quick Navigation
-
-| File | Purpose |
-|------|---------|
-| [[Overview|Overview.md]] | Subject overview |
-| [[Unit-1|Unit 1: CFG & Languages]] | Parse trees, LMD, RMD, Ambiguity |
-| [[Unit-2|Unit 2: Introduction to Compiler]] | Phases, structure, types |
-| [[Unit-3|Unit 3: Lexical Analysis]] | Tokens, lexemes, FA-based lexer |
-| [[Unit-4|Unit 4: Syntax Analysis]] | Parsers - MOST IMPORTANT UNIT |
-| [[Unit-5|Unit 5: Code Generation & Optimization]] | Intermediate code, optimization |
-| [[Important-Questions|Important Questions]] | Exam Q&A |
-| [[Revision|Revision Notes]] | Quick revision |
-| [[Interview-Prep|Interview Prep]] | Compiler interview questions |
-| [[Home| Dashboard]] | Main vault dashboard |
-
----
-*← [[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Syllabus|CS-353 Web II]] | [[Home| Dashboard]] | [[02-Semester-VI/CS-357-MJ-T-Android-Programming/Syllabus|CS-357 Android →]]*
+[[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Overview|Overview]] · [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Revision|Revision]] · [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Important-Questions|Practice questions]] · [[11-Tracking/Semester-VI-Coverage-Matrix|Coverage audit]]

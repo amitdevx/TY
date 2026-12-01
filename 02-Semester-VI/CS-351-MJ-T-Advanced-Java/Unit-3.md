@@ -1,430 +1,185 @@
 ---
-title: "Advanced Java - Unit 3: JDBC"
-subject: "CS-351-MJ-T"
-unit: 3
+title: "Database Programming"
+subject: "Advanced Java"
+subject_code: "CS-351-MJ-T"
 semester: VI
-type: unit-note
-tags:
-  - advanced-java
-  - jdbc
-  - database
-  - sql
-  - java
-  - semester-vi
-aliases:
-  - "AJ Unit 3"
-  - "JDBC"
-created: 2026-06-16
-updated: 2026-06-16
+unit: 3
 hours: 6
+type: unit-note
+tags: [semester-vi, advanced-java, jdbc]
+content_status: in-progress
+study_status: not-started
 ---
 
-[[00-Dashboard/Home|Home]] | [[02-Semester-VI/Semester-VI-Dashboard|Semester VI]] | [[Overview]] | [[Syllabus]] | [[Unit-1]] | [[Unit-2]] | [[Unit-3]] | [[Unit-4]] | [[Unit-5]] | [[Important-Questions|Imp. Qs]] | [[Revision]] | [[Interview-Prep]]
+# Chapter 3 — Database Programming
 
+## Chapter overview
 
-# Unit 3 - JDBC (Java Database Connectivity)
+Java collections disappear when the process ends. A database stores structured records and lets several applications query them. **JDBC** is Java's standard API for sending SQL through a database driver and reading results. This chapter follows the official 3.1–3.5 and uses Java 17-compatible code with PostgreSQL and pgJDBC 42.7.15 for concrete examples. Transactions and pooling are useful supplementary topics preserved in [[08-Resources/Advanced-Java-Previous-JDBC-Notes-Supplementary|the old note]], whose code has not been reverified.
 
-> [!note] Unit Overview
-> JDBC is the standard Java API for interacting with relational databases. This unit covers the complete JDBC workflow from driver loading to transaction management and connection pooling.
+## Prerequisites, objectives and official checklist
 
-## Learning Objectives
+Revise SQL `CREATE TABLE`, `SELECT`, `WHERE`, primary keys, Java exceptions and try-with-resources. You should be able to trace app → JDBC API → driver → database, bind values safely, distinguish query/update methods, move a ResultSet cursor and explain driver-dependent updatability.
 
-- [ ] Describe JDBC architecture with all components
-- [ ] Connect Java to a database using `DriverManager`
-- [ ] Use `Statement`, `PreparedStatement`, and `CallableStatement`
-- [ ] Navigate `ResultSet` to process query results
-- [ ] Manage transactions with commit and rollback
-- [ ] Explain connection pooling concepts
+- [ ] 3.1 Introduction to Java Database Connectivity
+- [ ] 3.2 The design of JDBC
+- [ ] 3.3 Types of drivers
+- [ ] 3.4 Executing SQL statements and query execution
+- [ ] 3.5 Scrollable and updatable ResultSet
 
----
+## 3.1 Introduction to Java Database Connectivity
 
-## 3.1 JDBC Architecture
+Suppose a Java program needs a student's marks. Constructing SQL as `"... WHERE name='" + input + "'"` mixes data with SQL syntax and can change the query if input contains quotes. JDBC offers `PreparedStatement` placeholders: the program supplies SQL and bound values separately. It also supplies Connection, Statement and ResultSet interfaces so the same Java program shape works with different relational systems, although SQL dialect and driver features still differ.
+
+JDBC is an **API**, not a database and not an ORM. It does not automatically map every row into a Student object. The driver translates JDBC calls into the database protocol.
+
+## 3.2 The design of JDBC
 
 ```mermaid
-graph LR
-  APP[Java Application] --> JDBCAPI[JDBC API -<br/>java.sql.*]
-  JDBCAPI --> DM[DriverManager]
-  DM --> D1[Type 1: JDBC-ODBC<br/>Bridge]
-  DM --> D2[Type 2: Native API<br/>Driver]
-  DM --> D3[Type 3: Network Protocol<br/>Driver]
-  DM --> D4[Type 4: Thin<br/>Driver ]
-  D4 --> DB[(Database Server<br/>MySQL/Oracle/PostgreSQL)]
+flowchart LR
+  A[Java application] --> B[java.sql API]
+  B --> C[JDBC driver]
+  C --> D[(PostgreSQL)]
+  D --> C --> B --> A
 ```
 
-### JDBC Components
+`DriverManager.getConnection` obtains a Connection using a JDBC URL and credentials. A Connection creates a PreparedStatement. `executeQuery` returns a ResultSet; `executeUpdate` returns an affected-row count for INSERT/UPDATE/DELETE. SQLException reports database/driver failures. `DataSource` is another standard way to obtain connections, often used with a pool.
 
-| Component | Package | Role |
-|-----------|---------|------|
-| `DriverManager` | `java.sql` | Loads drivers, creates connections |
-| `Connection` | `java.sql` | Represents DB connection |
-| `Statement` | `java.sql` | Executes static SQL |
-| `PreparedStatement` | `java.sql` | Executes parameterized SQL |
-| `CallableStatement` | `java.sql` | Executes stored procedures |
-| `ResultSet` | `java.sql` | Holds query results |
-| `SQLException` | `java.sql` | DB errors |
+The driver JAR must be on the runtime classpath. Modern pgJDBC registers via Java's service provider mechanism; `Class.forName("org.postgresql.Driver")` is normally unnecessary. Close ResultSet, Statement and Connection in reverse ownership order using try-with-resources. A ResultSet cursor starts *before* the first row; `next()` moves it onto a row.
 
----
+## 3.3 Types of drivers
 
-## 3.2 JDBC Driver Types
+| Type | Translation path | Teaching context |
+|---|---|---|
+| 1 | JDBC → ODBC bridge → database | Historical; built-in bridge removed from modern JDKs |
+| 2 | JDBC → native client library → database | Requires platform-specific native code |
+| 3 | JDBC → middleware protocol → database | Needs a middleware server |
+| 4 | JDBC → database protocol directly | pgJDBC is a Type 4 pure-Java driver |
 
-| Type | Name | Description | Use Case |
-|------|------|-------------|----------|
-| **Type 1** | JDBC-ODBC Bridge | Translates JDBC to ODBC | Legacy - deprecated |
-| **Type 2** | Native API | Uses native DB client library | Performance critical |
-| **Type 3** | Network Protocol | Middleware server translates | Three-tier architecture |
-| **Type 4** | Thin Driver | Pure Java, direct TCP to DB | **Most common today**  |
+Driver type describes the connection architecture, not whether SQL is parameterized or secure. A Type 4 driver can still execute unsafe concatenated SQL if application code creates it.
 
----
+## 3.4 Executing SQL statements, query execution
 
-## 3.3 Establishing Connection
+Create a *disposable* PostgreSQL database and a restricted user for the exercise. Run this setup SQL with a database administration tool; do not run it against important data:
 
-### Step-by-Step JDBC Workflow
+```sql
+CREATE TABLE students (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  marks INTEGER NOT NULL CHECK (marks BETWEEN 0 AND 100)
+);
+INSERT INTO students (id, name, marks)
+VALUES (1, 'Asha', 91), (2, 'Bela', 73), (3, 'Chinmay', 82);
+```
+
+Download pgJDBC **42.7.15** from its official download page or declare `org.postgresql:postgresql:42.7.15` in a Maven project. Set `DB_URL` (e.g. `jdbc:postgresql://localhost:5432/college`), `DB_USER`, and `DB_PASSWORD` as environment variables. Do not put credentials in this vault or in source. Save the following as `JdbcStudents.java`:
 
 ```java
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 
-public class JDBCExample {
-    // Connection URL format: jdbc:<driver>://<host>:<port>/<database>
-    private static final String URL = "jdbc:mysql://localhost:3306/school_db";
-    private static final String USER = "root";
-    private static final String PASS = "password";
-    
+public class JdbcStudents {
     public static void main(String[] args) {
-        // Step 1: Load driver (automatic from JDBC 4.0+)
-        // Class.forName("com.mysql.cj.jdbc.Driver");
-        
-        // Step 2: Create Connection
-        try (Connection conn = DriverManager.getConnection(URL, USER, PASS)) {
-            
-            System.out.println("Connected to database!");
-            System.out.println("Catalog: " + conn.getCatalog());
-            
-            // Step 3: Create Statement
-            Statement stmt = conn.createStatement();
-            
-            // Step 4: Execute Query
-            ResultSet rs = stmt.executeQuery("SELECT * FROM students");
-            
-            // Step 5: Process ResultSet
-            while (rs.next()) {
-                int id = rs.getInt("student_id");
-                String name = rs.getString("name");
-                double marks = rs.getDouble("marks");
-                System.out.printf("ID: %d | Name: %s | Marks: %.1f%n", id, name, marks);
+        String url = System.getenv("DB_URL");
+        String user = System.getenv("DB_USER");
+        String password = System.getenv("DB_PASSWORD");
+        if (url == null || user == null || password == null) {
+            System.err.println("Set DB_URL, DB_USER and DB_PASSWORD");
+            return;
+        }
+        if (args.length != 1) {
+            System.err.println("Usage: JdbcStudents <minimum-marks>");
+            return;
+        }
+        int minimum;
+        try {
+            minimum = Integer.parseInt(args[0]);
+            if (minimum < 0 || minimum > 100)
+                throw new NumberFormatException();
+        } catch (NumberFormatException error) {
+            System.err.println("Minimum marks must be 0..100");
+            return;
+        }
+        String sql = "SELECT id, name, marks FROM students " +
+                     "WHERE marks >= ? ORDER BY id";
+        try (Connection connection =
+                 DriverManager.getConnection(url, user, password);
+             PreparedStatement statement =
+                 connection.prepareStatement(sql)) {
+            statement.setInt(1, minimum);
+            try (ResultSet rows = statement.executeQuery()) {
+                while (rows.next()) {
+                    System.out.printf("%d %s %d%n",
+                        rows.getInt("id"),
+                        rows.getString("name"),
+                        rows.getInt("marks"));
+                }
             }
-            
-            // Step 6: Close resources (auto-closed by try-with-resources)
-            
-        } catch (SQLException e) {
-            System.err.println("SQL Error: " + e.getMessage());
-            System.err.println("SQL State: " + e.getSQLState());
-            System.err.println("Error Code: " + e.getErrorCode());
+        } catch (SQLException error) {
+            System.err.println("Database query failed; SQLState=" +
+                error.getSQLState());
         }
     }
 }
 ```
 
----
+Compile with `javac --release 17 JdbcStudents.java`; run with the driver JAR in the classpath, for example `java -cp '.:postgresql-42.7.15.jar' JdbcStudents 80` on Linux. With the sample rows and argument 80, expected lines are `1 Asha 91` and `3 Chinmay 82`. If no rows qualify, output is empty, not an exception. If credentials/driver/server are wrong, the catch reports an SQLState, not a password. **This source was compiled for Java 17 on JDK 25; no database run occurred**, because no PostgreSQL exercise server was configured here.
 
-## 3.4 Statement vs PreparedStatement vs CallableStatement
+Why does this resist SQL injection? The `?` stands for a value; `setInt(1, minimum)` supplies a typed integer separately from SQL syntax. Identifiers such as table names cannot generally be bound this way and must be selected from a trusted allowlist if dynamic.
 
-### Statement - Static SQL
+`Statement` is suitable for fixed SQL with no untrusted values. `PreparedStatement` binds values and can be reused. `CallableStatement` calls stored procedures/functions when the database supports the chosen call syntax. “Prepared is always faster” is not a guarantee; driver, server, caching and query shape determine performance. `executeQuery` is for row-producing SELECT; `executeUpdate` reports affected rows for DML. Always check the result: an UPDATE count of 0 means no matching row.
 
-```java
-Statement stmt = conn.createStatement();
+## 3.5 Scrollable and updatable ResultSet
 
-// DDL
-stmt.executeUpdate("CREATE TABLE IF NOT EXISTS students (id INT, name VARCHAR(50))");
+A default ResultSet is `TYPE_FORWARD_ONLY` and `CONCUR_READ_ONLY`. A **scrollable** result can move with `first()`, `last()`, `absolute(n)`, `relative(n)`, `beforeFirst()` and `previous()`. `TYPE_SCROLL_INSENSITIVE` generally does not reflect external changes while open; `TYPE_SCROLL_SENSITIVE` may reflect them, but actual support is driver-dependent. An **updatable** result permits calls such as `updateString` followed by `updateRow`. The first call changes the row buffer; the second applies it to the database. Cursor positions in `absolute(n)` are 1-based; `absolute(0)` moves before the first row.
 
-// DML
-int rowsAffected = stmt.executeUpdate("INSERT INTO students VALUES (1, 'Alice')");
-
-// Query
-ResultSet rs = stmt.executeQuery("SELECT * FROM students WHERE id = 1");
-```
-
-> [!warning] SQL Injection Risk!
-> Never concatenate user input into SQL strings with `Statement`:
-> ```java
-> // DANGEROUS!
-> String sql = "SELECT \* FROM users WHERE name = '" + userInput + "'";
-> // Input: ' OR '1'='1 → exposes all records!
-> ```
-
-### PreparedStatement - Parameterized SQL
+Before relying on a combination, ask `DatabaseMetaData.supportsResultSetType` and `supportsResultSetConcurrency`, then inspect the actual `ResultSet.getType()` and `getConcurrency()` because a driver may downgrade a request. The following demonstration assumes the `students` table above, a single-table query including its primary key, and a driver that supports this mode:
 
 ```java
-String insertSQL = "INSERT INTO students (id, name, marks) VALUES (?, ?, ?)";
+import java.sql.*;
 
-try (PreparedStatement pstmt = conn.prepareStatement(insertSQL)) {
-    // Batch insert
-    for (int i = 1; i <= 5; i++) {
-        pstmt.setInt(1, i);           // Sets first ?
-        pstmt.setString(2, "Student" + i);  // Sets second ?
-        pstmt.setDouble(3, 70 + i * 5);     // Sets third ?
-        pstmt.addBatch();
-    }
-    
-    int[] results = pstmt.executeBatch();
-    System.out.println("Inserted " + results.length + " rows");
-}
-
-// Query with PreparedStatement
-String selectSQL = "SELECT * FROM students WHERE marks > ? AND name LIKE ?";
-try (PreparedStatement pstmt = conn.prepareStatement(selectSQL)) {
-    pstmt.setDouble(1, 80.0);
-    pstmt.setString(2, "A%");  // Names starting with A
-    
-    ResultSet rs = pstmt.executeQuery();
-    while (rs.next()) {
-        System.out.println(rs.getString("name") + ": " + rs.getDouble("marks"));
+public class ScrollUpdateDemo {
+    public static void main(String[] args) throws SQLException {
+        String url = System.getenv("DB_URL");
+        String user = System.getenv("DB_USER");
+        String password = System.getenv("DB_PASSWORD");
+        if (url == null || user == null || password == null)
+            throw new IllegalArgumentException("Set DB_URL, DB_USER, DB_PASSWORD");
+        try (Connection connection =
+                 DriverManager.getConnection(url, user, password)) {
+            DatabaseMetaData meta = connection.getMetaData();
+            int type = ResultSet.TYPE_SCROLL_INSENSITIVE;
+            int mode = ResultSet.CONCUR_UPDATABLE;
+            if (!meta.supportsResultSetType(type) ||
+                !meta.supportsResultSetConcurrency(type, mode)) {
+                System.out.println("Driver does not support requested mode");
+                return;
+            }
+            try (Statement statement = connection.createStatement(type, mode);
+                 ResultSet rows = statement.executeQuery(
+                     "SELECT id, name, marks FROM students")) {
+                if (rows.getType() != type || rows.getConcurrency() != mode)
+                    throw new SQLException("Requested ResultSet mode was downgraded");
+                if (rows.first()) {
+                    System.out.println("First row ID: " + rows.getInt("id"));
+                    rows.updateString("name", "Updated name");
+                    rows.updateRow();
+                    rows.beforeFirst();
+                    while (rows.next())
+                        System.out.println(rows.getInt("id") + " " +
+                            rows.getString("name"));
+                }
+            }
+        }
     }
 }
 ```
 
-### CallableStatement - Stored Procedures
+This update changes whichever row the driver returns **first** because the query has no ORDER BY; use it only on disposable data. For a real update, use a parameterized `UPDATE ... WHERE id = ?` with a chosen ID and check the count. The example teaches cursor/update mechanics rather than an application workflow. It compiled as Java 17 source but was **not connected to PostgreSQL**. If a driver rejects the requested mode or the query, document the limitation instead of asserting that scroll/update always works. pgJDBC's cursor streaming mode for large result sets requires a forward-only ResultSet and thus cannot be assumed to combine with backward scrolling.
 
-```java
-// Assuming stored procedure: CALL get_student_details(IN student_id INT, OUT student_name VARCHAR)
-try (CallableStatement cstmt = conn.prepareCall("{CALL get_student_details(?, ?)}")) {
-    cstmt.setInt(1, 101);         // IN parameter
-    cstmt.registerOutParameter(2, Types.VARCHAR);  // OUT parameter
-    
-    cstmt.execute();
-    
-    String name = cstmt.getString(2);  // Get OUT parameter
-    System.out.println("Student Name: " + name);
-}
-```
+## Common mistakes, practice, revision and references
 
-### Statement Comparison Table
-
-| Feature | Statement | PreparedStatement | CallableStatement |
-|---------|-----------|-------------------|-------------------|
-| SQL type | Static | Parameterized | Stored Procedure |
-| SQL Injection | Vulnerable | **Safe**  | Safe |
-| Precompilation | No | **Yes** (faster) | Yes |
-| Reusability | Low | High | High |
-| Batch support | Yes | Yes | Yes |
-| Use case | DDL, one-time | DML, queries | Stored procedures |
-
-^statement-types
-
----
-
-## 3.5 ResultSet - Processing Results
-
-```java
-// Different ResultSet types
-Statement stmt = conn.createStatement(
-    ResultSet.TYPE_SCROLL_SENSITIVE,  // Can scroll backward
-    ResultSet.CONCUR_UPDATABLE        // Can update through ResultSet
-);
-
-ResultSet rs = stmt.executeQuery("SELECT * FROM students ORDER BY marks DESC");
-
-// Forward navigation
-while (rs.next()) {
-    System.out.println(rs.getString("name"));
-}
-
-// Scrollable ResultSet navigation
-rs.beforeFirst();   // Before first row
-rs.afterLast();     // After last row
-rs.first();         // Move to first row
-rs.last();          // Move to last row
-rs.absolute(3);     // Move to row 3
-rs.relative(-1);    // Move back 1 row
-
-// Getting data by column index or name
-int id = rs.getInt(1);          // By index (1-based!)
-String name = rs.getString("name");  // By column name
-double marks = rs.getDouble("marks");
-Date dob = rs.getDate("dob");
-boolean active = rs.getBoolean("active");
-
-// Check for NULL
-if (rs.wasNull()) {
-    System.out.println("Last value was NULL");
-}
-
-// ResultSet types
-// TYPE_FORWARD_ONLY - default, forward only
-// TYPE_SCROLL_INSENSITIVE - scroll but no live updates
-// TYPE_SCROLL_SENSITIVE - scroll with live database updates
-
-// Concurrency modes
-// CONCUR_READ_ONLY - default, read only
-// CONCUR_UPDATABLE - can update through ResultSet
-```
-
----
-
-## 3.6 Transaction Management
-
-By default, JDBC runs in **auto-commit mode** (each statement = one transaction).
-
-```java
-Connection conn = DriverManager.getConnection(URL, USER, PASS);
-
-try {
-    // Step 1: Disable auto-commit
-    conn.setAutoCommit(false);
-    
-    // Step 2: Perform operations
-    Statement stmt = conn.createStatement();
-    
-    // Bank transfer example - both operations must succeed or both fail
-    stmt.executeUpdate("UPDATE accounts SET balance = balance - 1000 WHERE id = 1");
-    
-    // Simulate an error
-    if (Math.random() > 0.5) throw new SQLException("Transfer failed!");
-    
-    stmt.executeUpdate("UPDATE accounts SET balance = balance + 1000 WHERE id = 2");
-    
-    // Step 3: Commit if all successful
-    conn.commit();
-    System.out.println("Transfer successful!");
-    
-} catch (SQLException e) {
-    // Step 4: Rollback on error
-    try {
-        conn.rollback();
-        System.out.println("Transaction rolled back!");
-    } catch (SQLException rb) {
-        rb.printStackTrace();
-    }
-    e.printStackTrace();
-} finally {
-    conn.setAutoCommit(true);  // Restore auto-commit
-    conn.close();
-}
-```
-
-### Savepoints
-
-```java
-conn.setAutoCommit(false);
-Savepoint sp1 = conn.setSavepoint("after_insert");
-
-try {
-    stmt.executeUpdate("INSERT INTO orders VALUES (1, 100)");
-    Savepoint sp2 = conn.setSavepoint("after_order");
-    
-    stmt.executeUpdate("UPDATE inventory SET qty = qty - 1 WHERE id = 100");
-    
-    // Partial rollback - undo only inventory update, keep order insert
-    conn.rollback(sp2);
-    
-    conn.commit();
-} catch (SQLException e) {
-    conn.rollback();
-}
-```
-
----
-
-## 3.7 Connection Pooling Basics
-
-Creating a new connection for every DB operation is **expensive** (~100ms). ==Connection Pooling== maintains a pool of pre-established connections.
-
-```mermaid
-graph LR
-  App1[Application Thread<br/>1] --> Pool[Connection Pool]
-  App2[Application Thread<br/>2] --> Pool
-  App3[Application Thread<br/>3] --> Pool
-  Pool --> C1[Connection 1]
-  Pool --> C2[Connection 2]
-  Pool --> C3[Connection 3]
-  C1 --> DB[(Database)]
-  C2 --> DB
-  C3 --> DB
-```
-
-### HikariCP Example (Most Popular Pool)
-
-```java
-import com.zaxxer.hikari.HikariConfig;
-import com.zaxxer.hikari.HikariDataSource;
-import javax.sql.DataSource;
-
-public class ConnectionPoolDemo {
-    private static HikariDataSource dataSource;
-    
-    static {
-        HikariConfig config = new HikariConfig();
-        config.setJdbcUrl("jdbc:mysql://localhost:3306/mydb");
-        config.setUsername("root");
-        config.setPassword("password");
-        config.setMaximumPoolSize(10);      // Max connections in pool
-        config.setMinimumIdle(2);           // Minimum idle connections
-        config.setConnectionTimeout(30000); // 30 seconds timeout
-        config.setIdleTimeout(600000);      // 10 min idle before close
-        
-        dataSource = new HikariDataSource(config);
-    }
-    
-    public static Connection getConnection() throws SQLException {
-        return dataSource.getConnection();  // Borrows from pool
-    }
-}
-
-// Usage - connection is returned to pool, not physically closed
-try (Connection conn = ConnectionPoolDemo.getConnection()) {
-    // Use connection
-}  // Auto-returned to pool here
-```
-
-### Connection Pooling Libraries
-
-| Library | Popularity | Description |
-|---------|-----------|-------------|
-| **HikariCP** |  Most popular | Fastest, Spring Boot default |
-| **Apache DBCP** |  | Apache commons |
-| **C3P0** |  | Older, widely used |
-| **Vibur** |  | Performance-focused |
-
----
-
-## Key Terms Summary
-
-| Term | Definition |
-|------|------------|
-| ==JDBC== | Java Database Connectivity - standard API for DB operations |
-| ==DriverManager== | Class that manages JDBC drivers and creates connections |
-| ==Connection== | Interface representing a DB session |
-| ==Statement== | Executes static SQL queries |
-| ==PreparedStatement== | Precompiled, parameterized SQL - prevents SQL injection |
-| ==CallableStatement== | Executes stored procedures |
-| ==ResultSet== | Contains rows returned by a query |
-| ==Transaction== | Unit of work - all succeed or all fail |
-| ==Commit== | Permanently saves transaction changes |
-| ==Rollback== | Undoes uncommitted transaction changes |
-| ==Connection Pool== | Pool of reusable connections for performance |
-
----
-
-## Practice Questions
-
-1. What is JDBC? Explain its architecture with a diagram.
-2. List and explain the four types of JDBC drivers.
-3. What is the difference between `Statement`, `PreparedStatement`, and `CallableStatement`?
-4. What is SQL Injection? How does `PreparedStatement` prevent it?
-5. Write a JDBC program to insert, update, and delete records from a student table.
-6. Explain the types of `ResultSet`. What is the difference between `TYPE_SCROLL_INSENSITIVE` and `TYPE_SCROLL_SENSITIVE`?
-7. What is transaction management in JDBC? Write a program demonstrating `commit()` and `rollback()`.
-8. What is `auto-commit` mode in JDBC? When should you disable it?
-9. What is connection pooling? Why is it important for performance?
-10. What are Savepoints in JDBC? How do they differ from a full rollback?
-
----
-
-## Navigation
-
-- [[Overview]] | [[Syllabus]]
-- ← Previous: [[Unit-2|Unit-2 - Multithreading]]
-- → Next: [[Unit-4|Unit-4 - Servlet & JSP]]
-- [[Important-Questions]] | [[Revision]] | [[Interview-Prep]]
-
----
-*CS-351-MJ-T Advanced Java | Unit 3 | Semester VI*
+Do not leave credentials in code, forget `next()`, read column 0 (JDBC indexes start at 1), concatenate user input into SQL, or assume driver support for scroll/update. Practice: change the prepared query to a marks range with two placeholders; predict output for 75–90 (Chinmay only). Write a safe update by ID and explain why 0 affected rows differs from an exception. The essential flow is Connection → PreparedStatement → bind → execute → ResultSet → close. [JDBC ResultSet API](https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/ResultSet.html) · [Oracle JDBC tutorial](https://docs.oracle.com/javase/tutorial/jdbc/basics/retrieving.html) · [pgJDBC download](https://jdbc.postgresql.org/download/) · [pgJDBC query guide](https://jdbc.postgresql.org/documentation/query/) · [[02-Semester-VI/CS-351-MJ-T-Advanced-Java/Syllabus|Syllabus]] · [[02-Semester-VI/CS-351-MJ-T-Advanced-Java/Unit-4|Next: Servlets and JSP]].

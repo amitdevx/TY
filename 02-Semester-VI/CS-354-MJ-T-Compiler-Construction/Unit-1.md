@@ -1,367 +1,175 @@
 ---
-title: "Compiler Construction - Unit 1: CFG and Languages"
-subject: "CS-354-MJ-T"
-unit: 1
+title: "Context-Free Grammars and Languages"
+subject: "Compiler Construction"
+subject_code: "CS-354-MJ-T"
 semester: VI
-type: unit-note
-tags:
-  - compiler-construction
-  - cfg
-  - context-free-grammar
-  - parse-tree
-  - ambiguity
-  - semester-vi
-aliases:
-  - "CC Unit 1"
-  - "CFG and Languages"
-created: 2026-06-16
-updated: 2026-06-16
+unit: 1
 hours: 6
+type: unit-note
+content_status: in-progress
+study_status: not-started
+tags: [semester-vi, compiler-construction, cfg]
 ---
 
-[[00-Dashboard/Home|Home]] | [[02-Semester-VI/Semester-VI-Dashboard|Semester VI]] | [[Overview]] | [[Syllabus]] | [[Unit-1]] | [[Unit-2]] | [[Unit-3]] | [[Unit-4]] | [[Unit-5]] | [[Important-Questions|Imp. Qs]] | [[Revision]] | [[Interview-Prep]]
+# Chapter 1 — Context-Free Grammars and Languages
 
+[[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Overview|Overview]] · [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Syllabus|Syllabus]] · [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Unit-2|Next]]
 
-# Unit 1 - CFG and Languages
+## Chapter Overview and Why We Need It
 
-> [!note] Unit Overview
-> Context-Free Grammars form the mathematical foundation of programming language syntax. This unit covers CFG notation, parse tree construction, derivation types, and how to detect and resolve ambiguous grammars.
+A programming language needs rules for which token sequences count as expressions or statements. A context-free grammar (CFG) provides those rules. It also lets us show *how* a string was formed, which matters when the same symbols could have two meanings. This chapter moves from grammar notation to trees, derivations and ambiguity. It is the mathematical basis for the parser methods in [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Unit-4|Chapter 4]].
 
-## Learning Objectives
+## Learning Objectives and Prerequisite Revision
 
-- [ ] Define a Context-Free Grammar (CFG) formally
-- [ ] Construct parse trees from grammars and strings
-- [ ] Perform Leftmost and Rightmost derivations
-- [ ] Identify ambiguous grammars with multiple parse trees
-- [ ] Resolve ambiguity using operator precedence and associativity rules
+You should be able to define a CFG, construct and check parse trees, produce leftmost and rightmost derivations, prove ambiguity with two trees, and explain how precedence and associativity resolve expression ambiguity. A **token** is a category such as `id`; in this chapter `id` stands for one identifier token, not its source spelling. A **tree** has a root, children and leaves. Basic set notation and recursion are useful; they are explained where used.
 
----
+## Official Syllabus Checklist
 
-## 1.1 Context-Free Grammar (CFG) - Basics
+- [ ] 1.1 CFG basics, parse tree, leftmost/rightmost derivations, expression/statement examples
+- [ ] 1.2 Ambiguity definition, examples, effect on parsing, brief precedence/associativity resolution
 
-A ==Context-Free Grammar (CFG)== is a formal system for specifying the syntax of programming languages.
+## 1.1 Context-Free Grammar (CFG)
 
-### Formal Definition
+### 1.1.1 Basics of CFG
 
-A CFG is a 4-tuple: **G = (V, T, P, S)** where:
+A CFG is a four-tuple $G=(V,T,P,S)$. $V$ is a finite set of **non-terminals** (syntactic categories), $T$ a finite disjoint set of **terminals** (actual grammar symbols or token categories), $P$ a finite set of productions $A\to\alpha$ with $A\in V$ and $\alpha\in(V\cup T)^*$, and $S\in V$ the start symbol. The star means any finite sequence, including the empty string $\varepsilon$. “Context-free” means the left side is one non-terminal, so the production may replace that symbol regardless of surrounding grammar symbols.
 
-| Component | Symbol | Description |
-|-----------|--------|-------------|
-| **Non-terminals** | V | Variables/syntactic categories - e.g., `E`, `S`, `A` |
-| **Terminals** | T | Actual symbols (tokens) - e.g., `id`, `+`, `*`, `(` |
-| **Productions** | P | Rules: Non-terminal → string of (V ∪ T)* |
-| **Start symbol** | S | The root non-terminal (usually S or E) |
+For arithmetic expressions, use:
 
-### Example CFG for Arithmetic Expressions
-
-```
-G = ({E, T, F}, {id, +, *, (, )}, P, E)
-
-Productions P:
-  E → E + T   | T
-  T → T * F   | F
-  F → ( E )   | id
-```
-
-### Notation Conventions
-
-- **Uppercase** letters → Non-terminals (V): A, B, E, S, T, F
-- **Lowercase** letters → Terminals (T): a, b, id, +, *
-- **Greek letters** → Strings of grammar symbols: α, β, γ
-- **ε** (epsilon) → Empty string (lambda)
-- **→** → "produces" or "derives"
-- **|** → "or" (alternative productions)
-
----
-
-## 1.2 Parse Tree (Derivation Tree)
-
-A ==Parse Tree== (also called a Derivation Tree or Concrete Syntax Tree) is a graphical representation of a derivation.
-
-### Properties of a Parse Tree
-
-1. **Root** → Start symbol (S)
-2. **Interior nodes** → Non-terminals
-3. **Leaf nodes** → Terminals (or ε)
-4. **Children** of a node correspond to the right-hand side of a production applied to that node
-
-### Example - Parse Tree for `id + id * id`
-
-Using the grammar:
-```
+```text
 E → E + T | T
 T → T * F | F
 F → ( E ) | id
 ```
 
-**Parse Tree:**
+Here $V=\{E,T,F\}$, $T=\{id,+,*,(,)\}$, and $S=E$. `|` separates alternative right-hand sides. Non-terminals are instructions for further expansion; terminals are the leaves that ultimately appear in a string. The grammar allows `id`, `(id)`, `id+id`, and `id+id*id`, but does not allow `+ id` or `id * + id`. A **derivation** is a sequence of production applications; $E\Rightarrow^*w$ means zero or more steps from $E$ to terminal string $w$. The language $L(G)$ contains every terminal string derivable from $S$.
+
+### 1.1.2 Parse Tree
+
+A parse tree records which production expanded each non-terminal. Its root is $S$; when a node labeled $A$ uses $A\to X_1\ldots X_n$, its children from left to right are $X_1,\ldots,X_n$. Reading terminal leaves from left to right gives the tree's **yield**. An $\varepsilon$ production may have an $\varepsilon$ leaf, which contributes no input symbol. Unlike an abstract syntax tree, a parse tree keeps grammar symbols needed to demonstrate the derivation.
+
+Using the expression grammar above, the tree for `id + id * id` is:
+
+```text
+              E
+            / | \
+           E  +  T
+           |    / | \
+           T   T  *  F
+           |   |     |
+           F   F     id
+           |   |
+          id  id
 ```
+
+Check every branch: root `E→E+T`; left `E→T→F→id`; right `T→T*F` with both factors deriving `id`. The leaves yield `id + id * id`. The root `+` means multiplication is grouped on the right. A drawing with the same leaves but an illegal child sequence is **not** a parse tree for this grammar.
+
+### 1.1.3 Left-most Derivation (LMD)
+
+An LMD always replaces the **leftmost non-terminal** in the current sentential form. For the tree above:
+
+```text
+E ⇒ E+T ⇒ T+T ⇒ F+T ⇒ id+T
+  ⇒ id+T*F ⇒ id+F*F ⇒ id+id*F ⇒ id+id*id
+```
+
+At `id+T*F`, the leftmost non-terminal is `T`, so the next step is `id+F*F`, not a replacement of the last `F`. This ordering is the rule to check, not just the final string.
+
+### 1.1.4 Right-most Derivation (RMD)
+
+An RMD replaces the **rightmost non-terminal** at every step. For the *same* tree:
+
+```text
+E ⇒ E+T ⇒ E+T*F ⇒ E+T*id ⇒ E+F*id
+  ⇒ E+id*id ⇒ T+id*id ⇒ F+id*id ⇒ id+id*id
+```
+
+The LMD and RMD have different step orders but encode the same production choices and tree. Do not claim that two derivation *orders* alone prove ambiguity; ambiguity requires two different LMDs, two different RMDs, or two distinct trees for one string.
+
+### 1.1.5 Examples of CFG for simple expressions or statements
+
+The expression grammar above encodes precedence with layers: `E` combines terms by `+`, `T` combines factors by `*`, and `F` is an identifier or parenthesized expression. For a simple assignment statement, add `Stmt → id = E ;` and choose `Stmt` as the start symbol. Then `id = id + id * id ;` is derived by `Stmt⇒id=E;⇒id=E+T;⇒...`; `id = + id ;` has no derivation because `E` cannot begin with `+`. This grammar covers syntax only: it cannot determine whether an identifier is declared or types match.
+
+## 1.2 Ambiguous Grammar
+
+### 1.2.1 Definition / Concept of Ambiguity
+
+A grammar is **ambiguous** if **some** $w\in L(G)$ has at least two distinct parse trees. Equivalently, $w$ has two distinct leftmost derivations or two distinct rightmost derivations. Showing that one particular string has a single tree does not prove the grammar unambiguous; to prove ambiguity, one counterexample with two trees is sufficient.
+
+### 1.2.2 Examples of Ambiguous Grammar
+
+Take the deliberately ambiguous grammar `E→E+E|E*E|id` and the string `id+id*id`. Both trees below use only its productions and yield exactly the same five tokens.
+
+**Tree A: `(id+id)*id`** uses `E→E*E` at the root and `E→E+E` on the left:
+
+```text
            E
          / | \
-        E  +   T
-        |     / | \
-        T    T  *   F
-        |    |      |
-        F    F      id
-        |    |
-        id   id
+        E  *  E
+      / | \   |
+     E  +  E  id
+     |     |
+    id    id
 ```
 
-The yield (leaves left to right) = `id + id * id` 
+Its LMD is `E⇒E*E⇒E+E*E⇒id+E*E⇒id+id*E⇒id+id*id`.
 
----
+**Tree B: `id+(id*id)`** uses `E→E+E` at the root and `E→E*E` on the right:
 
-## 1.3 Leftmost Derivation (LMD)
-
-In a ==Leftmost Derivation (LMD)==, at each step the **leftmost non-terminal** is replaced.
-
-### LMD of `id + id * id`
-
-```
-E
-⇒ E + T              [E → E + T, replacing leftmost E]
-⇒ T + T              [E → T, replacing leftmost E]
-⇒ F + T              [T → F, replacing leftmost T]
-⇒ id + T             [F → id, replacing leftmost F]
-⇒ id + T * F         [T → T * F, replacing leftmost T]
-⇒ id + F * F         [T → F, replacing leftmost T]
-⇒ id + id * F        [F → id, replacing leftmost F]
-⇒ id + id * id       [F → id, replacing last F]
-```
-
-**Notation:** Uses ⇒ for a single step, ⇒\* for multiple steps
-
----
-
-## 1.4 Rightmost Derivation (RMD)
-
-In a ==Rightmost Derivation (RMD)==, at each step the **rightmost non-terminal** is replaced.
-
-### RMD of `id + id * id`
-
-```
-E
-⇒ E + T              [E → E + T]
-⇒ E + T * F          [T → T * F, rightmost T]
-⇒ E + T * id         [F → id, rightmost F]
-⇒ E + F * id         [T → F, rightmost T]
-⇒ E + id * id        [F → id]
-⇒ T + id * id        [E → T]
-⇒ F + id * id        [T → F]
-⇒ id + id * id       [F → id]
-```
-
-> [!tip] LMD vs RMD
-> - The **same parse tree** can be read in LMD or RMD order
-> - LMD corresponds to **top-down (LL) parsers**
-> - RMD (in reverse) corresponds to **bottom-up (LR) parsers**
-
----
-
-## 1.5 Ambiguous Grammar
-
-### Definition
-
-A grammar G is ==ambiguous== if there exists some string w in L(G) that has:
-- **More than one parse tree**, OR
-- **More than one leftmost derivation**, OR
-- **More than one rightmost derivation**
-
-These three are equivalent conditions.
-
-### Classic Example - Dangling Else
-
-```
-Grammar:
-  S → if E then S
-    | if E then S else S
-    | other
-
-String: if E1 then if E2 then S1 else S2
-```
-
-This has TWO parse trees:
-
-**Interpretation 1** (else matches inner if - standard):
-```
-if E1 then
-    [if E2 then S1 else S2]  ← else goes with inner if
-```
-
-**Interpretation 2** (else matches outer if):
-```
-if E1 then
-    [if E2 then S1]
-else S2                       ← else goes with outer if
-```
-
-### Classic Example - Expression Grammar
-
-```
-Ambiguous grammar: E → E + E | E * E | id
-
-String: id + id * id
-```
-
-**Parse Tree 1** (+ has higher precedence - WRONG):
-```
-      E
-    / | \
-   E  +   E
-   |      | \ \
-   id     E  *  E
-          |     |
+```text
+           E
+         / | \
+        E  +  E
+        |   / | \
+       id  E  *  E
+           |     |
           id    id
 ```
 
-**Parse Tree 2** (* has higher precedence - CORRECT):
-```
-      E
-    / | \
-   E  +   E
-   |     / | \
-   id   E  *   E
-        |       |
-        id      id
-```
+Its LMD is `E⇒E+E⇒id+E⇒id+E*E⇒id+id*E⇒id+id*id`. Tree A and Tree B differ at the root, so this is a valid ambiguity proof. Under the ambiguous grammar neither tree is intrinsically incorrect; a language specification can require Tree B by saying multiplication binds more tightly.
 
-> [!warning] Ambiguity Problem
-> Ambiguous grammars are problematic for parsers - they don't know which interpretation to use. Compilers need **unambiguous grammars**.
+A second example is the **dangling else**: `S→if E then S|if E then S else S|other`. In `if E₁ then if E₂ then other else other`, `else` can attach to the inner or outer `if` under this grammar. Many languages specify that it attaches to the nearest unmatched `if`.
 
----
+### 1.2.3 Effect of Ambiguity on Parsing
 
-## 1.6 Resolving Ambiguity
+Different trees can produce different program behavior. For numbers, `(2+3)*4=20` while `2+(3*4)=14`. A parser encountering an ambiguity may have a table conflict or need an external disambiguation rule; it cannot choose semantics from the token sequence alone. Ambiguity in a grammar does not mean *every* string is ambiguous. Also, a grammar can be unambiguous yet unsuitable for a particular parsing method such as LL(1).
 
-### Method 1: Operator Precedence
+### 1.2.4 Resolving Ambiguity (Briefly: precedence and associativity)
 
-Introduce separate non-terminals for each precedence level. **Lower in the grammar = higher precedence.**
+Replace `E→E+E|E*E|id` with the layered grammar from 1.1.1. It permits Tree B for `id+id*id`, because only `T` can expand a `*` expression before that result joins at `E` with `+`. For `id+id+id`, the left-recursive `E→E+T` groups left: `(id+id)+id`. For a right-associative operator such as exponentiation, a grammar can instead recurse on the right at that operator's level. Parentheses in `F→(E)` let a programmer override precedence deliberately.
 
-```
-Ambiguous:   E → E + E | E * E | id
+For dangling else, a matched/unmatched-statement grammar is one structural resolution:
 
-Unambiguous (multiplication binds tighter):
-  E → E + T | T        ← E handles +
-  T → T * F | F        ← T handles * (higher precedence)
-  F → ( E ) | id       ← F handles atoms
-
-Now id + id * id has ONLY ONE parse tree:
-E → E + T → T + T → F + T → id + T → id + T * F → id + F * F → id + id * id
+```text
+S → M | U
+M → if E then M else M | other
+U → if E then S | if E then M else U
 ```
 
-**Precedence levels (lowest to highest):**
-```
-Addition/Subtraction    (+, -)    → handled at E level
-Multiplication/Division (*, /)    → handled at T level
-Unary, Atoms           (id, ())   → handled at F level
-```
+`M` represents a statement with no unmatched `if`; `U` represents one with an unmatched `if`. This grammar forces the nearest-unmatched-`if` rule. A parser generator may instead use an explicit disambiguation policy, but the policy must be stated and checked.
 
-### Method 2: Operator Associativity
+## Solved Examples and Independent Practice
 
-**Left-associative** (most operators): `a - b - c` = `(a - b) - c`
+**Worked test:** Could the layered expression grammar derive `(id+id)*id`? Yes, because parentheses make the sum a factor. A complete LMD is `E⇒T⇒T*F⇒F*F⇒(E)*F⇒(E+T)*F⇒(T+T)*F⇒(F+T)*F⇒(id+T)*F⇒(id+F)*F⇒(id+id)*F⇒(id+id)*id`. At each step the leftmost non-terminal is replaced. Without parentheses, `id+id*id` has `+` at the root. That difference distinguishes explicit grouping from default precedence.
 
-```
-Left-recursive (left-associative):
-  E → E + T | T    ← Left-recursive → left-associative
-```
+1. Construct both LMD and RMD for `id*id+id` using the layered grammar. Check the root operator: it must be `+`.
+2. Write `Stmt→id=E;` derivation for `id=id+id;` and explain why `id=+id;` fails.
+3. For `E→E-E|id`, show two trees for `id-id-id`. Which one implements left associativity?
+4. Rewrite `E→E+E|E*E|id` to make `*` tighter than `+`, then draw the single tree for `id+id*id`.
 
-**Right-associative** (exponentiation, assignment): `a = b = c` = `a = (b = c)`
+## Common Mistakes, Examination Preparation and Quick Revision
 
-```
-Right-recursive (right-associative):
-  E → T + E | T    ← Right-recursive → right-associative
-```
+Do not put `+` at the root of a tree and call it `(id+id)*id`; the root must be `*`. Check each internal node against one production and verify the leaf sequence. Do not confuse a leftmost derivation with a left-associative operator. For an ambiguity proof, present both trees or both full LMDs for the **same** string, label their meanings, and explain the different root production.
 
-### Method 3: Dangling Else Resolution
+CFG: one non-terminal on each production's left; tree: production structure; LMD/RMD: expansion order; ambiguity: two different structures for one yield; precedence: grouping across operator levels; associativity: grouping at one level.
 
-Standard rule: **else matches the nearest unmatched if**
+## Mastery Checklist and References
 
-```
-Unambiguous grammar:
-  S  → matched_S | unmatched_S
+- [ ] I can define every symbol in $G=(V,T,P,S)$.
+- [ ] I can check a parse tree node by node against a grammar.
+- [ ] I can construct LMD and RMD without choosing the wrong non-terminal.
+- [ ] I can prove ambiguity with two genuinely distinct trees and resolve the expression case.
 
-  matched_S   → if E then matched_S else matched_S
-              | other
+Sources: SPPU syllabus PDF pp. 58–59; Aho, Sethi and Ullman, *Compilers: Principles, Techniques, and Tools*; [Cornell CS 4120 grammar and parsing course notes](https://courses.cs.cornell.edu/courses/cs4120/2026sp/index.html).
 
-  unmatched_S → if E then S
-              | if E then matched_S else unmatched_S
-```
-
-### Summary - Resolving Ambiguity
-
-| Technique | When to Use | How |
-|-----------|-------------|-----|
-| **Precedence levels** | Multiple operators | Separate non-terminals per precedence |
-| **Associativity** | Same-precedence operators | Left/right recursion in grammar |
-| **Grammar rewriting** | Dangling else | Introduce matched/unmatched categories |
-| **Disambiguation rules** | When grammar rewriting is complex | External rules (as in yacc/bison `%left`, `%right`) |
-
-^ambiguity-resolution
-
----
-
-## 1.7 Formal Language Chomsky Hierarchy
-
-> [!note] Context - Where CFGs Fit
-
-```mermaid
-graph TD
-  Type0["Type 0: Unrestricted (Turing<br/>Machine)"]
-  Type1["Type 1: Context-Sensitive<br/>(Linear Bounded Automata)"]
-  Type2["Type 2: Context-Free<br/>(Pushdown Automata) ← Programming Languages Here"]
-  Type3["Type 3: Regular (Finite<br/>Automaton) ← Tokens/Lexer"]
-
-  Type0 --> Type1
-  Type1 --> Type2
-  Type2 --> Type3
-```
-
-| Type | Grammar | Automaton | Example |
-|------|---------|-----------|---------|
-| 0 | Unrestricted | Turing Machine | Any computable language |
-| 1 | Context-Sensitive | LBA | `aⁿbⁿcⁿ` |
-| 2 | **Context-Free** | **PDA** | **Programming languages (syntax)** |
-| 3 | Regular | DFA/NFA | Tokens, identifiers, numbers |
-
----
-
-## Key Terms Summary
-
-| Term | Definition |
-|------|------------|
-| ==CFG== | Context-Free Grammar - 4-tuple (V, T, P, S) for language syntax |
-| ==Non-terminal== | Variable in grammar (e.g., E, S, T) |
-| ==Terminal== | Actual token/symbol (e.g., id, +, if) |
-| ==Production== | Rule: Non-terminal → string |
-| ==Parse Tree== | Tree showing derivation structure |
-| ==LMD== | Leftmost Derivation - replace leftmost NT first |
-| ==RMD== | Rightmost Derivation - replace rightmost NT first |
-| ==Ambiguous Grammar== | Grammar with multiple parse trees for same string |
-| ==Precedence== | Operator binding strength (*, / before +, -) |
-| ==Associativity== | Grouping direction (left or right) for same-precedence ops |
-
----
-
-## Practice Questions
-
-1. Define a Context-Free Grammar formally with all four components.
-2. What is the difference between a terminal and a non-terminal in a CFG?
-3. Construct a CFG for the language of all palindromes over {a, b}.
-4. Show the leftmost and rightmost derivations for `id * id + id` using the standard expression grammar.
-5. What is an ambiguous grammar? Give an example.
-6. How do you resolve ambiguity using operator precedence? Rewrite `E → E + E | E * E | id` to be unambiguous.
-7. What is the dangling else problem? How is it resolved?
-8. What is the difference between left-recursive and right-recursive grammars?
-9. Draw the parse tree for `a + b * c` using the unambiguous expression grammar.
-10. Where do CFGs fit in the Chomsky hierarchy?
-
----
-
-## Navigation
-
-- [[Overview]] | [[Syllabus]]
-- ← Previous: (Start)
-- → Next: [[Unit-2|Unit-2 - Introduction to Compiler]]
-- [[Important-Questions]] | [[Revision]] | [[Interview-Prep]]
-
----
-*CS-354-MJ-T Compiler Construction | Unit 1 | Semester VI*
+[[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Unit-2|Next]] · [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Revision|Revision]] · [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Important-Questions|Practice questions]]

@@ -1,208 +1,106 @@
 ---
-title: "CS-371 Agile Processes - Syllabus"
-subject: "Agile Processes"
+title: "Agile Process — official practical syllabus"
+subject: "Agile Process"
 subject_code: "CS-371-VSC-P"
 semester: VI
-year: "TY B.Sc. CS"
-type: Vocational/Skill Course Practical
 credits: 2
-tags:
-  - semester-vi
-  - agile
-  - scrum
-  - syllabus
-created: 2026-06-16
-updated: 2026-06-16
+type: syllabus
+content_status: syllabus-checked
+study_status: not-started
+tags: [semester-vi, agile, syllabus]
 ---
 
-[[00-Dashboard/Home|Home]] | [[02-Semester-VI/Semester-VI-Dashboard|Semester VI]] | [[Overview]] | [[Syllabus]] | [[Unit-1]] | [[Unit-2]] | [[Unit-3]] | [[Unit-4]] | [[Unit-5]] | [[Important-Questions|Imp. Qs]] | [[Revision]] | [[Interview-Prep]]
+# CS-371-VSC-P — Agile Process practical syllabus
 
+Source: SPPU, *T.Y.B.Sc. (Computer Science)_02072026.pdf*, PDF pp. 81–84. The course heading uses singular **Agile Process**; the vault folder keeps its existing plural name. VSC practical, 4 hours/week, 2 credits, 15 internal + 35 university marks. **Eight assignments occupy 12 slots:** 2 + 1 + 1 + 1 + 2 + 2 + 2 + 1.
 
-# CS-371 Agile Processes - Syllabus
+## Official course outcomes
 
-> [!note] Course Details
-> **Subject Code:** CS-371-VSC-P | **Type:** Vocational/Skill Course (Practical)
-> **Semester:** VI | **Program:** TY B.Sc. Computer Science
-> **Credits:** 2 | **Total Assignments:** 8
+- CO1: Explain Agile values and principles and compare plan-driven and Agile methods.
+- CO2: Create a product backlog with stories, acceptance criteria and prioritization.
+- CO3: Use Scrum roles and practices to plan and execute iterations.
+- CO4: Apply Kanban boards, work-in-progress limits and metrics.
+- CO5: Estimate, monitor and report with burndown/burnup charts and velocity.
+- CO6: Apply test cases, basic automated tests, optional CI and peer review.
 
----
+## Assignment 1 — Agile Fundamentals and Team Setup (2 slots, PDF p. 82)
 
-## Assignment-wise Syllabus
+- [ ] Summarize the Agile Manifesto and its 12 principles with real-world examples.
+- [ ] Form a team of 3–5 and choose a web, app or API mini-project domain.
+- [ ] Set up Git repository, main/feature branching and README.
+- [ ] Set up board columns Backlog, To Do, In Progress, Review, Done.
 
-### Assignment 1: Agile Fundamentals & Team Setup *(2 Slots)*
+**Expected outputs:** 1–2 page summary, repository link with README, board screenshot/export. [[04-Labs/Semester-VI/CS-371-VSC-P/Assignments/CS-371-Assignment-1|Guide]] · [[02-Semester-VI/CS-371-VSC-P-Agile-Processes/Unit-1|Theory support]].
 
-> [!note] Unit 1 → [[Unit-1|See detailed notes]]
+## Assignment 2 — User Stories and Acceptance Criteria (1 slot, PDF p. 82)
 
-| Topic | Details |
-|-------|---------|
-| Agile Manifesto | 4 values: Individuals & interactions, Working software, Customer collaboration, Responding to change |
-| 12 Agile Principles | Full list - customer satisfaction, welcome change, frequent delivery, collaboration, motivation, face-to-face, working software, sustainable pace, technical excellence, simplicity, self-organization, regular reflection |
-| Git Setup | `git init`, `.gitignore`, branching strategy (main/develop/feature) |
-| Agile Board Setup | Jira/Azure DevOps board: Backlog → To Do → In Progress → Done columns |
-| Team Roles | Product Owner, Scrum Master, Development Team |
-| Scrum Overview | Sprints, artifacts, ceremonies |
+- [ ] Identify stakeholders and write 6–10 stories in “As a …, I want …, so that …” format.
+- [ ] Write Given–When–Then acceptance criteria for at least six stories.
+- [ ] Define team Definition of Ready and Definition of Done.
 
----
+**Expected outputs:** backlog of 6–10 stories, acceptance criteria document, DoR/DoD checklists. [[04-Labs/Semester-VI/CS-371-VSC-P/Assignments/CS-371-Assignment-2|Guide]] · [[02-Semester-VI/CS-371-VSC-P-Agile-Processes/Unit-1|Theory support]].
 
-### Assignment 2: User Stories & Acceptance Criteria *(1 Slot)*
+## Assignment 3 — Backlog Prioritization and Release Planning (1 slot, PDF p. 82)
 
-> [!note] Unit 1 → [[Unit-1|See detailed notes]]
+- [ ] Prioritize stories by MoSCoW or WSJF.
+- [ ] Plan 2–3 sprints, each 1–2 weeks.
+- [ ] Define MVP scope and key roadmap milestones.
 
-| Topic | Details |
-|-------|---------|
-| User Story Format | "As a [role], I want [goal], so that [benefit]" |
-| Acceptance Criteria | Given-When-Then (Gherkin) format |
-| Story Attributes | INVEST: Independent, Negotiable, Valuable, Estimable, Small, Testable |
-| Definition of Ready (DoR) | Criteria for a story to enter a sprint |
-| Definition of Done (DoD) | Criteria for a story to be considered complete |
-| Story Splitting | Techniques for breaking large stories (epics) into smaller ones |
-| Epics vs Stories | Hierarchy: Theme → Epic → Feature → User Story → Task |
+**Expected outputs:** justified prioritized backlog, release plan and MVP document, roadmap overview. [[04-Labs/Semester-VI/CS-371-VSC-P/Assignments/CS-371-Assignment-3|Guide]] · [[02-Semester-VI/CS-371-VSC-P-Agile-Processes/Unit-2|Theory support]].
 
----
+## Assignment 4 — Agile Estimation and Sprint Planning (1 slot, PDF p. 83)
 
-### Assignment 3: Backlog Prioritization & Release Planning *(1 Slot)*
+- [ ] Estimate user stories in story points using Planning Poker.
+- [ ] Split selected stories into tasks and assign responsibility.
+- [ ] Establish Sprint 1 goal and backlog.
+- [ ] Estimate capacity and confirm commitments.
 
-> [!note] Unit 2 → [[Unit-2|See detailed notes]]
+**Expected outputs:** story-point estimate table, Sprint 1 goal/backlog/assignment plan, capacity and commitment document. [[02-Semester-VI/CS-371-VSC-P-Agile-Processes/Unit-2|Theory support]] · [[04-Labs/Semester-VI/CS-371-VSC-P/Assignments/CS-371-Assignment-4|Assignment guide]].
 
-| Topic | Details |
-|-------|---------|
-| Product Backlog | Creating, maintaining, and ordering the backlog |
-| MoSCoW Technique | Must have, Should have, Could have, Won't have |
-| WSJF | Weighted Shortest Job First = CoD / Duration |
-| Cost of Delay | User business value, time criticality, risk reduction |
-| Sprint Planning | Sprint goal, selecting stories from backlog |
-| MVP Definition | Minimum Viable Product - minimum feature set for value delivery |
-| Release Planning | Release roadmap, release burndown |
+## Assignment 5 — Sprint Execution with Daily Scrum and Tracking (2 slots, PDF p. 83)
 
----
+> [!warning] Inconsistency in the official PDF
+> The printed **title** says Sprint Execution with Daily Scrum and Tracking, but the printed topic name, tasks and expected outputs repeat Assignment 4's sprint-planning text. The list below records what is actually printed. Daily Scrum, board updates and a burndown are recommended learning activities from the title/outcomes, **not** additional officially printed tasks.
 
-### Assignment 4: Agile Estimation & Sprint Planning *(2 Slots)*
+- [ ] Estimate user stories in story points using Planning Poker (repeated printed task).
+- [ ] Split chosen stories into tasks and assign responsibility (repeated).
+- [ ] Establish Sprint 1 goal and backlog (repeated).
+- [ ] Establish capacity and confirm commitments (repeated).
 
-> [!note] Unit 2 → [[Unit-2|See detailed notes]]
+**Printed expected outputs:** story-point estimate table, Sprint 1 goal/backlog/assignment plan, capacity and commitment document. [[02-Semester-VI/CS-371-VSC-P-Agile-Processes/Unit-3|Theory support]] · [[04-Labs/Semester-VI/CS-371-VSC-P/Assignments/CS-371-Assignment-5|Assignment guide]].
 
-| Topic | Details |
-|-------|---------|
-| Story Points | Relative estimation (not time), Fibonacci scale (1,2,3,5,8,13,21) |
-| Planning Poker | Process: reveal cards simultaneously, discuss outliers, re-estimate |
-| T-shirt Sizing | XS, S, M, L, XL as rough estimates |
-| Velocity | Historical average story points per sprint |
-| Capacity Planning | Team availability, sprint capacity in story points |
-| Sprint Backlog | Selected stories + tasks for the sprint |
-| Task Breakdown | Splitting stories into technical tasks (hours) |
+## Assignment 6 — Testing and Quality Practices in Agile (2 slots, PDF p. 83)
 
----
+- [ ] Develop at least six unit or API tests from acceptance criteria.
+- [ ] Document test cases and map them to stories.
+- [ ] Optionally set up a basic CI workflow to run tests on submission.
+- [ ] Conduct a maintainability-focused code review checklist.
 
-### Assignment 5: Sprint Execution *(2 Slots)*
+**Expected outputs:** mapped test cases, tested code in repository, CI workflow if used. [[02-Semester-VI/CS-371-VSC-P-Agile-Processes/Unit-4|Theory support]] · [[04-Labs/Semester-VI/CS-371-VSC-P/Assignments/CS-371-Assignment-6|Assignment guide]].
 
-> [!note] Unit 3 → [[Unit-3|See detailed notes]]
+## Assignment 7 — Sprint Review and Demo (2 slots, PDF pp. 83–84)
 
-| Topic | Details |
-|-------|---------|
-| Daily Scrum | 15-minute standup: What did I do? What will I do? Blockers? |
-| Sprint Tracking | Updating task board, moving cards |
-| Burndown Chart | X-axis: days; Y-axis: remaining story points; ideal line vs actual |
-| Burnup Chart | Tracks completed work vs total scope |
-| Velocity Metrics | Sprint velocity, rolling average, predictability |
-| Impediment Resolution | Scrum Master's role in removing blockers |
-| WIP Limits | Work in Progress limits on Kanban boards |
-| Sprint Goal | Maintaining focus on the sprint goal |
+- [ ] Demonstrate working stories in the completed increment.
+- [ ] Gather peer/instructor feedback and record action items.
+- [ ] Revise and reprioritize the backlog based on feedback.
 
----
+**Expected outputs:** sprint review notes and feedback record, revised backlog screenshot, demo evidence. [[02-Semester-VI/CS-371-VSC-P-Agile-Processes/Unit-5|Theory support]] · [[04-Labs/Semester-VI/CS-371-VSC-P/Assignments/CS-371-Assignment-7|Assignment guide]].
 
-### Assignment 6: Testing & Quality *(2 Slots)*
+## Assignment 8 — Sprint Retrospective and Continuous Improvement (1 slot, PDF p. 84)
 
-> [!note] Unit 4 → [[Unit-4|See detailed notes]]
+- [ ] Use Start–Stop–Continue or 4Ls for a retrospective.
+- [ ] Identify at least three improvements and turn them into executable tasks.
+- [ ] Select one process metric (cycle time, faults or throughput) and record its baseline.
 
-| Topic | Details |
-|-------|---------|
-| Unit Testing | Purpose, test anatomy (Arrange-Act-Assert) |
-| JUnit (Java) | `@Test`, `assertEquals`, `@BeforeEach`, `@AfterEach` |
-| PyTest (Python) | `def test_*`, `assert`, fixtures, parametrize |
-| Test Coverage | Line, branch, statement coverage |
-| CI/CD Basics | What is CI? What is CD? Why it matters in Agile |
-| GitHub Actions | `.github/workflows/`, YAML syntax, jobs, steps |
-| Basic Pipeline | Trigger → Checkout → Install → Test → Build |
-| Code Review | Pull request process, review checklist, constructive feedback |
-| Static Analysis | Linters, code quality tools |
+**Expected outputs:** retrospective analysis, improvement action items, metric definition and baseline. [[02-Semester-VI/CS-371-VSC-P-Agile-Processes/Unit-5|Theory support]] · [[04-Labs/Semester-VI/CS-371-VSC-P/Assignments/CS-371-Assignment-8|Assignment guide]].
 
----
+## Official reference books (PDF p. 84)
 
-### Assignment 7: Sprint Review & Demo *(2 Slots)*
+1. Mike Cohn, *Agile Estimating and Planning*.
+2. Jeff Sutherland, *Scrum: The Art of Doing Twice the Work in Half the Time*.
+3. Mike Cohn, *Succeeding with Agile: Software Development Using Scrum*.
+4. Lisa Crispin and Janet Gregory, *Agile Testing: A Practical Guide for Testers and Agile Teams*.
 
-> [!note] Unit 5 → [[Unit-5|See detailed notes]]
+## Navigation
 
-| Topic | Details |
-|-------|---------|
-| Sprint Review | Purpose, attendees (PO, team, stakeholders), time-box |
-| Working Increment | Demonstrating only "done" stories |
-| Demo Preparation | Scripting the demo, test data, environment setup |
-| Stakeholder Feedback | Collecting feedback, updating backlog based on feedback |
-| Backlog Refinement | Grooming, splitting, re-estimating, re-prioritizing |
-| Sprint Review vs Retrospective | Review = product; Retrospective = process |
-| Acceptance | Product Owner accepts/rejects stories |
-
----
-
-### Assignment 8: Sprint Retrospective *(1 Slot)*
-
-> [!note] Unit 5 → [[Unit-5|See detailed notes]]
-
-| Topic | Details |
-|-------|---------|
-| Retrospective Purpose | Inspect team process, adapt for improvement |
-| Start-Stop-Continue | What to start doing, stop doing, continue doing |
-| 4Ls Format | Liked, Learned, Lacked, Longed for |
-| Mad-Sad-Glad | Emotional temperature check format |
-| Action Items | Concrete, assignable improvements from retro |
-| Continuous Improvement | Kaizen mindset, incremental process enhancement |
-| Psychological Safety | Creating safe environment for honest feedback |
-| Metrics Review | Velocity trend, defect rate, team health |
-
----
-
-## Unit → Assignment Mapping
-
-| Unit | Assignments | Slots | Key Focus |
-|------|-------------|-------|-----------|
-| [[Unit-1|Unit 1: Agile Fundamentals]] | 1, 2 | 3 slots | Manifesto, User Stories, DoR/DoD |
-| [[Unit-2|Unit 2: Planning & Estimation]] | 3, 4 | 3 slots | MoSCoW, Story Points, Planning Poker |
-| [[Unit-3|Unit 3: Sprint Execution]] | 5 | 2 slots | Daily Scrum, Burndown, Velocity |
-| [[Unit-4|Unit 4: Quality Assurance]] | 6 | 2 slots | Unit Tests, CI/CD, Code Review |
-| [[Unit-5|Unit 5: Review & Retro]] | 7, 8 | 3 slots | Sprint Review, Demo, Retrospective |
-
----
-
-## Tools & Technologies
-
-| Tool | Purpose | Used In |
-|------|---------|---------|
-| Git / GitHub | Version control, CI/CD | All units |
-| Jira / Azure DevOps | Agile boards, backlog management | Units 1-3 |
-| JUnit 5 | Java unit testing | Unit 4 |
-| PyTest | Python unit testing | Unit 4 |
-| GitHub Actions | CI/CD pipeline | Unit 4 |
-
----
-
-## Reference Books
-
-| # | Title | Author |
-|---|-------|--------|
-| 1 | Agile Estimating and Planning | Mike Cohn |
-| 2 | Scrum: The Art of Doing Twice the Work in Half the Time | Jeff Sutherland |
-| 3 | Succeeding with Agile | Mike Cohn |
-| 4 | Agile Testing: A Practical Guide | Lisa Crispin & Janet Gregory |
-
----
-
-## Related Notes
-
-- [[Overview|Subject Overview]]
-- [[Unit-1|Unit 1: Agile Fundamentals]]
-- [[Unit-2|Unit 2: Planning & Estimation]]
-- [[Unit-3|Unit 3: Sprint Execution]]
-- [[Unit-4|Unit 4: Quality Assurance]]
-- [[Unit-5|Unit 5: Review & Retrospective]]
-- [[Important-Questions]]
-- [[Revision]]
-- [[Interview-Prep]]
+[[02-Semester-VI/CS-371-VSC-P-Agile-Processes/Overview|Overview]] · [[04-Labs/Semester-VI/CS-371-VSC-P/Lab-Overview|Lab]] · [[02-Semester-VI/CS-371-VSC-P-Agile-Processes/Revision|Revision]] · [[11-Tracking/Semester-VI-Coverage-Matrix|Coverage audit]]
