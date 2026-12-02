@@ -132,15 +132,18 @@ If `t=10` is overwritten by `t=20` before any read of `t`, and the first assignm
 
 ### 5.4.5 Frequency reduction
 
-Reduce how often an invariant computation runs. If `k = rate * 60` appears inside a loop and `rate` does not change there, compute `k` once before the loop and reuse it. This is also called loop-invariant code motion. Check that moving the operation does not make it run on a path where it previously did not (for example, a zero-iteration loop with a throwing computation).
+Reduce how often an invariant computation runs. If a loop repeatedly uses `rate * 60` and `rate` does not change during the loop, a compiler may calculate a private temporary once and reuse it. This is also called loop-invariant code motion. The source operation must be safe to execute on every path to the loop, or the compiler must guard the hoisted computation so it runs only when the loop would run. Even if multiplication cannot throw, moving `k = rate * 60` before a zero-iteration loop is wrong when `k` is visible afterward: the original loop would not have assigned `k`. Check both the computation and the *assignment's observable effects*.
 
 ### 5.4.6 Strength reduction
 
-Replace an expensive repeated operation with a cheaper one when semantics allow it. For an index sequence `address = base + i*4` as `i` increases by one each iteration, maintain `address` by adding 4 after each iteration instead of multiplying each time. Initialize it correctly before the loop and verify the number of updates. Whether this is faster on a real processor is target dependent; the mathematical equivalence alone is not a performance measurement.
+Replace an expensive repeated operation with a cheaper one when semantics allow it. For an index sequence `address = base + i*4` as `i` increases by one each iteration, maintain `address` by adding 4 after each iteration instead of multiplying each time. With `base=100` and `i=0,1,2`, the original addresses are `100,104,108`; initializing a private pointer to `100` and adding 4 **between** iterations produces the same sequence. An extra increment before the first use would incorrectly start at `104`. Check overflow, pointer rules and whether `base` changes; these conditions depend on the language and target. Whether this is faster on a real processor is target dependent; mathematical equivalence alone is not a performance measurement.
 
 ## Solved Examples and Problem-Solving
 
 For `x=(a+b)*(a+b)`, unoptimized quadruples are `t1=a+b; t2=a+b; t3=t1*t2; x=t3`. If `a` and `b` are stable, remove the second addition and use `t3=t1*t1`. The computed result is unchanged because both original additions had the same operands and no intervening writes. A counterexample is `t1=a+b; a=0; t2=a+b`: `t2=t1` would be incorrect. For independent practice, write postfix, triples and quadruples for `y=(p-q)*r+s`, then identify any common subexpression. Answer check: postfix `p q - r * s +`; no repeated subexpression occurs.
+
+> [!question]- Check the independent representation problem
+> A postorder tree has root `+`; its left child is `*`, whose left child is `-` with leaves `p,q` and whose right child is `r`; the root's right child is `s`. Postfix is `p q - r * s +`. Triples, using destination-first assignment as in 5.3.2: `(0) (-,p,q)`, `(1) (*,(0),r)`, `(2) (+,(1),s)`, `(3) (=,y,(2))`. Quadruples, using result as destination: `(-,p,q,t1)`, `(*,t1,r,t2)`, `(+,t2,s,t3)`, `(=,t3,—,y)`. There is no identical repeated computation to eliminate.
 
 ## Practical Application and Common Mistakes
 
@@ -167,6 +170,7 @@ Tree gives grouping; postfix gives evaluation order; triples refer to results by
 
 - SPPU syllabus PDF, p. 61.
 - Aho, Sethi and Ullman, *Compilers: Principles, Techniques, and Tools* (official reference).
+- [LLVM loop terminology and code-motion safety](https://llvm.org/docs/LoopTerminology.html) (technical cross-check for zero-iteration loops and guarded hoisting).
 - [[08-Resources/Compiler-Construction-Extended-Optimization|Supplementary extended optimization]] — preserved from the previous draft; accuracy review pending.
 
 [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Unit-4|Previous chapter]] · [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Revision|Revision]] · [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Important-Questions|Practice questions]]

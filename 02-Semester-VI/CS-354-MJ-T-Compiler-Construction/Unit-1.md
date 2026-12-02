@@ -32,9 +32,30 @@ You should be able to define a CFG, construct and check parse trees, produce lef
 
 ### 1.1.1 Basics of CFG
 
+Begin with a tiny language: strings containing some `a` symbols followed by the **same number** of `b` symbols. Its grammar is:
+
+```text
+S → a S b | ε
+```
+
+`S` is a **non-terminal**: a name we may expand using a rule. `a` and `b` are **terminals**: actual symbols of the finished string. `S → a S b` is a **production** that adds one matched pair around another `S`. `S → ε` stops the expansion; **epsilon** means the empty string, not a printed character in the result. We start at `S`, so it is the **start symbol**.
+
+To generate `aabb`, apply one production at a time:
+
+| Step | Sentential form | Production used | What changed |
+|---:|---|---|---|
+| 0 | `S` | start | No symbols generated yet. |
+| 1 | `a S b` | `S → a S b` | Added one `a` before `S` and one `b` after it. |
+| 2 | `a a S b b` | `S → a S b` | Added a second matched pair. |
+| 3 | `a a ε b b = a a b b` | `S → ε` | Stopped; epsilon contributes no terminal. |
+
+The forms containing `S` are **sentential forms**: intermediate strings of terminals and non-terminals. `aabb` has only terminals, so it is a **sentence** in the grammar's language. Choosing `S → ε` immediately produces the empty string; choosing one pair then stopping produces `ab`. More generally the language is $\{a^n b^n\mid n\ge 0\}$, where $n$ is the number of matched pairs. The grammar cannot produce `abab`: every new `a` is placed before the existing `S`, and every new `b` after it.
+
+Now formalize the same example. Here $V=\{S\}$, $T=\{a,b\}$, $P=\{S\to aSb, S\to\varepsilon\}$, and start symbol $S$. The formal definition below also covers larger grammars.
+
 A CFG is a four-tuple $G=(V,T,P,S)$. $V$ is a finite set of **non-terminals** (syntactic categories), $T$ a finite disjoint set of **terminals** (actual grammar symbols or token categories), $P$ a finite set of productions $A\to\alpha$ with $A\in V$ and $\alpha\in(V\cup T)^*$, and $S\in V$ the start symbol. The star means any finite sequence, including the empty string $\varepsilon$. “Context-free” means the left side is one non-terminal, so the production may replace that symbol regardless of surrounding grammar symbols.
 
-For arithmetic expressions, use:
+The next grammar is more realistic. It describes arithmetic expressions and introduces several non-terminals:
 
 ```text
 E → E + T | T
@@ -42,7 +63,7 @@ T → T * F | F
 F → ( E ) | id
 ```
 
-Here $V=\{E,T,F\}$, $T=\{id,+,*,(,)\}$, and $S=E$. `|` separates alternative right-hand sides. Non-terminals are instructions for further expansion; terminals are the leaves that ultimately appear in a string. The grammar allows `id`, `(id)`, `id+id`, and `id+id*id`, but does not allow `+ id` or `id * + id`. A **derivation** is a sequence of production applications; $E\Rightarrow^*w$ means zero or more steps from $E$ to terminal string $w$. The language $L(G)$ contains every terminal string derivable from $S$.
+Here $V=\{E,T,F\}$, $T=\{id,+,*,(,)\}$, and the start symbol is $E$. `|` separates alternative right-hand sides. Non-terminals are instructions for further expansion; terminals are the leaves that ultimately appear in a string. The grammar allows `id`, `(id)`, `id+id`, and `id+id*id`, but does not allow `+ id` or `id * + id`. A **derivation** is a sequence of production applications; $E\Rightarrow^*w$ means zero or more steps from $E$ to terminal string $w$. The language $L(G)$ contains every terminal string derivable from its start symbol.
 
 ### 1.1.2 Parse Tree
 
@@ -75,6 +96,8 @@ E ⇒ E+T ⇒ T+T ⇒ F+T ⇒ id+T
 
 At `id+T*F`, the leftmost non-terminal is `T`, so the next step is `id+F*F`, not a replacement of the last `F`. This ordering is the rule to check, not just the final string.
 
+Check the production at **each** arrow: `E→E+T`, then the left `E→T`, then the left `T→F`, then `F→id`. The only remaining non-terminal is the right `T`; expand it by `T→T*F`, then replace that new left `T→F→id`, and finally the right `F→id`. Every step chooses the leftmost available non-terminal, even though the resulting expression groups multiplication before addition.
+
 ### 1.1.4 Right-most Derivation (RMD)
 
 An RMD replaces the **rightmost non-terminal** at every step. For the *same* tree:
@@ -85,6 +108,8 @@ E ⇒ E+T ⇒ E+T*F ⇒ E+T*id ⇒ E+F*id
 ```
 
 The LMD and RMD have different step orders but encode the same production choices and tree. Do not claim that two derivation *orders* alone prove ambiguity; ambiguity requires two different LMDs, two different RMDs, or two distinct trees for one string.
+
+At the RMD arrows, the replacements are respectively `E→E+T`, right `T→T*F`, right `F→id`, remaining right `T→F→id`, then left `E→T→F→id`. This is the reverse order of expanding independent branches; it does not change the tree's grouping.
 
 ### 1.1.5 Examples of CFG for simple expressions or statements
 
@@ -156,6 +181,10 @@ U → if E then S | if E then M else U
 2. Write `Stmt→id=E;` derivation for `id=id+id;` and explain why `id=+id;` fails.
 3. For `E→E-E|id`, show two trees for `id-id-id`. Which one implements left associativity?
 4. Rewrite `E→E+E|E*E|id` to make `*` tighter than `+`, then draw the single tree for `id+id*id`.
+5. For `S→aSb|ε`, derive `aaabbb` and explain why `aabbb` cannot be derived.
+
+> [!question]- Check the simple CFG problem
+> `S ⇒ aSb ⇒ aaSbb ⇒ aaaSbbb ⇒ aaaεbbb = aaabbb`. Each nonempty production adds exactly one `a` and one `b`, so any finished string has equal counts. `aabbb` has two `a` symbols and three `b` symbols and therefore cannot be derived.
 
 ## Common Mistakes, Examination Preparation and Quick Revision
 

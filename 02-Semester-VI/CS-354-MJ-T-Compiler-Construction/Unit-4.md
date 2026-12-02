@@ -93,6 +93,8 @@ Indirect left recursion crosses non-terminals. For `A → B a | c` and `B → A 
 
 Carry out that substitution: `A → A b a | d a | c`. Now eliminate direct recursion: `A → d a A' | c A'` and `A' → b a A' | ε`. Keep `B → A b | d`, with the **transformed** `A`; expanding `B` through `A` begins with `d` or `c`, so the indirect left-recursive cycle is gone. For example, original `A ⇒ B a ⇒ A b a ⇒ c b a`, while transformed `A ⇒ c A' ⇒ c b a A' ⇒ c b a`. The derivation checks that one nontrivial string remains accepted.
 
+The general ordered algorithm can make this exact substitution by ordering `B` before `A`. Its ordering is a bookkeeping choice, not part of the language. As another exercise, take `A→B c|d` and `B→A e|f`. Replacing `B` in `A` gives `A→A e c|f c|d`; eliminating the direct recursion gives `A→f c A'|d A'`, `A'→e c A'|ε`. The original derivation `A⇒B c⇒A e c⇒d e c` and the new `A⇒d A'⇒d e c A'⇒d e c` both produce `dec`. A single accepted string checks this example but does not, by itself, prove language equivalence; the transformation rule accounts for all repetitions of `ec`.
+
 ### 4.2.4 Left Factoring
 
 #### 4.2.4.1 Need for Left Factoring
@@ -102,6 +104,8 @@ In `S → a b | a c`, the parser sees `a` but cannot choose the branch with one 
 #### 4.2.4.2 Examples
 
 Factor the shared `a`: `S → a X`, `X → b | c`. For input `ac`, choose `S → a X`, consume `a`, then choose `X → c`; for `ab`, choose `X → b`. Both grammars derive exactly `ab` and `ac`. Practice: factor `S → if E then S else S | if E then S`; the dangling-else ambiguity remains and needs a separate rule.
+
+If one alternative is exactly the shared prefix, the remainder is empty. For `A→a b|a c|a`, factor to `A→a X`, `X→b|c|ε`. This grammar accepts `a`, `ab` and `ac` and rejects `ad`. Omitting `X→ε` silently loses the valid string `a`.
 
 ## 4.3 Recursive Descent Parsing
 
@@ -208,7 +212,7 @@ Check the nullable case separately with `A → B C`, `B → ε | b`, `C → ε |
 
 The predictive parser has an input buffer ending in `$`, a stack initially `$ E` (top on the right), and the table. At each step it compares stack top with lookahead. Empty cells mean syntax error; two productions in one cell mean an LL(1) conflict. This separation matters: the table is constructed from the grammar, while the stack represents this particular input's progress.
 
-### 4.5.3 Table Construction
+### 4.5.3 Implementation
 
 For every $A\to\alpha$, place it in $M[A,a]$ for each $a\in\operatorname{FIRST}(\alpha)\setminus\{\varepsilon\}$. If $\varepsilon\in\operatorname{FIRST}(\alpha)$, place it in every $M[A,b]$ for $b\in\operatorname{FOLLOW}(A)$. For the expression grammar above, this yields every nonempty cell below; `—` means error.
 
@@ -222,9 +226,11 @@ For every $A\to\alpha$, place it in $M[A,a]$ for each $a\in\operatorname{FIRST}(
 
 For example, `M[T',+]` is the epsilon production because `T'` is nullable and `+ ∈ FOLLOW(T')`; `M[T',*]` comes from FIRST(`* F T'`). Every cell contains at most one production, so **this grammar** is LL(1). That does not prove all expression grammars are LL(1).
 
-### 4.5.4 Predictive Parser Implementation and Trace
+The table-driven implementation inspects stack top $X$ and lookahead $a$. If both are `$`, accept. If $X$ is a terminal, require $X=a$ and consume it. If $X$ is a non-terminal, fetch $M[X,a]$; on a production $X\to Y_1\ldots Y_n$, pop $X$ and push $Y_n,\ldots,Y_1$ (push nothing for $\varepsilon$). An empty or multiply filled cell is an error. A list can hold the stack and an index can point into the token input. This algorithm uses the table constructed above; the next subsection traces its execution.
 
-Algorithm: inspect stack top $X$ and lookahead $a$. If both are `$`, accept. If $X$ is a terminal, require $X=a$ and consume it. If $X$ is a non-terminal, fetch $M[X,a]$; on a production $X\to Y_1\ldots Y_n$, pop $X$ and push $Y_n,\ldots,Y_1$ (push nothing for $\varepsilon$). An empty or multiply filled cell is an error. This is enough to implement a table-driven parser with a list as stack and token index as input pointer.
+**Supplementary contrast — a genuine LL(1) conflict.** For `S→a b|a c`, FIRST of each right-hand side is `{a}`, so both productions must be entered in `M[S,a]`. A single lookahead `a` cannot distinguish them. The grammar is simple and unambiguous, yet this *grammar* is not LL(1). Factoring it to `S→a X`, `X→b|c` preserves `ab` and `ac`; now `M[S,a]` has one choice, while `M[X,b]` and `M[X,c]` differ. A table conflict is a precise diagnosis, not permission to choose whichever production seems plausible.
+
+### 4.5.4 Examples
 
 Trace `id + id * id $`; stack top is at the **right**:
 
@@ -370,6 +376,8 @@ Full state stack trace, with grammar symbols between states:
 | `0 C 2 C 5` | `$` | r1: GOTO(0,S)=1 → `0 S 1` |
 | `0 S 1` | `$` | accept |
 
+The invalid input `c d $` follows the same first four actions: shift `c`, shift `d`, reduce `C→d` and reduce `C→c C`. The stack is then `0 C 2` with lookahead `$`. `ACTION[2,$]` is empty: the grammar still requires a **second** `C`. The parser reports an error rather than reducing `S→C C` with only one `C`.
+
 #### 4.8.2.2 Canonical LR (CLR/LR(1))
 
 An LR(1) item includes a lookahead: `[A→α·β, a]`. When closure encounters `[A→α·Bβ,a]`, it adds `[B→·γ,b]` for every $b\in\operatorname{FIRST}(\beta a)$. The lookahead limits *when a completed item may reduce*. In I0, `[S→·C C,$]` gives lookaheads FIRST(`C $`) = `{c,d}` for the first `C`; after the first `C`, I2's `[S→C·C,$]` gives lookahead `$` for the second `C`.
@@ -406,9 +414,13 @@ To construct the CLR ACTION/GOTO table, use the listed transitions for shifts an
 
 Compare state 4 with SLR state 4: CLR does **not** reduce there on `$`; that `d` is the first `C`. State 7 handles the second `C` and reduces on `$`. This precision can remove conflicts that SLR's broader FOLLOW reductions would create in other grammars.
 
+**Supplementary contrast — LR(1) but not SLR(1).** Consider `S→L=R|R`, `L→*R|id`, `R→L`. The LR(0) state reached after recognizing an initial `L` contains `S→L·=R` and `R→L·`. The first item asks to shift `=`; SLR also places `reduce R→L` on `=` because `=∈FOLLOW(R)` through the recursive `L→*R`, `R→L` context. Thus `ACTION[state,=]` has a shift/reduce conflict. In the corresponding CLR state, the completed `R→L·` item has only lookahead `$`, so `=` selects the shift without conflict. The independent construction script reports 10 LR(0) states with this SLR conflict and 14 conflict-free CLR states. This grammar is a *supplementary* parser-class example; the official subsection requires understanding SLR and CLR, not memorizing these state counts.
+
 #### 4.8.2.3 LALR
 
 **LALR(1)** starts with CLR states and merges states with identical LR(0) cores, unioning lookaheads. Here merge `(J3,J6)`, `(J4,J7)`, and `(J8,J9)`; J0, J1, J2, J5 remain distinct. The merged transitions are consistent, producing seven states. The merged reduction lookaheads become `{c,d,$}` for `C→d·` and `C→c C·`; the resulting table is the seven-state SLR table above after renumbering. In another grammar, a merge can introduce a reduce/reduce conflict, so conflict checks must be repeated after merging.
+
+**Supplementary contrast — LR(1) but not LALR(1).** Use `S→a A d|b A e|a B e|b B d`, `A→c`, `B→c`. The strings `a c d` and `b c e` use `A→c`; `a c e` and `b c d` use `B→c`. Two CLR states have the same LR(0) core `{A→c·, B→c·}` but complementary lookaheads: in one state `A→c·` reduces on `d` and `B→c·` on `e`; in the other, the lookaheads are reversed. Each CLR ACTION cell has one reduction. Merging these states unions both lookaheads into **both** completed items, so the LALR table has a reduce/reduce conflict on `d` and `e`. The independent construction gives 14 conflict-free CLR states and 13 LALR states with that conflict. A smaller table is therefore not automatically a valid table.
 
 ### 4.8.3 Differentiation and Conflict Interpretation
 
@@ -471,6 +483,13 @@ For a FIRST/FOLLOW problem, write the grammar, mark nullable symbols, show each 
 3. Redo the SLR stack trace above for `d c d $`. Verify the parser reduces `C→d`, later `C→c C`, then `S→C C`.
 4. On the same grammar, explain why J4 and J7 differ in CLR, and why LALR may merge them.
 5. Give a grammar with a shared prefix and factor it; test both original and transformed grammars on two accepted and one rejected string.
+6. Why does `S→ab|ac` put two productions in `M[S,a]`, and what are the filled table cells after factoring?
+7. For `A→Bc|d`, `B→Ae|f`, remove indirect left recursion and derive `dec` in both grammars.
+
+> [!question]- Solutions to problems 6 and 7
+> **6.** Both right-hand sides begin with `a`, so their FIRST sets overlap at `a`; `M[S,a]` has two productions. After `S→aX`, `X→b|c`, the filled cells are `M[S,a]=S→aX`, `M[X,b]=X→b`, `M[X,c]=X→c`.
+>
+> **7.** Substitute `B` into `A`: `A→Aec|fc|d`. Then `A→fcA'|dA'`, `A'→ecA'|ε`; keep `B→Ae|f` with the transformed `A`. Original: `A⇒Bc⇒Aec⇒dec`. Transformed: `A⇒dA'⇒decA'⇒dec`.
 
 ## Quick Revision
 
@@ -486,8 +505,9 @@ Top-down: predict a production; remove problematic recursion and shared-prefix d
 ## References
 
 - SPPU, *T.Y.B.Sc. (Computer Science)_02072026.pdf*, PDF pp. 59–61 (official scope).
-- Cornell CS 4120, [Top-down (LL) parsing](https://www.cs.cornell.edu/courses/cs4120/2026sp/notes.html?id=topdown) and [LR(1) and LALR parsing](https://www.cs.cornell.edu/courses/cs4120/2026sp/notes.html?id=lr).
+- Cornell CS 4120, [Top-down (LL) parsing](https://www.cs.cornell.edu/courses/cs4120/2026sp/notes/topdown/) and [LR(1) and LALR parsing](https://www.cs.cornell.edu/courses/cs4120/2026sp/notes/lr/).
 - Stanford, [Dragon Book lecture notes index](https://suif.stanford.edu/dragonbook/lecture-notes.html).
+- Independent calculations and parser traces: [[11-Tracking/verification/compiler_parsing.py|reproducible Python script]] (run it with Python 3 from the repository root). The script checks table construction and grammar classes; it does not replace the worked reasoning above.
 
 ## Navigation
 

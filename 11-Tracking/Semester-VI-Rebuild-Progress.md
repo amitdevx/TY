@@ -13,8 +13,8 @@ This is an **editorial** record. It does not indicate that the student has studi
 |---|---|---|---|
 | 1 | Repository and official PDF audit | Structural audit recorded | Semantic chapter review |
 | 2 | Dashboard, six existing subject syllabus files, reusable template | Core pass complete; electives pending | Final editorial review and links |
-| 3 | Compiler Unit 1 and Unit 4 | Teaching notes rebuilt; nested Unit 4 headings and operator-precedence table checked | Independent full LR/LL table and derivation review |
-| 4 | Remaining Compiler chapters | Teaching notes rebuilt; Unit 2 example heading aligned | Formal and numerical review |
+| 3 | Compiler Unit 1 and Unit 4 | Phase II independent derivation, FIRST/FOLLOW, LL(1), LR and precedence calculations recorded in verification ledger; teaching contrasts added | ASCII tree fixture and final teaching-quality review |
+| 4 | Remaining Compiler chapters | Chapters 2–3 read against syllabus; Chapter 3 scanner executed; Chapter 5 IR examples independently evaluated and optimization conditions tightened | Real backend semantics and supplementary optimization archive remain untested |
 | 5 | Web Technology-II theory | Units 1–5 and companion notes rebuilt; review pending | PostgreSQL/runtime builds, cross-file review and production limitations |
 | 6 | Android chapters and practicals | Five theory chapters rebuilt; lab remapping begun | Java/XML SDK build and six assignment guides |
 | 7 | Advanced Java theory | Units 1–5 and companion revision/questions/interview notes realigned; editorial review pending | Servlet/Spring builds, JDBC database run, final technical review |
@@ -23,7 +23,7 @@ This is an **editorial** record. It does not indicate that the student has studi
 | 10 | Elective alternatives | Software Testing Tools and four-chapter IoT theory drafts plus companions present | Independent chapter acceptance, hardware/tool execution and final editorial review |
 | 11 | OJT | Official rubric and report list added | Coordinator interpretation of 120–160-hour printed range |
 | 12 | Revision, questions, dashboards and links | Theory companions drafted; five stale heading anchors repaired; unsupported Semester VI exam predictions replaced with syllabus maps and practice guides; prior drafts archived as unverified | Full cross-file semantic consistency and practical companions |
-| 13 | Independent validation | Semester VI Markdown structure and local links checked; mathematical and runtime review ongoing | Full compiler derivation review, framework builds and external reference checks |
+| 13 | Independent validation | [[11-Tracking/Semester-VI-Verification-Ledger|Per-subsection Compiler ledger]] started; three reproducible Python fixtures added | Other subject ledgers, framework builds, full reference review and final audit |
 
 ## Changed files and checks
 
@@ -47,3 +47,4 @@ Update this table after each subject review. Do not mark a chapter complete base
 | OJT | `OJT-Overview.md`, `Progress-Tracker.md` | PDF pp. 85–86 rubric, eligible organizations and required report contents | Printed “minimum 120–160 hours” needs coordinator interpretation; no placement facts entered |
 | Theory-wide navigation and claims | Compiler `Revision.md` and `Important-Questions.md`; Android `Important-Questions.md`; Agile `Important-Questions.md`; audit and this record | Local validation of all 80 Semester VI Markdown files: YAML mappings, balanced fences, path-qualified wikilink targets and heading anchors, and local Markdown targets; 0 remaining issues in those checks. CS-371 15 + 35 marks confirmed on PDF p. 81 | Short wikilinks, external URLs, Canvas embeds and mathematical/code correctness need separate verification; Agile model answers remain to be written during its practical course phase |
 | Semester VI exam navigation | Ten `07-Exams/Semester-VI` pages, `07-Exams/Exams-Dashboard.md`; ten prior pages preserved as `08-Resources/CS-*-Previous-*-Unverified.md` with warnings | Removed unverified PYQ labels/probability percentages and outdated five-unit maps; confirmed Semester VI teaching/mark scheme against PDF pp. 9, 50–84; YAML, fence, path-qualified link and heading-anchor validation passed for 90 theory/exam pages | Legacy archives are intentionally unreviewed; no historical paper verified; subject question banks need further semantic review |
+| Compiler Phase II checkpoint | `Unit-1.md`, `Unit-4.md`, `Unit-5.md`, verification ledger and three scripts in `11-Tracking/verification/` | Grammar checker parsed note tables and matched 13 LL(1) cells, 7 LR(0)/10 CLR/7 LALR states, LR ACTION/GOTO and 14 precedence relations; Chapter 1 derivations checked; 5 transformations bounded-compared; scanner ran 3 accepted and 1 rejected case; IR matched 343 integer inputs | Bounded language comparison is not a proof; no operator-precedence parser run, no target ISA or overflow/floating-point validation; Stanford index direct open failed |
