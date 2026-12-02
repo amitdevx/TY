@@ -1,498 +1,236 @@
 ---
-title: "CS-353 Unit 4 - Forms, Sessions and Cookies"
-subject: "Web Technology II"
+title: "Forms, Sessions and Cookies"
+subject: "Web Technology-II"
 subject_code: "CS-353-MJ-T"
-unit: 4
-chapter: "Forms, Sessions and Cookies"
-hours: 7
 semester: VI
-tags:
-  - semester-vi
-  - web-technology-ii
-  - unit-4
-  - sessions
-  - cookies
-  - express-session
-  - authentication
-  - forms
-aliases:
-  - CS353 Unit 4
-  - Sessions Cookies
-created: 2026-06-16
-updated: 2026-06-16
+unit: 4
+hours: 7
+type: unit-note
+tags: [semester-vi, web-technology-ii, express, sessions, cookies]
+content_status: in-progress
+study_status: not-started
 ---
 
-[[00-Dashboard/Home|Home]] | [[02-Semester-VI/Semester-VI-Dashboard|Semester VI]] | [[Overview]] | [[Syllabus]] | [[Unit-1]] | [[Unit-2]] | [[Unit-3]] | [[Unit-4]] | [[Unit-5]] | [[Important-Questions|Imp. Qs]] | [[Revision]] | [[Interview-Prep]]
+# Chapter 4 — Forms, Sessions and Cookies
 
+## Chapter overview and motivation
 
-# Unit 4: Forms, Sessions and Cookies *(7 Hours)*
+HTTP requests do not carry a built-in memory of who sent a previous request. A login form supplies credentials once, but later requests need a way to identify the same visitor. **Sessions** keep application data on the server and send a session identifier in a browser cookie. Ordinary cookies can also remember non-sensitive preferences. This chapter follows official 4.1–4.4 (SPPU PDF p. 57), building from request/body parsing to a controlled login/logout flow. Chapter 5 goes deeper into bcrypt, JWT and role authorization. The earlier note is preserved as [[08-Resources/Web-Technology-II-Previous-Sessions-Forms-Notes-Supplementary|unreviewed supplementary material]].
 
-> [!important] Learning Objectives
-> After this unit, you should be able to:
-> - Implement session management with `express-session`
-> - Create, read, and delete cookies with security flags
-> - Handle form data with server-side validation
-> - Build a complete login/logout flow using sessions
-> - Compare session-based vs token-based authentication
+## Prerequisites, objectives and official checklist
 
----
+Revise Express middleware, POST status codes, JavaScript callbacks/Promises, password hashing from [[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Unit-5|Chapter 5]], and the idea of a browser Cookie header. By the end, trace the session lifecycle, set/read/clear a cookie, validate form fields on the server, explain session regeneration and logout, and compare a session ID with a bearer token accurately.
 
-## Topics at a Glance
-
-```mermaid
-mindmap
-  root((Unit 4))
-    Session Management
-      express-session setup
-      Session store
-      Session lifecycle
-      req.session
-    Cookies
-      res.cookie
-      req.cookies
-      cookie-parser
-      Flags: Secure HttpOnly SameSite
-    Form Processing
-      express.urlencoded
-      req.body
-      Server-side validation
-    Login/Logout Flow
-      Session-based login
-      req.session.destroy
-    Token vs Session
-      Stateful vs Stateless
-      Comparison table
-```
-
----
+- [ ] 4.1 Session Management: `express-session` configuration; storage and lifecycle
+- [ ] 4.2 Cookies Handling: creating, reading, deleting; `Secure` and `HttpOnly` flags
+- [ ] 4.3 Form Processing: server-side validation; login and logout workflow
+- [ ] 4.4 Authentication Models: session-based versus token-based comparison
 
 ## 4.1 Session Management
 
-### What is a Session?
-
-An HTTP session is a way to **maintain state** between requests from the same user. Since HTTP is stateless (each request is independent), sessions provide a mechanism to remember the user across multiple requests.
+A **session** is application state associated with a sequence of requests. `express-session` signs a cookie containing a session ID; session data such as `userId` stays in a server-side store. On a later request, the browser sends the cookie, middleware verifies its signature and loads the session from the store. A signed ID is not a password, and the browser must still protect it because anyone who obtains a valid session ID may impersonate the visitor until it expires or is revoked.
 
 ```mermaid
 sequenceDiagram
-    participant Browser
-    participant Server
-    participant SessionStore
-    
-    Browser->>Server: POST /login<br/>{credentials}
-    Server->>SessionStore: Create session {userId:<br/>42}
-    SessionStore-->>Server: sessionId =<br/>"abc123"
-    Server-->>Browser: Set-Cookie:<br/>sessionId=abc123
-    
-    Browser->>Server: GET /dashboard (Cookie:<br/>sessionId=abc123)
-    Server->>SessionStore: Lookup session<br/>abc123
-    SessionStore-->>Server: {userId: 42}
-    Server-->>Browser: Dashboard for User<br/>42
+  participant Browser
+  participant Express
+  participant Store
+  Browser->>Express: POST /login with form + session cookie
+  Express->>Express: validate form and verify password
+  Express->>Store: regenerate ID; save userId
+  Express-->>Browser: Set-Cookie with new session ID
+  Browser->>Express: GET /profile with cookie
+  Express->>Store: load session by ID
+  Store-->>Express: userId
+  Express-->>Browser: protected response
 ```
 
----
+**Lifecycle:** an anonymous visit may create a session for a CSRF token; successful login regenerates its ID to resist fixation; protected requests use `req.session.userId`; inactivity/store expiration or logout ends it. The cookie's expiration and the store's record lifetime are related but separate. The default `MemoryStore` is for development/debugging only: it does not scale to multiple processes and is unsuitable for production. Use a compatible persistent/shared store (for example a PostgreSQL-backed store) and test its TTL behavior before deployment.
 
-### express-session Setup
+`secret` must be a strong unpredictable server value loaded from the environment. `resave: false` avoids writing an unchanged session on every response when supported by the store; `saveUninitialized: false` avoids saving a session that was never modified. `cookie: { httpOnly: true, secure: true, sameSite: 'lax', maxAge: ... }` is appropriate over HTTPS with a matching threat model. `secure: true` cookies will not work on ordinary local HTTP. Behind a trusted HTTPS proxy, configure Express `trust proxy` for your actual proxy hops; do not blindly trust arbitrary forwarded headers.
 
-```bash
-npm install express-session
-npm install connect-pg-simple  # PostgreSQL session store (production)
-```
+## 4.2 Cookies Handling
 
-```javascript
-const session = require('express-session');
+A cookie is a browser-held name/value that the browser sends to matching paths/domains according to cookie rules. It is not automatically trustworthy: a user can change an ordinary cookie. `HttpOnly` prevents JavaScript from *reading* it through `document.cookie`, but it does not stop all XSS harm or CSRF. `Secure` restricts sending to HTTPS (subject to browser localhost behavior). `SameSite` controls cross-site sending; `Lax` allows some top-level safe navigations, `Strict` is more restrictive, and `None` requires `Secure` in modern browsers. A cookie's `maxAge` limits its lifetime. Use HTTPS and avoid storing a role or secret in an unsigned client cookie.
 
-app.use(session({
-  secret: process.env.SESSION_SECRET,  // Used to sign session ID cookie
-  resave: false,              // Don't re-save session if unchanged
-  saveUninitialized: false,   // Don't save empty sessions
-  
-  // Cookie configuration
-  cookie: {
-    secure: process.env.NODE_ENV === 'production',  // HTTPS only in prod
-    httpOnly: true,      // Not accessible via JavaScript
-    maxAge: 24 * 60 * 60 * 1000  // 24 hours in milliseconds
-  },
-  
-  // Session store (default: MemoryStore - dev only!)
-  // store: new PgSession({ pool }) - for production
-}));
-```
-
-> [!warning] MemoryStore in Production
-> The default `MemoryStore` is **not suitable for production**:
-> - Leaks memory (sessions not cleaned up)
-> - Doesn't work with multiple server instances
-> Use `connect-redis`, `connect-pg-simple`, or `connect-mongo` in production.
-
----
-
-### Using Sessions
-
-```javascript
-// Set session data
-app.post('/login', async (req, res) => {
-  const { email, password } = req.body;
-  const user = await authenticateUser(email, password);
-  
-  if (user) {
-    // Store data in session
-    req.session.userId = user.id;
-    req.session.username = user.name;
-    req.session.role = user.role;
-    req.session.isAuthenticated = true;
-    
-    // Regenerate session ID to prevent session fixation
-    req.session.regenerate((err) => {
-      if (err) return next(err);
-      res.redirect('/dashboard');
-    });
-  } else {
-    res.status(401).json({ error: 'Invalid credentials' });
-  }
-});
-
-// Read session data
-app.get('/dashboard', (req, res) => {
-  if (!req.session.isAuthenticated) {
-    return res.redirect('/login');
-  }
-  
-  res.json({
-    message: `Welcome, ${req.session.username}!`,
-    role: req.session.role
-  });
-});
-
-// Destroy session (logout)
-app.post('/logout', (req, res) => {
-  req.session.destroy((err) => {
-    if (err) console.error('Session destroy error:', err);
-    res.clearCookie('connect.sid');  // Clear session cookie
-    res.redirect('/login');
-  });
-});
-
-// Modify session data
-app.post('/update-theme', (req, res) => {
-  req.session.theme = req.body.theme;
-  req.session.save((err) => {  // Explicitly save if resave:false
-    if (err) console.error(err);
-    res.json({ success: true });
-  });
-});
-```
-
-### Session Lifecycle
-
-```mermaid
-graph LR
-    A[User logs in] --> B[Session created<br/>with unique ID]
-    B --> C[Session ID sent<br/>in cookie]
-    C --> D[User makes requests<br/>with session cookie]
-    D --> E[Server looks up session<br/>by ID]
-    E --> F[Access session<br/>data]
-    F --> G{Logged out<br/>or expired?}
-    G -->|Logout| H[Session destroyed]
-    G -->|Expired| I[Session<br/>auto-deleted]
-    G -->|Active| D
-```
-
----
-
-## 4.2 Cookies
-
-### What are Cookies?
-
-==Cookies== are small pieces of data stored on the **client's browser** and sent automatically with every request to the server. Max size: ~4KB.
-
-```bash
-npm install cookie-parser
-```
+`express-session` reads its own session cookie and does **not** require `cookie-parser`. To read an unrelated preference cookie through `req.cookies`, register `cookie-parser` before the route:
 
 ```javascript
 const cookieParser = require('cookie-parser');
-app.use(cookieParser(process.env.COOKIE_SECRET));  // Secret for signed cookies
-```
+app.use(cookieParser());
 
----
-
-### Creating Cookies
-
-```javascript
-// res.cookie(name, value, options)
-app.get('/set-cookies', (req, res) => {
-  
-  // Basic cookie
-  res.cookie('username', 'alice');
-  
-  // Cookie with options
-  res.cookie('userId', '42', {
-    maxAge: 24 * 60 * 60 * 1000,  // 24 hours (milliseconds)
-    expires: new Date(Date.now() + 86400000),  // Alternative: specific date
-    httpOnly: true,      // Cannot be read by JavaScript (XSS protection)
-    secure: true,        // Only sent over HTTPS
-    sameSite: 'strict',  // CSRF protection: 'strict', 'lax', or 'none'
-    domain: 'example.com',  // Which domain can receive
-    path: '/'               // Which paths can receive
-  });
-  
-  // Signed cookie (tamper-proof)
-  res.cookie('sessionData', 'important-data', { signed: true });
-  
-  res.send('Cookies set!');
+// In a route handler after validating a preference value:
+res.cookie('theme', 'dark', {
+  httpOnly: true, secure: isHttps, sameSite: 'lax', path: '/', maxAge: 86400000
 });
+// On a later request: const theme = req.cookies?.theme;
+// To remove it: res.clearCookie('theme', { path: '/', sameSite: 'lax', secure: isHttps });
 ```
 
-### Reading Cookies
-
-```javascript
-app.get('/read-cookies', (req, res) => {
-  // Unsigned cookies
-  const username = req.cookies.username;
-  const userId = req.cookies.userId;
-  const allCookies = req.cookies;  // All cookies as object
-  
-  // Signed cookies (verified against secret)
-  const sessionData = req.signedCookies.sessionData;
-  // If tampered with: returns false
-  
-  res.json({ username, userId, sessionData });
-});
-```
-
-### Deleting Cookies
-
-```javascript
-// Clear cookie - must match original path/domain options
-app.get('/clear-cookies', (req, res) => {
-  res.clearCookie('username');
-  res.clearCookie('userId', { path: '/' });
-  res.send('Cookies cleared!');
-});
-```
-
----
-
-### Cookie Security Flags
-
-| Flag | Description | Why Important |
-|------|------------|---------------|
-| ==HttpOnly== | Cookie not accessible via JavaScript (`document.cookie`) | Prevents XSS attacks from stealing cookies |
-| ==Secure== | Cookie only sent over HTTPS connections | Prevents interception on HTTP |
-| ==SameSite: Strict== | Cookie not sent with cross-site requests | Best CSRF protection |
-| ==SameSite: Lax== | Sent with same-site and top-level GET cross-site | Balanced CSRF protection |
-| ==SameSite: None== | Sent with all cross-site requests (requires Secure) | For cross-origin APIs |
-| `maxAge` / `expires` | Cookie expiration | Limits exposure window |
-
----
+This is a **handler fragment**, not a standalone program: `app`, `res`, `req` and `isHttps` come from an Express application and request. Treat `theme` as untrusted and allow only `light`/`dark` before using it. `res.clearCookie` must match relevant original cookie options (especially path/domain); it sends an expired cookie but cannot erase a different-path cookie. Signing a cookie detects tampering if the secret remains safe; it does **not** encrypt the value or make it confidential. `cookie-parser` can verify signed cookies into `req.signedCookies` when configured with a secret; it is not the session store.
 
 ## 4.3 Form Processing
 
-### Handling Form Data
+A browser form sends fields under each input's `name`. `express.urlencoded({ extended: false })` parses a standard URL-encoded form into `req.body`; `express.json()` handles JSON API bodies. HTML `required`, `type=email` and `maxlength` help the user but can be bypassed, so the server checks type, length and allowed values. A password must be verified using a one-way password hash, not compared directly to a plaintext database field. Missing, malformed and wrong credentials should not leak whether an account exists.
+
+### Complete local login/logout workflow
+
+This example is a **local teaching demonstration**, not a finished production authentication service. It uses one demo user in memory so the session mechanism is visible; a real application would fetch the user's hash from a database and add rate limits, audit logging, a shared session store and deployment security headers. It includes a CSRF token for POST login/logout because browser cookies are sent automatically. Use Node.js 24, Express 5, `express-session` and bcrypt. The example was reviewed against the official APIs; execution status appears in the progress record.
+
+In a fresh directory run `npm init -y` and `npm install express@5 express-session bcrypt`. Generate a long random `SESSION_SECRET` and choose your own `DEMO_PASSWORD`; set `DEMO_EMAIL` too. For local use, an ignored `.env` file can hold these and `node --env-file=.env session-demo.cjs` can load them. Never commit real secret values. Save the following as `session-demo.cjs`:
 
 ```javascript
-// Parse URL-encoded form data (HTML forms with POST)
-app.use(express.urlencoded({ extended: true }));
-// Parse JSON body (API requests)
-app.use(express.json());
+const express = require('express');
+const session = require('express-session');
+const bcrypt = require('bcrypt');
+const { randomBytes, timingSafeEqual } = require('node:crypto');
 
-// HTML Form
-// <form action="/register" method="POST">
-//   <input name="email" type="email">
-//   <input name="password" type="password">
-//   <button type="submit">Register</button>
-// </form>
-
-// Route handler
-app.post('/register', async (req, res) => {
-  const { name, email, password, confirmPassword } = req.body;
-  
-  // Server-side validation
-  const errors = [];
-  
-  if (!name || name.trim().length < 2) {
-    errors.push('Name must be at least 2 characters');
-  }
-  
-  if (!email || !email.includes('@')) {
-    errors.push('Valid email is required');
-  }
-  
-  if (!password || password.length < 8) {
-    errors.push('Password must be at least 8 characters');
-  }
-  
-  if (password !== confirmPassword) {
-    errors.push('Passwords do not match');
-  }
-  
-  if (errors.length > 0) {
-    return res.status(400).json({ errors });
-  }
-  
-  // Check if email already exists
-  const existingUser = await pool.query('SELECT id FROM users WHERE email = $1', [email]);
-  if (existingUser.rows.length > 0) {
-    return res.status(409).json({ error: 'Email already registered' });
-  }
-  
-  // Hash password and create user
-  const hashedPassword = await bcrypt.hash(password, 12);
-  const result = await pool.query(
-    'INSERT INTO users (name, email, password) VALUES ($1, $2, $3) RETURNING id, name, email',
-    [name.trim(), email.toLowerCase(), hashedPassword]
-  );
-  
-  res.status(201).json({ success: true, user: result.rows[0] });
-});
-```
-
----
-
-## 4.4 Complete Login/Logout Flow
-
-```javascript
-// middleware/authSession.js
-function requireAuth(req, res, next) {
-  if (!req.session.isAuthenticated) {
-    return res.status(401).json({ error: 'Authentication required' });
-  }
-  next();
+const secret = process.env.SESSION_SECRET;
+const email = process.env.DEMO_EMAIL;
+const password = process.env.DEMO_PASSWORD;
+if (!secret || secret.length < 32 || !email || !password) {
+  throw new Error('Set SESSION_SECRET (32+ characters), DEMO_EMAIL and DEMO_PASSWORD');
 }
 
-function requireRole(role) {
-  return (req, res, next) => {
-    if (!req.session.isAuthenticated) {
-      return res.status(401).json({ error: 'Not authenticated' });
-    }
-    if (req.session.role !== role) {
-      return res.status(403).json({ error: 'Insufficient permissions' });
-    }
-    next();
-  };
-}
-
-// Login
-app.post('/auth/login', async (req, res) => {
-  try {
-    const { email, password } = req.body;
-    
-    if (!email || !password) {
-      return res.status(400).json({ error: 'Email and password required' });
-    }
-    
-    // Get user from DB
-    const result = await pool.query('SELECT * FROM users WHERE email = $1', [email.toLowerCase()]);
-    
-    if (result.rows.length === 0) {
-      return res.status(401).json({ error: 'Invalid email or password' });
-    }
-    
-    const user = result.rows[0];
-    
-    // Verify password
-    const isValid = await bcrypt.compare(password, user.password);
-    if (!isValid) {
-      return res.status(401).json({ error: 'Invalid email or password' });
-    }
-    
-    // Set session
-    req.session.isAuthenticated = true;
-    req.session.userId = user.id;
-    req.session.username = user.name;
-    req.session.role = user.role;
-    
-    res.json({ message: 'Login successful', username: user.name });
-    
-  } catch (err) {
-    res.status(500).json({ error: 'Login failed' });
+const app = express();
+app.use(express.urlencoded({ extended: false, limit: '8kb' }));
+app.use(session({
+  name: 'ty.sid',
+  secret,
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    httpOnly: true,
+    secure: false, // local HTTP demo only; use true with HTTPS in production
+    sameSite: 'lax',
+    maxAge: 30 * 60 * 1000,
+    path: '/'
   }
-});
+}));
 
-// Logout
-app.post('/auth/logout', (req, res) => {
-  req.session.destroy((err) => {
-    res.clearCookie('connect.sid');
-    res.json({ message: 'Logged out successfully' });
+const token = () => randomBytes(32).toString('hex');
+function validToken(received, expected) {
+  if (typeof received !== 'string' || typeof expected !== 'string' ||
+      !/^[a-f0-9]{64}$/.test(received) || !/^[a-f0-9]{64}$/.test(expected)) {
+    return false;
+  }
+  return timingSafeEqual(Buffer.from(received, 'hex'), Buffer.from(expected, 'hex'));
+}
+const regenerate = req => new Promise((resolve, reject) =>
+  req.session.regenerate(error => error ? reject(error) : resolve()));
+const save = req => new Promise((resolve, reject) =>
+  req.session.save(error => error ? reject(error) : resolve()));
+const destroy = req => new Promise((resolve, reject) =>
+  req.session.destroy(error => error ? reject(error) : resolve()));
+
+async function start() {
+  const demoHash = await bcrypt.hash(password, 12);
+  app.get('/login', (req, res) => {
+    req.session.csrfToken = token();
+    res.type('html').send(`<!doctype html><html lang="en"><body>
+      <form action="/login" method="post">
+        <input name="csrf" type="hidden" value="${req.session.csrfToken}">
+        <label>Email <input name="email" type="email" required></label>
+        <label>Password <input name="password" type="password" required></label>
+        <button type="submit">Sign in</button>
+      </form></body></html>`);
   });
-});
 
-// Protected routes
-app.get('/api/profile', requireAuth, async (req, res) => {
-  const user = await pool.query('SELECT id, name, email FROM users WHERE id = $1', [req.session.userId]);
-  res.json(user.rows[0]);
-});
+  app.post('/login', async (req, res) => {
+    const body = req.body ?? {};
+    if (!validToken(body.csrf, req.session.csrfToken)) {
+      return res.status(403).send('Invalid form token');
+    }
+    if (typeof body.email !== 'string' || body.email.length > 254 ||
+        typeof body.password !== 'string' || body.password.length === 0 ||
+        body.password.length > 1024) {
+      return res.status(400).send('Invalid form');
+    }
+    const matches = body.email === email && await bcrypt.compare(body.password, demoHash);
+    if (!matches) return res.status(401).send('Invalid credentials');
 
-app.get('/api/admin', requireRole('admin'), (req, res) => {
-  res.json({ message: 'Admin area' });
-});
+    await regenerate(req); // discard the anonymous ID before assigning identity
+    req.session.userId = 'demo-user';
+    req.session.csrfToken = token();
+    await save(req); // persist before sending a redirect
+    res.redirect(303, '/profile');
+  });
+
+  app.get('/profile', (req, res) => {
+    if (req.session.userId !== 'demo-user') return res.status(401).send('Sign in');
+    res.type('html').send(`<!doctype html><html lang="en"><body>
+      <p>Signed in as demo user.</p>
+      <form action="/logout" method="post">
+        <input name="csrf" type="hidden" value="${req.session.csrfToken}">
+        <button type="submit">Sign out</button>
+      </form></body></html>`);
+  });
+
+  app.post('/logout', async (req, res) => {
+    if (req.session.userId !== 'demo-user') return res.status(401).send('Sign in');
+    if (!validToken(req.body?.csrf, req.session.csrfToken)) {
+      return res.status(403).send('Invalid form token');
+    }
+    await destroy(req);
+    res.clearCookie('ty.sid', { path: '/', sameSite: 'lax', httpOnly: true });
+    res.redirect(303, '/login');
+  });
+
+  app.use((error, req, res, next) => {
+    console.error(error); // server-side diagnostics, never expose the stack
+    if (res.headersSent) return next(error);
+    res.status(500).send('Server error');
+  });
+  app.listen(3000, () => console.log('Local demo: http://localhost:3000/login'));
+}
+start().catch(error => { console.error(error); process.exitCode = 1; });
 ```
 
----
+**Trace:** GET `/login` creates an anonymous session containing a random CSRF token. Browser receives `ty.sid`; the hidden form value matches the server's token. POST validates the token and fields, verifies bcrypt hash, then calls `regenerate`. Only **after** regeneration does it store `userId`, create a new CSRF token and save the new session. The 303 response makes the browser GET `/profile`, which displays only if the new cookie identifies the saved session. POST `/logout` validates the current token, destroys server state, clears the cookie and redirects. A copied old session cookie should not gain the authenticated user ID.
 
-## 4.5 Session-based vs Token-based Authentication
+**Expected tests:** correct credentials and form token reach profile; wrong password returns 401; no CSRF token returns 403; direct `/profile` before login returns 401; logout returns to login and old session cannot reopen profile. The demo runs on local HTTP with `secure:false` for learning only. Behind HTTPS in a real deployment, use `secure:true`, configure trusted proxy settings if necessary, set an appropriate same-site policy, and use a shared store. `HttpOnly` does not replace CSRF or output encoding. Do not display passwords or session IDs in logs.
 
-| Feature | ==Session-based== | ==Token-based (JWT)== |
-|---------|-------------------|-----------------------|
-| State | **Stateful** - server stores session | **Stateless** - server stores nothing |
-| Storage | Server-side (memory/DB) + session ID in cookie | Client-side (localStorage or cookie) |
-| Scalability | Harder (session shared across servers) | Easy (any server can verify token) |
-| Revocation | Easy - delete session from store | Hard - need blacklist (short expiry workaround) |
-| Security | CSRF risk (cookie auto-sent) | XSS risk (if stored in localStorage) |
-| Performance | DB lookup per request | Crypto verification (faster) |
-| Mobile apps | Harder (cookies tricky on mobile) | Better (tokens work anywhere) |
-| Use cases | Traditional web apps, monoliths | APIs, microservices, mobile apps, SPAs |
+## 4.4 Authentication Models
 
-```mermaid
-graph TD
-    A[Session-based] --> A1[Server stores session<br/>data]
-    A --> A2[Cookie holds session ID<br/>only]
-    A --> A3[Stateful - server must be<br/>queried]
-    
-    B[Token-based - JWT] --> B1[Server stores<br/>NOTHING]
-    B --> B2[Token holds all<br/>user data]
-    B --> B3[Stateless - server verifies<br/>signature only]
-```
+A **session-based** flow stores the authenticated identity in server session data; the browser holds an opaque ID cookie. A **token-based** flow may send a signed JWT bearer token with each request; the server validates its signature, issuer/audience/expiry and current authorization policy. A JWT can still depend on server state for revocation or current roles, so “tokens are always fully stateless” is false. A session can also be backed by a shared store across server instances, so “sessions cannot scale” is false. The differences are design tradeoffs.
 
----
+| Question | Server session | Signed bearer token |
+|---|---|---|
+| What does client send? | Opaque session ID, commonly a cookie | Token, commonly in Authorization header or cookie |
+| Where is main identity state? | Server store | Token claims plus any server checks |
+| Simple revocation? | Delete/invalidate stored session | Requires expiry/revocation strategy |
+| Main browser risk | Stolen session ID; cookie-triggered CSRF | Stolen token; if cookie-carried, CSRF also applies |
+| Scaling consideration | Shared/replicated session store | Key management and revocation consistency |
 
-## Key Definitions
+Neither method is inherently immune to XSS or CSRF. An HttpOnly cookie reduces direct script access to the token/ID, but injected script can still make same-origin requests. Storing a bearer token in JavaScript-accessible storage exposes it to script execution. The actual transport and controls matter more than the label “session” or “JWT.” Chapter 5 gives JWT structure and role checks.
 
-| Term | Definition |
-|------|-----------|
-| ==Session== | Server-side data storage mechanism to maintain state between HTTP requests |
-| ==express-session== | Express middleware for session management |
-| ==Cookie== | Small client-side key-value data store (max ~4KB) |
-| ==HttpOnly flag== | Cookie inaccessible to JavaScript - prevents XSS theft |
-| ==Secure flag== | Cookie only transmitted over HTTPS |
-| ==SameSite== | Cookie attribute controlling cross-site request behavior (CSRF protection) |
-| ==Stateful== | Server maintains state information about the client |
-| ==Stateless== | Server treats each request independently (no stored client state) |
-| ==Session Fixation== | Attack where attacker sets session ID; prevented by `req.session.regenerate()` |
-| ==CSRF== | Cross-Site Request Forgery - tricking users into unwanted actions |
+## Common mistakes, examination preparation and practice
 
----
+- Assigning `req.session.userId` **before** `regenerate` loses the assignment when the new empty session replaces the old one.
+- A signed cookie is integrity-protected, not encrypted or automatically authorized.
+- `cookie-parser` is optional for custom cookie parsing; `express-session` does not need it for its own cookie.
+- Clearing the wrong cookie name/path leaves the browser's real cookie intact; destroying the server record is still essential.
+- A browser form's `required` attribute is not server validation.
+- SameSite helps reduce CSRF but does not cover every same-site or application-specific threat; use an explicit anti-CSRF design for state changes.
+- `MemoryStore` is not a production session store.
 
-## Practice Questions
+For a long answer, draw the browser-cookie → Express middleware → store flow, show the regeneration point during login and destruction point during logout, then compare sessions and JWTs by transport, revocation and browser threats. Do not claim `HttpOnly` prevents all XSS or that JWT automatically solves scaling.
 
-> [!question] Short Answer Questions
-> 1. What is a session? Why are sessions needed if HTTP is stateless?
-> 2. Explain how `express-session` works. What is the session lifecycle?
-> 3. Why should you not use `MemoryStore` in production?
-> 4. What is a cookie? List the security flags and their purposes.
-> 5. What is the difference between `httpOnly` and `secure` cookie flags?
-> 6. What is `SameSite` cookie attribute and how does it prevent CSRF?
-> 7. How do you create, read, and delete cookies with `cookie-parser`?
-> 8. Explain server-side form validation with an example.
-> 9. Write a complete login/logout route using express-session.
-> 10. Compare session-based and token-based authentication in a table.
+**Practice:** (1) Predict what happens if userId is set before `regenerate`. (2) Explain why a copied hidden `role=admin` value cannot authorize an action. (3) Add a form field `theme` and validate it against `light`/`dark` before setting a cookie. (4) Describe how a browser request using a stolen session ID differs from one using an expired JWT. (5) Explain which values are inside the `ty.sid` cookie and which stay in the session store.
 
----
+> [!question]- Check your reasoning
+> (1) The new session has no userId unless it is set again. (2) The browser controls hidden fields. (5) The browser cookie carries a signed session identifier; `userId` and CSRF token stay in server session data, although the CSRF token is also sent to the legitimate page as a hidden value.
 
-## Navigation
+## Quick revision, references and navigation
 
-- [[Unit-3|← Unit 3: Introduction to React]]
-- [[Syllabus| Syllabus]]
-- [[Unit-5|Unit 5: Authentication & Authorization →]]
-- [[Important-Questions| Important Questions]]
-- [[Revision| Revision]]
+`express-session` stores data server-side and sends a signed ID cookie. `regenerate` before assigning authenticated identity; save before redirect; destroy on logout. `res.cookie` sets a browser value; `req.cookies` needs `cookie-parser` for ordinary cookies; `res.clearCookie` needs matching attributes. `HttpOnly` limits script reading, `Secure` limits transport, `SameSite` affects cross-site sending. Validate all form data on the server. Sessions and JWTs have different state/revocation choices, not a universal winner.
+
+- [ ] I can trace login, protected request and logout without losing session state.
+- [ ] I can explain what cookie attributes protect and what they do not.
+- [ ] I can compare sessions and tokens without absolute claims.
+
+- SPPU, *T.Y.B.Sc. (Computer Science), NEP CBCS 2026–27*, PDF p. 57.
+- [Express session middleware](https://expressjs.com/en/resources/middleware/session/), [cookie parser](https://expressjs.com/en/resources/middleware/cookie-parser/), and [clearCookie](https://expressjs.com/en/5x/api/response/).
+- [OWASP Session Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet).
+
+[[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Unit-3|Previous chapter]] · [[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Unit-5|Next chapter]] · [[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Syllabus|Official syllabus]] · [[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Revision|Revision]]

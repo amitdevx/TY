@@ -29,6 +29,8 @@ These are generated from the SPPU syllabus PDF pp. 56–57. They are **practice 
 
 **Viva: What must Express middleware do after it runs?** It must end the request/response or call `next()` to pass control; otherwise the request waits. Auth middleware ends with 401 on failure and calls `next()` after a verified identity. [[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Unit-2|Chapter 2]].
 
+**Problem-solving: Why must a paginated filtered list use the same filter for its count?** Suppose five science students exist among 50 total students. Returning five `science` rows while saying `total: 50` makes the client offer pages that contain no science students. Both the list query and `COUNT(*)` query must use the same `WHERE category = $1` value. Validate page/limit before computing the offset. [[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Unit-2#2.3 CRUD Implementation|Chapter 2 example]].
+
 ## Chapter 3 — Introduction to React
 
 **Short definition: Props versus state.** Props are inputs passed into a component by its parent; state is retained by the component and updated through a setter. Changing state schedules a render; the component's UI is recalculated from current props and state. [[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Unit-3|Chapter 3]].
@@ -37,6 +39,8 @@ These are generated from the SPPU syllabus PDF pp. 56–57. They are **practice 
 
 **Program-style question: Fetch a student list with `useEffect`.** Keep `students`, `loading` and `error` state. In an effect tied to the API URL, start a fetch, parse a successful response, set students; on failure set error; in `finally` clear loading. Use an `AbortController` or ignore flag in cleanup so a stale request does not update the wrong view. The server remains responsible for authorization of the API, even if routing hides the page. This is a design answer; use [[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Unit-3|Chapter 3]] for the full example.
 
+**Conceptual problem: What happens after two `setCount(count + 1)` calls in one click?** Both calls use the current render's `count` snapshot, so starting at 0 they request 1 twice. The result is 1. Two `setCount(c => c + 1)` calls apply sequential updater functions, giving 2. React then renders the new UI and commits needed DOM changes. [[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Unit-3#3.2 State Management|Chapter 3]].
+
 ## Chapter 4 — Forms, Sessions and Cookies
 
 **Diagram/lifecycle: Explain session login.** The browser submits credentials over HTTPS → server validates input and verifies password → server creates a session in its store → browser receives an opaque session-ID cookie → future requests send that cookie → server loads the session → logout destroys the session and clears the cookie. A cookie flag `HttpOnly` limits JavaScript access; `Secure` limits transmission to HTTPS; `SameSite` helps control cross-site sending. These flags do not replace server authorization. [[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Unit-4|Chapter 4]].
@@ -44,6 +48,8 @@ These are generated from the SPPU syllabus PDF pp. 56–57. They are **practice 
 **Difference-between: Sessions versus JWT bearer tokens.** In the stated session model, the server retrieves mutable login state using an opaque cookie identifier, so logout can invalidate the stored session. In a signed-JWT model, the server verifies a bearer token's signature and claims without necessarily looking up session state; the token can remain valid until expiry unless revocation/account checks are added. Cookies and JWTs are different concepts: a JWT can itself be transported in a cookie, and a session ID can be sent in a header. [[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Unit-4|Chapter 4]].
 
 **Viva: Why validate forms on the server?** Any client can bypass browser or React validation and send an HTTP request directly. The server must validate expected types, lengths and formats before storing or using data, and must still parameterize SQL. [[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Unit-4|Chapter 4]].
+
+**Trace question: When should `req.session.regenerate` occur during login?** Verify credentials, regenerate the anonymous session ID, then assign authenticated `userId` to the **new** session and save it before redirecting. Assigning userId before regeneration loses that assignment when Express creates the new session. On logout, destroy the server record and clear the matching browser cookie. [[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Unit-4#4.3 Form Processing|Chapter 4]].
 
 ## Chapter 5 — Authentication and Authorization
 

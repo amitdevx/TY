@@ -39,7 +39,7 @@ Revise HTML, CSS, JavaScript/ES6, HTTP requests, Node server basics, relational 
 
 ## Practical mapping
 
-[[04-Labs/Semester-VI/CS-356-MJ-P/Lab-Overview|CS-356-MJ-P]] combines Advanced Java and Web Technology-II. Official Web assignments are 6 (secure `pg` connectivity), 7 (Express CRUD/docs), 8 (React components/state), 9 (hooks/routing/API), 10 (forms/cookies/sessions/authentication), and 11 (JWT/bcrypt authorization). Guides 8–11 are still pending. Do not treat one assignment file as evidence that all its required deliverables are complete.
+[[04-Labs/Semester-VI/CS-356-MJ-P/Lab-Overview|CS-356-MJ-P]] combines Advanced Java and Web Technology-II. Official Web assignments are 6 (secure `pg` connectivity), 7 (Express CRUD/docs), 8 (React components/state), 9 (hooks/routing/API), 10 (forms/cookies/sessions/authentication), and 11 (JWT/bcrypt authorization). Guides 8–11 have been drafted but still require full practical verification; assignment work remains on hold while theory is completed.
 
 ## Revision, examination and progress
 

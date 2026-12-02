@@ -1,514 +1,241 @@
 ---
-title: "CS-353 Unit 3 - Introduction to React"
-subject: "Web Technology II"
+title: "Introduction to React"
+subject: "Web Technology-II"
 subject_code: "CS-353-MJ-T"
-unit: 3
-chapter: "Introduction to React"
-hours: 10
 semester: VI
-tags:
-  - semester-vi
-  - web-technology-ii
-  - unit-3
-  - react
-  - jsx
-  - hooks
-  - components
-  - state
-  - routing
-aliases:
-  - CS353 Unit 3
-  - React Basics
-created: 2026-06-16
-updated: 2026-06-16
+unit: 3
+hours: 10
+type: unit-note
+tags: [semester-vi, web-technology-ii, react]
+content_status: in-progress
+study_status: not-started
 ---
 
-[[00-Dashboard/Home|Home]] | [[02-Semester-VI/Semester-VI-Dashboard|Semester VI]] | [[Overview]] | [[Syllabus]] | [[Unit-1]] | [[Unit-2]] | [[Unit-3]] | [[Unit-4]] | [[Unit-5]] | [[Important-Questions|Imp. Qs]] | [[Revision]] | [[Interview-Prep]]
+# Chapter 3 — Introduction to React
 
+## Chapter overview
 
-# Unit 3: Introduction to React *(10 Hours)*
+A web page that displays server data must change when a user clicks, a response arrives, or the URL changes. React lets you describe the interface as components whose output depends on **props** and **state**. It then coordinates rendering and DOM updates. This 10-hour chapter follows official 3.1–3.4 (SPPU PDF p. 57), beginning with one component and progressing to API data and client-side routing. The earlier React chapter is preserved as [[08-Resources/Web-Technology-II-Previous-React-Notes-Supplementary|unreviewed supplementary material]].
 
-> [!important] Learning Objectives
-> After this unit, you should be able to:
-> - Explain React's core concepts: components, JSX, virtual DOM
-> - Build functional components with props and state
-> - Use React Hooks: `useState` and `useEffect`
-> - Fetch data from an API inside `useEffect`
-> - Implement client-side routing with `react-router-dom`
+## Why do we need this chapter?
 
----
+Without a UI model, code may directly query and rewrite DOM nodes after every event, making it hard to tell which state belongs to which screen. React's model is: current props/state → component output → browser view. An event updates state; React renders again and commits necessary DOM changes. A fetch is an external interaction and needs explicit loading, error and cleanup behavior. The backend in [[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Unit-2|Chapter 2]] supplies JSON; React presents it.
 
-## Topics at a Glance
+## Prerequisites, objectives and official checklist
 
-```mermaid
-mindmap
-  root((Unit 3: React))
-    Fundamentals
-      What is React
-      SPA concept
-      create-react-app
-    Components
-      Functional
-      Class (legacy)
-      Component Tree
-    JSX
-      Syntax rules
-      Expressions
-      createElement
-    Virtual DOM
-      How it works
-      Reconciliation
-      Diffing
-    Props
-      Passing data down
-      PropTypes
-      Default props
-    State
-      useState
-      Immutability
-      State updates
-    Hooks
-      useState
-      useEffect
-      Cleanup
-      Dependencies
-    API Integration
-      fetch + useEffect
-      axios
-      loading/error states
-    Routing
-      react-router-dom
-      BrowserRouter
-      Route Link Navigate
+Revise JavaScript functions, arrays, objects, promises, `fetch`, HTML forms, HTTP and ES modules. You should be able to trace a render, write JSX and a component, distinguish props/state, use `useState` and `useEffect` correctly, fetch the Chapter 2 API, and configure a basic route.
+
+- [ ] 3.1 React Fundamentals: components/JSX; rendering flow and virtual DOM concept
+- [ ] 3.2 State Management: props versus state; updating UI dynamically
+- [ ] 3.3 React Hooks: `useState`; `useEffect` for lifecycle and API calls
+- [ ] 3.4 Integration and Routing: fetching backend APIs; basic client-side routing
+
+The code below targets React with a current Vite React project and React Router's **declarative** API (`react-router` package). React Router packages and imports differ across major versions; check the installed package, rather than mixing v6 `react-router-dom` instructions with v7 documentation.
+
+## 3.1 React Fundamentals
+
+### Components and JSX syntax
+
+A **component** is a function that returns a description of UI. Its name begins with a capital letter so JSX distinguishes it from an HTML tag. The function receives **props**, an object of values supplied by its parent. It should calculate output without changing props or causing external side effects during render.
+
+```jsx
+function StudentCard({ student }) {
+  return (
+    <article>
+      <h2>{student.name}</h2>
+      <p>Marks: {student.marks}</p>
+    </article>
+  );
+}
+
+const student = { id: 1, name: 'Asha', marks: 91 };
+// In a parent's return: <StudentCard student={student} />
 ```
 
----
+JSX resembles HTML but is JavaScript syntax compiled by the build tool. `{student.name}` evaluates a JavaScript expression and becomes text. Use `className` for a CSS class, `htmlFor` on a label, and `onClick={handler}` for a click callback. Components return one enclosing element or a fragment (`<>...</>`). A list of components needs a stable `key`, such as `<StudentCard key={student.id} student={student} />`; keys help React associate list children between renders. An array index is poor when items can reorder, because state may attach to the wrong row.
 
-## 3.1 What is React?
+React escapes text inserted through normal JSX expressions. Do not use `dangerouslySetInnerHTML` with untrusted API text. JSX values are not HTML strings: `'<b>Asha</b>'` in `{...}` displays as text rather than becoming a bold element. JavaScript conditions can choose markup:
 
-==React== is an open-source **JavaScript library** for building user interfaces, developed by **Facebook (Meta)** and released in 2013.
+```jsx
+function Result({ students }) {
+  if (students.length === 0) return <p>No students found.</p>;
+  return <ul>{students.map(s => <li key={s.id}>{s.name}</li>)}</ul>;
+}
+```
 
-**Key characteristics:**
-- **Component-based**: UI broken into reusable, isolated pieces
-- **Declarative**: Describe what you want, React handles how
-- **Virtual DOM**: Efficiently updates only what's necessary
-- **Unidirectional data flow**: Data flows from parent to child
-- **SPA (Single Page Application)**: One HTML page, dynamic content
+This empty state is different from a network failure; a caller should represent those separately. A component tree forms naturally: `App` renders `StudentPage`, which renders `Result`, which renders list items. A child should receive needed data through props rather than reaching into its parent's local variable.
 
-**SPA vs MPA:**
+### Rendering flow and virtual DOM concept
 
-| | Multi-Page App (MPA) | Single-Page App (SPA) |
+A **render** is React calling components to calculate what UI should look like. A **commit** is React applying changes to the DOM. Finally the browser paints pixels. A state setter requests another render; it does not immediately mutate the DOM or the state value inside the current event handler.
+
+```mermaid
+flowchart LR
+  A[Event or new props] --> B[Render: call components]
+  B --> C[Compare output with prior tree]
+  C --> D[Commit needed DOM changes]
+  D --> E[Browser paints]
+```
+
+“Virtual DOM” is a common teaching term for React's in-memory element description. The useful mental model is **reconciliation**: React compares the previous and next render trees and preserves or replaces component/DOM identity according to element type, position and keys. It does not promise the mathematically smallest possible set of DOM operations or that every rerender touches the DOM. If output is unchanged, React may leave DOM nodes untouched. If a list key changes, React may recreate that item's component and lose local state. Rendering can occur without a browser commit, so do not perform a network request or other side effect during render.
+
+**Trace:** `StudentCard` receives `{name:'Asha'}`. Parent later passes `{name:'Bela'}` at the same position with the same key/type. React calls the component again and changes its heading text. If parent changes the component type or key, React may replace the old component, resetting its local state. This distinction helps diagnose unexpected form resets.
+
+## 3.2 State Management
+
+### Props versus state
+
+**Props** are read-only inputs to a component, supplied by a parent. **State** is data React remembers for a component instance between renders. A child must not mutate its props, and state should be changed through its setter. If two siblings need to coordinate a selected student, lift the shared state to their nearest common parent and pass values/callbacks down; avoid two independent copies that can disagree.
+
+| Question | Props | State |
 |---|---|---|
-| Navigation | Full page reload | Client-side routing |
-| Speed | Slower | Faster after initial load |
-| SEO | Better | Needs SSR for best SEO |
-| Example | Traditional website | Gmail, Twitter, React app |
+| Who owns the value? | Parent/caller | Component that declares it |
+| Can this component assign to it? | No | Request a new value with setter |
+| What can change the view? | New prop from parent | State update triggers render |
 
----
+A state value is a **snapshot for one render**. Suppose a handler runs `setCount(count + 1); setCount(count + 1);` while `count` was 0: both calculations use the same snapshot, so the result is 1, not 2. To express two sequential increments, use `setCount(c => c + 1)` twice; React queues both updater functions and applies them in order. This is why prior-state updates use functional setters.
 
-## 3.2 Setting Up React
-
-```bash
-# Option 1: Create React App (CRA)
-npx create-react-app my-app
-cd my-app
-npm start
-
-# Option 2: Vite (faster, recommended for new projects)
-npm create vite@latest my-app -- --template react
-cd my-app
-npm install
-npm run dev
-```
-
-**Project structure:**
-```
-my-app/
-├── public/
-│   └── index.html      ← Single HTML page
-├── src/
-│   ├── App.js           ← Root component
-│   ├── index.js         ← Entry point (ReactDOM.render)
-│   └── components/
-│       └── Header.js
-└── package.json
-```
-
----
-
-## 3.3 JSX - JavaScript XML
-
-==JSX== (JavaScript XML) is a **syntax extension** for JavaScript that allows writing HTML-like code inside JavaScript files.
-
-```jsx
-// JSX
-const element = <h1 className="title">Hello, {name}!</h1>;
-
-// What Babel compiles it to (pure JS):
-const element = React.createElement(
-  'h1',
-  { className: 'title' },
-  'Hello, ' + name + '!'
-);
-```
-
-### JSX Rules
-
-```jsx
-// 1. Return a single root element (or Fragment)
-return (
-  <div>              {/* Single root */}
-    <h1>Title</h1>
-    <p>Content</p>
-  </div>
-);
-
-// Or use Fragment (no extra DOM node)
-return (
-  <>
-    <h1>Title</h1>
-    <p>Content</p>
-  </>
-);
-
-// 2. Use className instead of class
-<div className="container">...</div>
-
-// 3. Self-close single tags
-<img src="photo.jpg" alt="Photo" />
-<br />
-<input type="text" />
-
-// 4. Embed JavaScript expressions with {}
-const name = "Alice";
-<p>Hello, {name}!</p>
-<p>2 + 2 = {2 + 2}</p>
-<p>Today: {new Date().toLocaleDateString()}</p>
-
-// 5. Inline styles as objects
-<p style={{ color: 'red', fontSize: '16px' }}>Red text</p>
-
-// 6. CamelCase for HTML attributes
-<input onChange={handleChange} />    // not onchange
-<label htmlFor="email">...</label>  // not for
-```
-
----
-
-## 3.4 Components
-
-### Functional Components (Modern)
-
-```jsx
-// Simple functional component
-function Greeting({ name, age }) {
-  return (
-    <div>
-      <h1>Hello, {name}!</h1>
-      <p>Age: {age}</p>
-    </div>
-  );
-}
-
-// Arrow function syntax
-const Button = ({ label, onClick, disabled = false }) => (
-  <button onClick={onClick} disabled={disabled}>
-    {label}
-  </button>
-);
-
-// Usage
-<Greeting name="Alice" age={25} />
-<Button label="Submit" onClick={() => console.log('clicked')} />
-```
-
-### Conditional Rendering
-
-```jsx
-function UserStatus({ isLoggedIn, username }) {
-  // Using ternary
-  return (
-    <div>
-      {isLoggedIn ? (
-        <p>Welcome, {username}!</p>
-      ) : (
-        <p>Please log in.</p>
-      )}
-      
-      {/* Short-circuit (&&) - only renders if true */}
-      {isLoggedIn && <button>Logout</button>}
-    </div>
-  );
-}
-```
-
-### List Rendering
-
-```jsx
-function ProductList({ products }) {
-  return (
-    <ul>
-      {products.map(product => (
-        <li key={product.id}>  {/* key is REQUIRED */}
-          {product.name} - ₹{product.price}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-// Usage
-const products = [
-  { id: 1, name: "Laptop", price: 50000 },
-  { id: 2, name: "Mouse", price: 800 }
-];
-<ProductList products={products} />
-```
-
-> [!warning] Keys in Lists
-> Always provide a unique `key` prop when rendering lists. React uses keys to efficiently update only changed items. Never use array index as key if list can be reordered.
-
----
-
-## 3.5 Virtual DOM
-
-### What is the Virtual DOM?
-
-The ==Virtual DOM== is a **lightweight JavaScript representation** of the actual DOM. React maintains this in memory and syncs it with the real DOM efficiently.
-
-```mermaid
-graph TD
-    A[State/Props Change] --> B[React re-renders<br/>virtual DOM]
-    B --> C[Diffing Algorithm<br/> compares old vs new]
-    C --> D[Finds minimal<br/>changes needed]
-    D --> E[Reconciliation:<br/>Updates only<br/>changed real DOM nodes]
-    E --> F[Browser renders<br/>updated UI]
-```
-
-**Diffing Algorithm:**
-1. Compares two virtual DOM trees element by element
-2. If element type changed → unmount old, mount new
-3. If element type same → update attributes only
-4. Keys help identify which list items changed
-
----
-
-## 3.6 Props vs State
-
-| Feature | ==Props== | ==State== |
-|---------|-----------|-----------|
-| Definition | Data passed from parent to child | Data managed within a component |
-| Direction | Parent → Child (one-way) | Internal to component |
-| Mutability | **Read-only** (immutable in child) | Mutable (via setter) |
-| Who controls | Parent component | The component itself |
-| Triggers re-render | Yes (when parent re-renders) | Yes (when state changes) |
-| Syntax | `function Comp({ name })` | `const [value, setValue] = useState()` |
-
----
-
-## 3.7 React Hooks
-
-### useState
-
-==useState== is a Hook that lets you add **state** to functional components.
+### Updating UI dynamically
 
 ```jsx
 import { useState } from 'react';
 
-function Counter() {
-  const [count, setCount] = useState(0);  // [state, setter]
-  const [name, setName] = useState('');
-  const [user, setUser] = useState(null);
-  const [items, setItems] = useState([]);
-  
+export function ScoreCounter() {
+  const [score, setScore] = useState(0);
   return (
-    <div>
-      <p>Count: {count}</p>
-      <button onClick={() => setCount(count + 1)}>Increment</button>
-      <button onClick={() => setCount(prev => prev - 1)}>Decrement</button>
-      {/* Use functional update when new state depends on old state */}
-      <button onClick={() => setCount(prev => prev + 1)}>Safe Increment</button>
-    </div>
+    <section>
+      <p>Score: {score}</p>
+      <button onClick={() => setScore(s => s + 1)}>Add one</button>
+      <button onClick={() => { setScore(s => s + 1); setScore(s => s + 1); }}>
+        Add two
+      </button>
+    </section>
   );
 }
 ```
 
-**State update rules:**
-```jsx
-//  Never mutate state directly
-state.push(newItem);    // WRONG
-state.name = "Alice";  // WRONG
+Initial score is 0; clicking Add two once requests state 2 and React renders “Score: 2.” `score++` would mutate a local snapshot but would not ask React to render. For arrays/objects, create a new value: `setStudents(list => [...list, newStudent])` or `setStudents(list => list.filter(s => s.id !== removedId))`. Mutating the existing array in place can leave React unaware of a meaningful change and also corrupt prior render snapshots. Keep only necessary state: if `passedCount` can be calculated from `students` during render, do not store a second value that might become stale.
 
-//  Always create new references
-setItems([...items, newItem]);                          // Add to array
-setItems(items.filter(item => item.id !== removeId));  // Remove from array
-setUser({ ...user, name: "Alice" });                   // Update object property
-```
+## 3.3 React Hooks
 
----
+A **Hook** is a React function that lets a component use React features. Call Hooks at the top level of a component or custom Hook, in the same order on every render. Do not call `useState` inside an `if`, loop or event callback. This rule lets React associate each Hook call with its stored state.
 
-### useEffect
+### `useState` for state handling
 
-==useEffect== lets you perform **side effects** in functional components (data fetching, subscriptions, DOM manipulation).
+`const [value, setValue] = useState(initial)` gives the current render's value and a setter. `initial` is used for initial state; a later prop change does not automatically reinitialize it. A state setter may batch updates, so logging `value` immediately after `setValue(...)` logs the old render's snapshot. If a value should always equal a prop, use the prop directly rather than copying it into state without a reason.
+
+A useful small test is to click Add one, Add two, then Add one on `ScoreCounter`: expected scores are 1, 3, 4. Try replacing functional setters with `setScore(score + 1)` and predict why Add two then adds only one. This example isolates the state model before API calls make timing more complex.
+
+### `useEffect` for lifecycle and API calls
+
+An Effect synchronizes a component with an **external system**, such as a network connection, timer, subscription or request. It runs after React commits, not while the component function calculates JSX. The dependency array identifies reactive values it uses. With `[studentId]`, React runs setup on mount and when `studentId` changes; before the next setup or on unmount it runs cleanup. Without an array, setup follows every commit. With `[]`, it normally runs after mount, but development Strict Mode intentionally performs an extra setup/cleanup cycle to detect missing cleanup. Therefore do not promise an Effect runs exactly once in every environment.
 
 ```jsx
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
-function UserProfile({ userId }) {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  
+function Clock() {
+  const [seconds, setSeconds] = useState(0);
   useEffect(() => {
-    // Runs after render
-    console.log('Effect ran!');
-    
-    setLoading(true);
-    
-    fetch(`/api/users/${userId}`)
-      .then(res => res.json())
-      .then(data => {
-        setUser(data);
-        setLoading(false);
-      })
-      .catch(err => {
-        setError('Failed to load user');
-        setLoading(false);
-      });
-    
-    // Cleanup function (optional) - runs before next effect or unmount
-    return () => {
-      console.log('Cleanup ran');
-      // Cancel subscriptions, clear timers, abort requests
-    };
-    
-  }, [userId]);  // Dependency array - effect runs when userId changes
-  
-  if (loading) return <p>Loading...</p>;
-  if (error) return <p>{error}</p>;
-  if (!user) return null;
-  
-  return <div><h1>{user.name}</h1><p>{user.email}</p></div>;
+    const timer = setInterval(() => setSeconds(s => s + 1), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  return <p>Elapsed: {seconds}</p>;
 }
 ```
 
-### useEffect Dependency Array
+The setup starts one timer; cleanup clears it before remount/unmount. Without cleanup, leaving and returning to the component could accumulate timers. The updater form uses the latest state, so `seconds` need not be an Effect dependency. An event-specific action such as “submit this form” belongs in the event handler, not an Effect watching a flag, because the event directly supplies its cause.
+
+For a fetch Effect, check `response.ok` before JSON parsing: `fetch` resolves its Promise for HTTP 404/500 responses. Abort or ignore stale responses when a parameter changes, or an older request can overwrite a newer screen. React's docs allow ignoring stale results even if the network request itself cannot be undone. Do not leave `error` from a previous request visible after starting a new one.
+
+## 3.4 Integration and Routing
+
+### Fetching backend APIs
+
+The following complete component reads the Chapter 2 list route. It handles loading, HTTP errors, empty results, pagination and stale requests. Put it in `src/StudentList.jsx` of a Vite React project. The API URL `/api/students` assumes the frontend is served from the same origin as the Express API or a Vite development proxy is configured. The code was **reviewed against React documentation but not compiled or browser-run here**.
 
 ```jsx
-// No dependency array → runs after EVERY render
-useEffect(() => { console.log('Every render') });
+import { useEffect, useState } from 'react';
 
-// Empty array [] → runs ONCE after initial mount
-useEffect(() => {
-  console.log('Mounted');
-  return () => console.log('Unmounted');
-}, []);
-
-// With dependencies → runs when dependencies change
-useEffect(() => {
-  fetchUser(userId);  // Refetches when userId changes
-}, [userId]);
-
-useEffect(() => {
-  document.title = `Page ${page}`;
-}, [page]);
-```
-
----
-
-## 3.8 API Integration with useEffect
-
-```jsx
-import { useState, useEffect } from 'react';
-import axios from 'axios';  // or use fetch
-
-function ProductList() {
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+export default function StudentList() {
   const [page, setPage] = useState(1);
-  
+  const [students, setStudents] = useState([]);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
   useEffect(() => {
-    let cancelled = false;  // Prevent race conditions
-    
-    const fetchProducts = async () => {
+    const controller = new AbortController();
+    async function load() {
+      setLoading(true);
+      setError('');
       try {
-        setLoading(true);
-        const response = await axios.get(`/api/products?page=${page}&limit=10`);
-        if (!cancelled) {
-          setProducts(response.data.data);
+        const response = await fetch(`/api/students?page=${page}&limit=10`, {
+          signal: controller.signal
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const body = await response.json();
+        if (!Array.isArray(body.data) || !Number.isInteger(body.total)) {
+          throw new Error('Unexpected API response');
         }
-      } catch (err) {
-        if (!cancelled) {
-          setError(err.message || 'Failed to fetch products');
+        if (!controller.signal.aborted) {
+          setStudents(body.data);
+          setTotal(body.total);
+        }
+      } catch (cause) {
+        if (!controller.signal.aborted) {
+          setError('Could not load students. Try again later.');
+          setStudents([]);
+          setTotal(0);
         }
       } finally {
-        if (!cancelled) setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
-    };
-    
-    fetchProducts();
-    return () => { cancelled = true; };  // Cleanup: cancel stale requests
-    
+    }
+    load();
+    return () => controller.abort();
   }, [page]);
-  
+
   return (
-    <div>
-      {loading && <div className="spinner">Loading...</div>}
-      {error && <div className="error">{error}</div>}
-      {!loading && !error && (
-        <>
-          <ul>
-            {products.map(p => (
-              <li key={p.id}>{p.name} - ₹{p.price}</li>
-            ))}
-          </ul>
-          <button onClick={() => setPage(p => p - 1)} disabled={page === 1}>Prev</button>
-          <span>Page {page}</span>
-          <button onClick={() => setPage(p => p + 1)}>Next</button>
-        </>
-      )}
-    </div>
+    <section>
+      <h1>Students</h1>
+      {loading ? <p>Loading...</p> : error ? <p role="alert">{error}</p> :
+        students.length === 0 ? <p>No students on this page.</p> :
+        <ul>{students.map(s => <li key={s.id}>{s.name}: {s.marks}</li>)}</ul>}
+      <button disabled={loading || !!error || page === 1}
+              onClick={() => setPage(p => p - 1)}>Previous</button>
+      <span> Page {page} </span>
+      <button disabled={loading || !!error || page * 10 >= total}
+              onClick={() => setPage(p => p + 1)}>Next</button>
+    </section>
   );
 }
 ```
 
----
+**Execution flow:** Mount → loading appears → fetch starts → on HTTP 200, parse JSON → verify top-level shape → show list/empty state → click Next → `page` changes → old Effect cleanup aborts old request → new request begins. On 404/500 or network failure, show a controlled error. This example validates only the top-level response shape; a production boundary should validate each record too. Empty page 2 can occur if rows were deleted between requests; a more polished UI could move back to page 1 or previous valid page.
 
-## 3.9 Client-side Routing with react-router-dom
+For local setup, use Node 24, `npm create vite@latest student-ui -- --template react`, `cd student-ui`, `npm install`, and `npm run dev`. Vite's `index.html` is at the project root and React typically mounts via `createRoot` from `react-dom/client`; older `ReactDOM.render` setup is obsolete. Configure a Vite proxy for `/api` to Express port 3000 or serve both behind one origin; otherwise a fetch to the Vite server may return its HTML fallback instead of JSON, causing the shape check to fail. In `src/App.jsx`, import and render `<StudentList />`. A build with `npm run build` is a useful check after installing dependencies. These steps are instructions, not a claim that this environment ran the app.
 
-```bash
-npm install react-router-dom
-```
+### Basic client-side routing
+
+React itself does not prescribe a router. React Router's declarative mode maps a browser path to a component without a full document navigation. Install `react-router` (current declarative documentation), import `BrowserRouter`, `Routes`, `Route`, `Link` and `useParams` from that package. Do not assume the old `react-router-dom` install path is identical across versions.
 
 ```jsx
-// App.js - Route configuration
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import Home from './pages/Home';
-import About from './pages/About';
-import ProductDetail from './pages/ProductDetail';
-import Login from './pages/Login';
-import Dashboard from './pages/Dashboard';
-import NotFound from './pages/NotFound';
+import { BrowserRouter, Link, Route, Routes, useParams } from 'react-router';
+import StudentList from './StudentList';
 
-function App() {
-  const isLoggedIn = true; // From auth context
-  
+function StudentDetail() {
+  const { id } = useParams();
+  return <h1>Student ID: {id}</h1>;
+}
+function NotFound() { return <p>Page not found.</p>; }
+
+export function AppRoutes() {
   return (
     <BrowserRouter>
+      <nav><Link to="/students">Students</Link></nav>
       <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/products/:id" element={<ProductDetail />} />
-        <Route path="/login" element={<Login />} />
-        
-        {/* Protected route */}
-        <Route 
-          path="/dashboard" 
-          element={isLoggedIn ? <Dashboard /> : <Navigate to="/login" />} 
-        />
-        
-        {/* 404 */}
+        <Route path="/students" element={<StudentList />} />
+        <Route path="/students/:id" element={<StudentDetail />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>
@@ -516,87 +243,44 @@ function App() {
 }
 ```
 
-```jsx
-// Navigation
-import { Link, NavLink, useNavigate, useParams, useLocation } from 'react-router-dom';
+`/students/42` renders “Student ID: 42”; `useParams` returns a **string**, so validate/convert before a numeric API lookup. `Link` changes client-side navigation and browser history. A direct refresh of `/students/42` needs server fallback to the app entry document. Client routes do not authorize access to `/api/students/42`; the Express server must enforce any protected operation. The detail component above intentionally isolates routing and does not fetch a record; combine its ID with a guarded fetch Effect as an independent exercise.
 
-function Navbar() {
-  const navigate = useNavigate();
-  
-  return (
-    <nav>
-      <Link to="/">Home</Link>
-      <NavLink to="/about" className={({ isActive }) => isActive ? 'active' : ''}>About</NavLink>
-      <button onClick={() => navigate('/login')}>Login</button>
-      <button onClick={() => navigate(-1)}>Go Back</button>
-    </nav>
-  );
-}
+## Solved problems and examination preparation
 
-// Using route parameters
-function ProductDetail() {
-  const { id } = useParams();  // /products/42 → id = "42"
-  const location = useLocation();
-  const navigate = useNavigate();
-  
-  const [product, setProduct] = useState(null);
-  
-  useEffect(() => {
-    fetch(`/api/products/${id}`)
-      .then(r => r.json())
-      .then(setProduct);
-  }, [id]);
-  
-  return product ? (
-    <div>
-      <h1>{product.name}</h1>
-      <button onClick={() => navigate(-1)}>← Back</button>
-    </div>
-  ) : <p>Loading...</p>;
-}
-```
+**Problem 1:** A list renders `[{id:1,name:'Asha'}, {id:2,name:'Bela'}]` using array index as key. It reorders to Bela, Asha. Why might an editable input show the wrong person's draft? React associates child state by position/index. Stable `id` keys preserve each student's identity across reordering.
 
----
+**Problem 2:** A user selects student 1, then quickly student 2. Request 2 finishes first, request 1 later. Without cleanup, the old response can overwrite the detail for student 2. Abort or ignore the previous request in the Effect cleanup keyed by `id`; only the current request updates state. This is a race, not a rendering bug.
 
-## Key Definitions
+For a 10-hour chapter answer, show a component and JSX, describe trigger → render → commit, explain props and state with one snapshot example, then trace a `useEffect` API request through loading/success/error/cleanup. Include a route with `:id` and a `Link` where asked. Avoid claiming “virtual DOM always makes React faster”; performance depends on work, rendering, DOM and network behavior.
 
-| Term | Definition |
-|------|-----------|
-| ==React== | JavaScript library for building component-based UIs |
-| ==JSX== | JavaScript XML - HTML-like syntax compiled to React.createElement() |
-| ==Component== | Reusable, self-contained UI piece (function returning JSX) |
-| ==Props== | Read-only data passed from parent to child component |
-| ==State== | Mutable data managed within a component using useState |
-| ==Virtual DOM== | Lightweight JS copy of real DOM; React diffs and updates efficiently |
-| ==Reconciliation== | React's process of comparing old/new virtual DOM and updating real DOM |
-| ==Hook== | Function starting with `use` that provides React features to functional components |
-| ==useState== | Hook to add state to functional components |
-| ==useEffect== | Hook to handle side effects (API calls, subscriptions) |
-| ==SPA== | Single-Page Application - one HTML page with dynamic client-side routing |
-| ==react-router-dom== | Library for client-side routing in React apps |
+## Common mistakes and independent practice
 
----
+- Mutating a prop or state array directly bypasses the intended state update model.
+- Calling a Hook in an `if` changes call order between renders.
+- Assuming `setCount` changes the current handler's `count` snapshot leads to stale calculations.
+- `fetch` resolving does not mean HTTP success; check `response.ok`.
+- `useEffect(..., [])` is not a universal “exactly once” guarantee in development Strict Mode.
+- A React Router view check is not server authorization.
+- A key should identify the same item across list reorders.
 
-## Practice Questions
+**Practice:** (1) Predict the result of two `setCount(count + 1)` calls and two updater calls. (2) Write a `StudentCard` and `Result` for three records, then reorder them; choose keys. (3) Extend `StudentDetail` to fetch `/api/students/:id`, with 400/404/network error states and abort cleanup. (4) Draw the render/commit flow after a page change. (5) Explain why a server must handle deep-link refresh and protected API access separately.
 
-> [!question] Short Answer Questions
-> 1. What is React? What are its key features?
-> 2. What is JSX? Write the `React.createElement` equivalent of a JSX expression.
-> 3. List 5 JSX rules with examples.
-> 4. What is the Virtual DOM and how does reconciliation work?
-> 5. Differentiate between props and state with examples.
-> 6. What is `useState`? Write a counter component using it.
-> 7. Explain the `useEffect` hook with the three forms of dependency array.
-> 8. Write a component that fetches a list of users from an API and displays them.
-> 9. What is `react-router-dom`? Explain `BrowserRouter`, `Routes`, `Route`, and `Link`.
-> 10. How do you protect a route in React Router (show only to logged-in users)?
+> [!question]- Check your reasoning
+> (1) From 0, the two snapshot setters produce 1; two functional updaters produce 2. (3) A string route ID needs validation; a 404 must be shown as “not found,” not an endlessly loading screen. (5) Browser routing decides a view, while the server serves the initial document and authorizes data access.
 
----
+## Quick revision and mastery checklist
 
-## Navigation
+Component + props/state → JSX. Render calculates UI; commit updates DOM; browser paints. Keys preserve list identity. Props belong to parent; state is a render snapshot owned by the component. `useState` queues updates; functional updater uses prior queued value. `useEffect` synchronizes with outside systems and cleans up. `fetch` needs status check and stale-response handling. React Router maps URL paths to components; it is separate from API security.
 
-- [[Unit-2|← Unit 2: CRUD & REST API]]
-- [[Syllabus| Syllabus]]
-- [[Unit-4|Unit 4: Forms, Sessions & Cookies →]]
-- [[Important-Questions| Important Questions]]
-- [[Revision| Revision]]
+- [ ] I can explain rendering without the false “always minimal DOM” promise.
+- [ ] I can solve a stale-state and stale-response example.
+- [ ] I can implement loading, empty, error and success as distinct UI states.
+- [ ] I can read a route parameter and explain its type and security limits.
+
+## References and navigation
+
+- SPPU, *T.Y.B.Sc. (Computer Science), NEP CBCS 2026–27*, PDF p. 57.
+- [React render and commit](https://react.dev/learn/render-and-commit), [state snapshots](https://react.dev/learn/state-as-a-snapshot), [Effects](https://react.dev/learn/synchronizing-with-effects), and [useState](https://react.dev/reference/react/useState).
+- [Vite setup](https://vite.dev/guide/) and [React Router declarative installation](https://reactrouter.com/start/declarative/installation).
+
+[[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Unit-2|Previous chapter]] · [[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Unit-4|Next chapter]] · [[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Syllabus|Official syllabus]] · [[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Revision|Revision]]
