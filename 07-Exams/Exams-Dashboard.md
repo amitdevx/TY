@@ -9,7 +9,7 @@ type: dashboard
 # Exams Dashboard
 
 > [!important]
-> SPPU NEP CBCS pattern: Internal Evaluation (IE) carries 15 marks and University Examination (UE) carries 35 marks per theory subject. Total marks per subject = 50.
+> For the Semester VI courses listed below, the official 2026–27 SPPU syllabus gives IE 15 marks and UE 35 marks for each 2-credit theory or practical course. OJT has a separate 30 + 70 scheme. The source does not establish a question-by-question paper pattern here.
 
 ---
 
@@ -23,25 +23,7 @@ type: dashboard
 | ==University Examination (UE)== | 35 | SPPU | End of Semester |
 | **Total** | **50** | | |
 
-### IE Breakup (15 marks)
-
-| Component | Marks |
-|---|---|
-| Mid-Semester Test (MST) | 10 |
-| Assignments / Presentations | 3 |
-| Attendance | 2 |
-| **Total IE** | **15** |
-
-### UE Paper Pattern (35 marks)
-
-| Section | Questions | Marks | Attempt |
-|---|---|---|---|
-| Section A (Short Answer) | 5 questions | 2 marks each = 10 | All compulsory |
-| Section B (Medium Answer) | 4 questions, 2 options each | 5 marks each = 20 | Attempt 1 from each pair |
-| Section C (Long Answer) | 1 question, 2 options | 5 marks | Attempt 1 |
-
-> [!note]
-> The exact paper pattern may vary per subject and year. Always verify with the latest SPPU circular and question paper template.
+The reviewed Semester VI syllabus PDF specifies the component totals, but no universal IE sub-breakup or UE question distribution. Obtain the current college and university instructions before planning answer time by section.
 
 ---
 
@@ -76,30 +58,34 @@ type: dashboard
 
 | Code | Subject | Hours | UE Marks | IE Marks | Total |
 |---|---|---|---|---|---|
-| CS-351-MJ-T | Advanced Java | 4H/week | 35 | 15 | 50 |
-| CS-352-MJ-T | Design Framework | 4H/week | 35 | 15 | 50 |
-| CS-353-MJ-T | Web Technology II | 4H/week | 35 | 15 | 50 |
-| CS-354-MJ-T | Compiler Construction | 4H/week | 35 | 15 | 50 |
-| CS-357-MJ-T | Android Programming | 4H/week | 35 | 15 | 50 |
-| CS-371-VSC-P | Agile Processes (Value Added) | Practical | 25 | - | 25 |
+| CS-351-MJ-T | Advanced Java | 2H/week | 35 | 15 | 50 |
+| CS-352-MJ-T | Design Framework | 2H/week | 35 | 15 | 50 |
+| CS-353-MJ-T | Web Technology II | 2H/week | 35 | 15 | 50 |
+| CS-354-MJ-T | Compiler Construction | 2H/week | 35 | 15 | 50 |
+| CS-357-MJ-T / CS-359-MJ-T / CS-3511-MJ-T | **Choose one:** Android Programming / Software Testing Tools / Internet of Things | 2H/week | 35 | 15 | 50 |
+| CS-371-VSC-P | Agile Process (practical) | 4H/week | 35 | 15 | 50 |
+
+The elective theory course is paired with its corresponding practical course; the alternatives are not all compulsory. See [[02-Semester-VI/Semester-VI-Dashboard|the 22-credit, 550-mark semester scheme]] and the official syllabus PDF p. 9.
 
 ### Semester VI - Exam Resources
 
-| Subject | PYQ | Important Topics |
+| Subject | Practice questions | Syllabus topic map |
 |---|---|---|
-| Advanced Java (CS-351) | [[CS-351-PYQ|PYQ]] | [[CS-351-Important-Topics|Imp. Topics]] |
-| Design Framework (CS-352) | [[CS-352-PYQ|PYQ]] | [[CS-352-Important-Topics|Imp. Topics]] |
-| Web Technology II (CS-353) | [[CS-353-PYQ|PYQ]] | [[CS-353-Important-Topics|Imp. Topics]] |
-| Compiler Construction (CS-354) | [[CS-354-PYQ|PYQ]] | [[CS-354-Important-Topics|Imp. Topics]] |
-| Android Programming (CS-357) | [[CS-357-PYQ|PYQ]] | - |
-| Agile Processes (CS-371) | [[CS-371-PYQ|PYQ]] | - |
+| Advanced Java (CS-351) | [[07-Exams/Semester-VI/CS-351-PYQ|Guide]] | [[07-Exams/Semester-VI/CS-351-Important-Topics|Map]] |
+| Design Framework (CS-352) | [[07-Exams/Semester-VI/CS-352-PYQ|Guide]] | [[07-Exams/Semester-VI/CS-352-Important-Topics|Map]] |
+| Web Technology II (CS-353) | [[07-Exams/Semester-VI/CS-353-PYQ|Guide]] | [[07-Exams/Semester-VI/CS-353-Important-Topics|Map]] |
+| Compiler Construction (CS-354) | [[07-Exams/Semester-VI/CS-354-PYQ|Guide]] | [[07-Exams/Semester-VI/CS-354-Important-Topics|Map]] |
+| Android Programming (CS-357 elective) | [[07-Exams/Semester-VI/CS-357-PYQ|Guide]] | [[02-Semester-VI/CS-357-MJ-T-Android-Programming/Syllabus|Syllabus]] |
+| Software Testing Tools (CS-359 elective) | [[02-Semester-VI/CS-359-MJ-T-Software-Testing-Tools/Important-Questions|Questions]] | [[02-Semester-VI/CS-359-MJ-T-Software-Testing-Tools/Syllabus|Syllabus]] |
+| Internet of Things (CS-3511 elective) | [[02-Semester-VI/CS-3511-MJ-T-Internet-of-Things/Important-Questions|Questions]] | [[02-Semester-VI/CS-3511-MJ-T-Internet-of-Things/Syllabus|Syllabus]] |
+| Agile Process (CS-371 practical) | [[07-Exams/Semester-VI/CS-371-PYQ|Guide]] | [[02-Semester-VI/CS-371-VSC-P-Agile-Processes/Syllabus|Assignments]] |
 
 ---
 
-## Unit-Wise Weightage Guide
+## Legacy Semester V Unit-Wise Weightage Guide
 
 > [!warning]
-> The following weightage is estimated based on PYQ analysis. Always refer to the actual syllabus and previous year question papers for the most accurate distribution.
+> The following older Semester V estimates are unverified and are **not** a Semester VI paper pattern. Do not infer question probabilities from syllabus teaching hours.
 
 ### CS-301 Core Java - Unit Weightage
 
@@ -135,14 +121,10 @@ type: dashboard
 
 ## Exam Strategies
 
-### General Time Management for a 2-Hour UE Paper
+### General Time Management
 
 > [!tip]
-> Allocate time proportionally to marks. For a 35-mark paper in 2 hours:
-> - Section A (10 marks): 25-30 minutes (3 minutes per 2-mark question)
-> - Section B (20 marks): 60-70 minutes (15-18 minutes per 5-mark question)
-> - Section C (5 marks): 20-25 minutes
-> - Buffer / Review: 5-10 minutes
+> First read the actual paper instructions and time limit. Allocate time in proportion to marks, reserve a short review period, and show intermediate steps for programs and calculations. The Semester VI syllabus PDF does not establish the section pattern formerly shown here.
 
 ### Answering Strategy by Question Type
 
@@ -151,7 +133,7 @@ type: dashboard
 | 2-mark (Define / State) | Give formal definition + one key property or example. Aim for 3-4 lines. |
 | 5-mark (Explain / Describe) | Introduction (1-2 lines) + diagram or table + explanation + example. Use headings. |
 | 5-mark (Design / Solve) | Show working step by step. For algorithms, trace with a small example. Write conclusion. |
-| 10-mark (not in current pattern) | Divide into sub-sections. Use numbered points, tables, diagrams. |
+| Longer answer | Divide into sub-sections. Use numbered points, tables, diagrams where they clarify the solution. |
 
 ### Subject-Specific Exam Tips
 

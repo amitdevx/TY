@@ -49,7 +49,7 @@ The table below records the **initial repository state**, before the changes tra
 | CS-371 lab | Three assignment files | pp. 82–84: eight assignments | Complete five remaining assignment guides |
 | Electives | Initially no dedicated CS-359/CS-3510 or CS-3511/CS-3512 notes | pp. 72–80: two alternative pairs | Add accurate elective learning paths; theory drafts now present, practical guides later |
 | OJT | Existing overview and tracker; details require alignment | pp. 85–86: 4–6 weeks, minimum 120–160 hours, 4 credits, assessment and report list | Verify and expand without inventing student work |
-| Exam guidance | “Definitely Going to Come”, “Expected PYQ” and similar claims in exam files | No verified 2026–27 papers supplied | Relabel generated questions and remove certainty claims |
+| Exam guidance | Initially “Definitely Going to Come”, “Expected PYQ” and similar claims in exam files | No verified 2026–27 papers supplied | Replace Semester VI exam pages with honest practice navigation; prior drafts now archived as unverified |
 | Revision and navigation | Semester VI final revision calls CS-352 Computer Networks; some lab overview links target nonexistent generic pages | CS-352 is Design Framework, p. 53 | Reconcile after chapter work; fix broken links |
 
 The PDF itself has inconsistencies: Advanced Java p. 52 omits the number before “Chapter” 5; Design Framework p. 54 repeats `1.2.2`; p. 55 prints `ngGroup`, which needs a terminology note; Android p. 68 prints `4.3.3` under 4.1 and p. 70 says Semester V; Agile p. 83 repeats Assignment 4 tasks and outputs under Assignment 5. Retain the printed wording in syllabus records and explain the inconsistencies beside it.
@@ -66,3 +66,5 @@ All inspected Canvas files parsed as JSON and their `file` targets existed. Elev
 - [ ] Technical documentation and reference links checked.
 - [ ] Code examples executed in matching environments.
 - [ ] Markdown, YAML, wikilinks, Canvas and calculations independently validated after changes.
+
+**Current checkpoint:** The ten Semester VI exam pages now direct readers to official chapter notes and generated practice questions, with no claim of historical-paper status. Their previous contents remain in `08-Resources/CS-*-Previous-*-Unverified.md` with a warning. A targeted validation of 90 Semester VI theory and exam pages found no malformed YAML mappings, unclosed code fences, missing path-qualified wikilink targets or heading anchors, or missing local Markdown targets. This check does not verify short wikilinks, external URLs, Canvas references, code execution or all mathematical claims.
