@@ -105,6 +105,10 @@ A **pass** is a traversal of a source or intermediate representation. A one-pass
 
 The number of passes does not by itself prove code quality or compilation speed. A compiler may use several passes over IR even if it scans source only once. “Cross” describes host versus target, not a particular count of passes.
 
+### 2.4.3 Examples
+
+A compiler running on an x86 laptop that translates a simple language directly into x86 code in one traversal is a one-pass native compiler under the stated design. If it creates IR and revisits the IR for optimization, it is multi-pass even when it read the original source only once. If the resulting code targets ARM while the compiler runs on x86, it is also a cross compiler. Thus pass count and host/target relationship answer separate questions.
+
 ## Solved Examples and Independent Practice
 
 **Worked classification:** A program running on a laptop reads C source, constructs IR, revisits IR for optimization and emits code for an ARM device. It is **cross** because host and target differ, and **multi-pass** because IR is revisited. The classifications do not conflict.

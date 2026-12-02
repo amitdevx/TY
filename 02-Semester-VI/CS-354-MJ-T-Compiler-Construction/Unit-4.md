@@ -51,7 +51,15 @@ Input is a token stream and a grammar. Output is a parse tree or a syntax error;
 
 ### 4.1.2 Types of Parsers
 
-**Top-down** parsing starts at the grammar's start symbol and predicts productions until the leaves match the input. **Bottom-up** parsing starts with input tokens and combines recognized right-hand sides into non-terminals. For `S → a S b | ε`, a top-down parser chooses a rule for `S`; a bottom-up parser recognizes a completed `a S b` handle before reducing it to `S`. Both must obey the same grammar.
+The two broad types differ by the direction in which they construct the derivation. Both must obey the same grammar.
+
+#### 4.1.2.1 Top-Down Parsers
+
+Top-down parsing starts at the grammar's start symbol and predicts productions until the leaves match the input. For `S → a S b | ε`, it chooses a rule for `S`, then checks the predicted terminals. Section 4.2 explains how backtracking or lookahead makes that choice.
+
+#### 4.1.2.2 Bottom-Up Parsers
+
+Bottom-up parsing starts with input tokens and combines recognized right-hand sides into non-terminals. For the same grammar, it recognizes a completed `a S b` handle before reducing it to `S`. Sections 4.6–4.8 show how a stack and parser states choose valid reductions.
 
 ## 4.2 Top-Down Parsers
 
@@ -65,7 +73,9 @@ Backtracking complicates error reporting and can cause excessive repeated work; 
 
 ### 4.2.3 Left Recursion
 
-**Direct** left recursion is visible in `A → A α | β`. A recursive procedure for `A` calls itself before reading a token. When $\beta$ alternatives do not begin with $A$, transform it to `A → β A'` and `A' → α A' | ε`. For example:
+#### 4.2.3.1 Direct Left Recursion
+
+Direct left recursion is visible in `A → A α | β`. A recursive procedure for `A` calls itself before reading a token. When $\beta$ alternatives do not begin with $A$, transform it to `A → β A'` and `A' → α A' | ε`. For example:
 
 ```text
 E  → E + T | T              original
@@ -75,11 +85,23 @@ E' → + T E' | ε
 
 The transformed grammar recognizes a `T` followed by zero or more `+ T` groups. For `id + id`, `E ⇒ T E' ⇒ id E' ⇒ id + T E' ⇒ id + id E' ⇒ id + id`. The language is preserved, but the parse-tree shape changes; a compiler can build a left-associative expression tree while looping over the `+ T` groups.
 
-**Indirect** left recursion crosses non-terminals. For `A → B a | c` and `B → A b | d`, substitute `B` into the first rule: `A → A b a | d a | c`. Now direct elimination gives `A → d a A' | c A'` and `A' → b a A' | ε`. Replace `B → A b | d` using the transformed `A` if a non-left-recursive grammar for the whole system is required. The general algorithm orders non-terminals $A_1,\ldots,A_n$; for each $A_i$, substitute every leading $A_j$ with $j<i$, then remove direct left recursion in $A_i$. Check that every recursive call consumes input before it can recur.
+#### 4.2.3.2 Indirect Left Recursion
+
+Indirect left recursion crosses non-terminals. For `A → B a | c` and `B → A b | d`, substituting `B` into the first rule reveals a direct cycle. The general algorithm orders non-terminals $A_1,\ldots,A_n$; for each $A_i$, substitute every leading $A_j$ with $j<i$, then remove direct left recursion in $A_i$. Check that every recursive call consumes input before it can recur.
+
+#### 4.2.3.3 Examples
+
+Carry out that substitution: `A → A b a | d a | c`. Now eliminate direct recursion: `A → d a A' | c A'` and `A' → b a A' | ε`. Keep `B → A b | d`, with the **transformed** `A`; expanding `B` through `A` begins with `d` or `c`, so the indirect left-recursive cycle is gone. For example, original `A ⇒ B a ⇒ A b a ⇒ c b a`, while transformed `A ⇒ c A' ⇒ c b a A' ⇒ c b a`. The derivation checks that one nontrivial string remains accepted.
 
 ### 4.2.4 Left Factoring
 
-In `S → a b | a c`, the parser sees `a` but cannot choose the branch. Factor the common prefix: `S → a X`, `X → b | c`. It consumes `a` and then makes the decision from the next token. General rule: `A → α β₁ | α β₂` becomes `A → α A'`, `A' → β₁ | β₂`. The transformed grammar still derives exactly `ab` and `ac`. It does not remove ambiguity or left recursion by itself. Practice: factor `S → if E then S else S | if E then S`; note that the dangling-else ambiguity remains and needs a separate rule.
+#### 4.2.4.1 Need for Left Factoring
+
+In `S → a b | a c`, the parser sees `a` but cannot choose the branch with one token of lookahead. Left factoring delays the decision until the differing token is visible. The general rule is `A → α β₁ | α β₂` becomes `A → α A'`, `A' → β₁ | β₂`; it does not remove ambiguity or left recursion by itself.
+
+#### 4.2.4.2 Examples
+
+Factor the shared `a`: `S → a X`, `X → b | c`. For input `ac`, choose `S → a X`, consume `a`, then choose `X → c`; for `ab`, choose `X → b`. Both grammars derive exactly `ab` and `ac`. Practice: factor `S → if E then S else S | if E then S`; the dangling-else ambiguity remains and needs a separate rule.
 
 ## 4.3 Recursive Descent Parsing
 
@@ -139,7 +161,15 @@ $\operatorname{FIRST}(\alpha)$ contains terminals that may begin a string derive
 
 $\operatorname{FOLLOW}(A)$ contains terminals that can immediately follow non-terminal $A$ in some sentential form. Put `$` in FOLLOW of the start symbol. $\varepsilon$ is **never** a FOLLOW member.
 
-### 4.4.3 Rules and Complete Solved Example
+### 4.4.3 Rules
+
+FIRST and FOLLOW are computed as least fixed points: start with known terminals and keep adding consequences of productions until no set changes. Neither rule permits deleting an already established terminal.
+
+**FIRST rule:** Examine a right-hand side left to right. Add FIRST of each symbol except $\varepsilon$; continue only if that symbol is nullable; add $\varepsilon$ only if every symbol is nullable. Repeatedly union the results into the left-hand side until no set changes.
+
+**FOLLOW rule:** For every occurrence $A\to\alpha B\beta$, add FIRST$(\beta)\setminus\{\varepsilon\}$ to FOLLOW$(B)$. If $\beta$ is empty or nullable, add FOLLOW$(A)$ to FOLLOW$(B)$. Repeat to a fixed point.
+
+### 4.4.4 Examples
 
 Use this LL(1) expression grammar (the apostrophe is part of a non-terminal name):
 
@@ -151,11 +181,7 @@ T' → * F T' | ε
 F  → ( E ) | id
 ```
 
-FIRST rule: examine a right-hand side left to right. Add FIRST of each symbol except $\varepsilon$; continue only if that symbol is nullable; add $\varepsilon$ only if every symbol is nullable. Repeatedly union the results into the left-hand side until no set changes.
-
 Start with `F`: FIRST$(F)=\{(,id\}$. Then FIRST$(T')=\{*,\varepsilon\}$ and FIRST$(E')=\{+,\varepsilon\}$. Since `F` is not nullable, FIRST$(T)=\{(,id\}$; since `T` is not nullable, FIRST$(E)=\{(,id\}$. This also checks the sequence rule: FIRST$(T E')$ is FIRST$(T)$, not FIRST$(T)\cup\{+\}$.
-
-FOLLOW rule: for every occurrence $A\to\alpha B\beta$, add FIRST$(\beta)\setminus\{\varepsilon\}$ to FOLLOW$(B)$. If $\beta$ is empty or nullable, add FOLLOW$(A)$ to FOLLOW$(B)$. Repeat to a fixed point.
 
 1. Start: FOLLOW$(E)=\{\$\}$; `F → ( E )` adds `)` to FOLLOW$(E)$, giving `$`, `)`.
 2. `E → T E'`: FOLLOW$(T)$ gets `+` from FIRST$(E')$; since `E'` is nullable it also gets FOLLOW$(E)=\{\$,)\}$. FOLLOW$(E')$ gets FOLLOW$(E)$.
@@ -174,9 +200,13 @@ Check the nullable case separately with `A → B C`, `B → ε | b`, `C → ε |
 
 ## 4.5 Predictive Parser (LL(1) Parser)
 
-### 4.5.1 Definition and 4.5.2 Model
+### 4.5.1 Definition
 
-`LL(1)` means scan input **L**eft to right, construct a **L**eftmost derivation, and choose each production using **1** lookahead token. A table $M[A,a]$ selects a production for non-terminal $A$ and lookahead $a$. The parser has an input buffer ending in `$`, a stack initially `$ E` (top on the right), and the table. Empty cells mean syntax error; two productions in one cell mean an LL(1) conflict.
+`LL(1)` means scan input **L**eft to right, construct a **L**eftmost derivation, and choose each production using **1** lookahead token. A table $M[A,a]$ selects a production for non-terminal $A$ and lookahead $a$.
+
+### 4.5.2 Model
+
+The predictive parser has an input buffer ending in `$`, a stack initially `$ E` (top on the right), and the table. At each step it compares stack top with lookahead. Empty cells mean syntax error; two productions in one cell mean an LL(1) conflict. This separation matters: the table is constructed from the grammar, while the stack represents this particular input's progress.
 
 ### 4.5.3 Table Construction
 
@@ -222,19 +252,53 @@ At `+`, the parser finishes `T'`; at `*`, it stays inside `T'`. That is how the 
 
 ## 4.6 Bottom-Up Parsers
 
-### 4.6.1 Definition and 4.6.2 Example
+### 4.6.1 Definition
 
-A bottom-up parser repeatedly recognizes a **handle**: a substring matching the right-hand side of a production at the correct point in a reverse rightmost derivation. With `S→C C`, `C→c C | d`, the input `c d d` reduces the first `d` to `C`, then `c C` to `C`, the second `d` to `C`, and finally `C C` to `S`. Reducing any matching substring at any time is unsafe; a parser must know which reduction is valid in the current state.
+A bottom-up parser repeatedly recognizes a **handle**: a substring matching the right-hand side of a production at the correct point in a reverse rightmost derivation. Reducing any matching substring at any time is unsafe; a parser must know which reduction is valid in the current state.
+
+### 4.6.2 Examples of Bottom-Up Parser Implementation
+
+With `S→C C`, `C→c C | d`, the input `c d d` reduces the first `d` to `C`, then `c C` to `C`, the second `d` to `C`, and finally `C C` to `S`. Read the complete stack and state traces in 4.7.3 and 4.8.2.1. The grammar is small enough to show every item and table entry, so its reductions can be checked rather than guessed.
 
 ### 4.6.3 Types
 
-Shift-reduce describes the stack operations. LR parsers select them with item states and ACTION/GOTO tables. Operator precedence parsers use relations among terminals. They are related approaches, not three unrelated definitions.
+#### 4.6.3.1 Shift-Reduce Parsing
+
+Shift-reduce describes the stack operations: read a token onto the stack, or replace a valid handle by a non-terminal. Section 4.7 shows the complete trace.
+
+#### 4.6.3.2 LR Parsers (SLR, CLR, LALR)
+
+LR parsers select shifts and reductions with item states and ACTION/GOTO tables. SLR, CLR and LALR differ primarily in how they derive and combine reduction lookaheads; section 4.8 constructs all three for one grammar.
+
+#### 4.6.3.3 Operator Precedence Parsing
+
+Operator precedence parsers use relations among terminals to find handles in a restricted grammar. Section 4.9 explains the relation symbols and their limitations. These three headings identify related bottom-up approaches, not mutually exclusive operations.
 
 ## 4.7 Shift-Reduce Parsing
 
-### 4.7.1 Stack and 4.7.2 Operations
+### 4.7.1 Stack
 
-The stack stores a recognized input prefix, often interleaved with parser states. **Shift** moves one token from input to stack. **Reduce** replaces a handle by its production's left-hand side. **Accept** confirms the start symbol and end marker. **Error** reports no legal action. A shift/reduce conflict means one cell asks for both operations; a reduce/reduce conflict offers two productions. Conflicts require grammar or precedence analysis, not an arbitrary choice.
+The stack stores a recognized input prefix, often interleaved with parser states. In a stateful LR parser it alternates state, grammar symbol, state so a reduction can expose the earlier state for GOTO.
+
+### 4.7.2 Operations
+
+Each input/state combination selects one of four outcomes. A shift/reduce conflict means one ACTION cell asks for both operations; a reduce/reduce conflict offers two productions. Conflicts require grammar or precedence analysis, not an arbitrary choice.
+
+#### 4.7.2.1 Shift
+
+Move the next input token onto the stack and advance the input pointer. In LR parsing, also push the state named by the ACTION entry.
+
+#### 4.7.2.2 Reduce
+
+Replace a valid handle by its production's left-hand side. Pop the right-hand side's grammar symbols and associated states; consult GOTO from the newly exposed state and push the left-hand side with that state.
+
+#### 4.7.2.3 Accept
+
+The augmented start production is complete and the lookahead is end of input. A valid prefix alone cannot be accepted while extra tokens remain.
+
+#### 4.7.2.4 Error
+
+No action is defined for the state and lookahead. Report the unexpected token and location; do not silently discard it in a recognition example.
 
 ### 4.7.3 Complete Stack Trace
 
@@ -273,7 +337,11 @@ Use numbered productions `0: S'→S`, `1: S→C C`, `2: C→c C`, `3: C→d`. Th
 
 For instance, `goto(I0,C)` starts from `S→C·C`; closure adds both `C` productions, giving I2. `goto(I3,c)=I3`: another `c` can begin another nested `C`.
 
-### 4.8.2.1 SLR(1)
+### 4.8.2 Types of LR Parsers
+
+The three methods below use the same shift and GOTO principle but different item/lookahead construction. Build each table from its states and check every ACTION cell for conflicts.
+
+#### 4.8.2.1 SLR(1)
 
 **SLR** uses LR(0) states and FOLLOW sets for reductions. Here FOLLOW$(S)=\{\$\}$ and FOLLOW$(C)=\{c,d,\$\}$: the first `C` may be followed by the second `C` beginning in `c` or `d`, and the second may be followed by end of input. Put a shift for each terminal transition, a GOTO for each non-terminal transition, `accept` for `S'→S·` on `$`, and a completed `A→α·` reduction only in columns from FOLLOW$(A)$.
 
@@ -302,7 +370,7 @@ Full state stack trace, with grammar symbols between states:
 | `0 C 2 C 5` | `$` | r1: GOTO(0,S)=1 → `0 S 1` |
 | `0 S 1` | `$` | accept |
 
-### 4.8.2.2 Canonical LR (CLR/LR(1))
+#### 4.8.2.2 Canonical LR (CLR/LR(1))
 
 An LR(1) item includes a lookahead: `[A→α·β, a]`. When closure encounters `[A→α·Bβ,a]`, it adds `[B→·γ,b]` for every $b\in\operatorname{FIRST}(\beta a)$. The lookahead limits *when a completed item may reduce*. In I0, `[S→·C C,$]` gives lookaheads FIRST(`C $`) = `{c,d}` for the first `C`; after the first `C`, I2's `[S→C·C,$]` gives lookahead `$` for the second `C`.
 
@@ -338,7 +406,7 @@ To construct the CLR ACTION/GOTO table, use the listed transitions for shifts an
 
 Compare state 4 with SLR state 4: CLR does **not** reduce there on `$`; that `d` is the first `C`. State 7 handles the second `C` and reduces on `$`. This precision can remove conflicts that SLR's broader FOLLOW reductions would create in other grammars.
 
-### 4.8.2.3 LALR
+#### 4.8.2.3 LALR
 
 **LALR(1)** starts with CLR states and merges states with identical LR(0) cores, unioning lookaheads. Here merge `(J3,J6)`, `(J4,J7)`, and `(J8,J9)`; J0, J1, J2, J5 remain distinct. The merged transitions are consistent, producing seven states. The merged reduction lookaheads become `{c,d,$}` for `C→d·` and `C→c C·`; the resulting table is the seven-state SLR table above after renumbering. In another grammar, a merge can introduce a reduce/reduce conflict, so conflict checks must be repeated after merging.
 
@@ -360,7 +428,28 @@ An operator precedence parser compares the nearest relevant terminal on its stac
 
 ### 4.9.2 Precedence, Associativity and Example
 
-For arithmetic expressions, suppose `*` binds more tightly than `+`, both are left associative, and `id` is an operand. With input `id + id * id $`, first reduce `id` to an expression; upon seeing `+`, shift it. After the second `id`, the lookahead `*` has higher precedence than the waiting `+`, so shift `*`. Reduce the final `id`, then `id * id` before `id + ...`; the result is `id + (id * id)`. For equal-precedence `+` followed by `+`, left associativity calls for reducing the previous addition before shifting the next. Parentheses override these relations. For exam table construction, derive `<·`, `=·`, `·>` from the **given operator grammar**, not from this informal narrative alone.
+Construct relations from this **unambiguous operator grammar without parentheses**:
+
+```text
+E → E + T | T
+T → T * F | F
+F → id
+```
+
+It has no epsilon production and no adjacent non-terminals on a right-hand side. FIRSTVT($A$) is the set of terminals that can occur first in a string derived from $A$, or just after an initial non-terminal; LASTVT is symmetric at the right edge. From `F→id`, FIRSTVT/ LASTVT$(F)=\{id\}$. `T→T*F` adds `*`, and `T→F` propagates `id`, so both sets for $T$ are $\{*,id\}$. `E→E+T` adds `+`, and `E→T` propagates the $T$ sets, so both sets for $E$ are $\{+,*,id\}$. These are operator-precedence FIRSTVT/LASTVT sets, **not** the ordinary FIRST sets used for LL(1).
+
+For a right-hand side containing terminal $a$ followed by non-terminal $B$, set $a<\!\cdot b$ for each $b\in\operatorname{FIRSTVT}(B)$. For a non-terminal $B$ followed by terminal $a$, set $b\cdot\!>a$ for each $b\in\operatorname{LASTVT}(B)$. Adjacent terminals, or terminals separated by one non-terminal, get $=\!\cdot$. Add the end marker `$` as the boundary: it yields `$ <· FIRSTVT(E)` and `LASTVT(E) ·> $`. The resulting **complete nonempty relation table** is:
+
+| Stack terminal / next input | `id` | `+` | `*` | `$` |
+|---|---|---|---|---|
+| `$` | `<·` | `<·` | `<·` | accept when reduced to start symbol |
+| `id` | — | `·>` | `·>` | `·>` |
+| `+` | `<·` | `·>` | `<·` | `·>` |
+| `*` | `<·` | `·>` | `·>` | `·>` |
+
+For example, `+ <· *` follows from `E→E+T` and `*∈FIRSTVT(T)`; `* ·> +` follows from `E→E+T` and `*∈LASTVT(E)`. `+ ·> +` follows from `+∈LASTVT(E)` and gives left associativity; `* ·> *` follows similarly from `*∈LASTVT(T)`. Blank cells are errors, not arbitrary equalities. The boundary relations `$ <· +` and `$ <· *` arise mechanically from FIRSTVT but do **not** mean a leading operator forms a valid sentence: the grammar's handle check must still reject it.
+
+Trace the decisive comparisons for `id + id * id $`: after reading the first `id`, `id ·> +` triggers reduction of the operand; `+ <· id` shifts the next operand; after it, `id ·> *` reduces that operand, then `+ <· *` shifts multiplication; after the final operand, `* ·> $` reduces multiplication before `+ ·> $` reduces addition. The grammar's unit reductions `id→F→T→E` must be applied only in a valid context; the terminal relation table locates boundaries but does not alone tell us which unit production to select. The resulting grouping is `id + (id * id)`. For equal-precedence `+` followed by `+`, `+ ·> +` reduces the previous addition first. Parentheses would require extending the grammar and table; do not pretend this four-terminal table parses them.
 
 ## Common Mistakes and Misconceptions
 
