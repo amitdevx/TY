@@ -25,7 +25,7 @@ Imagine a student portal with `/me` and `/admin/reports`. If a browser merely se
 
 ## Learning Objectives and Prerequisite Revision
 
-After this chapter, you should explain why salted adaptive hashes protect stored passwords, trace a JWT's generation/validation lifecycle, and implement middleware that returns 401 for missing/invalid credentials and 403 for an authenticated user without the required role. Revise HTTP request headers, Express routing/middleware, asynchronous JavaScript, JSON and server-side validation from [[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Unit-2|Chapter 2]] and [[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Unit-4|Chapter 4]]. The code below uses Node.js 22, Express 5, `bcrypt` 6 and `jsonwebtoken` 9 with CommonJS. It is a self-contained teaching demo; package and runtime execution status is stated below.
+After this chapter, you should explain why salted adaptive hashes protect stored passwords, trace a JWT's generation/validation lifecycle, and implement middleware that returns 401 for missing/invalid credentials and 403 for an authenticated user without the required role. Revise HTTP request headers, Express routing/middleware, asynchronous JavaScript, JSON and server-side validation from [[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Unit-2|Chapter 2]] and [[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Unit-4|Chapter 4]]. The code below uses **Node.js 24**, Express 5, `bcrypt` 6 and `jsonwebtoken` 9 with CommonJS, matching the other Web Technology-II chapters and the runtime checked below.
 
 ## Official Syllabus Checklist
 
@@ -153,11 +153,15 @@ app.use((error, req, res, next) => {
 app.listen(3000, () => console.log('Listening on http://localhost:3000'));
 ```
 
-The execution flow is `register → hash stored → login → compare → sign → Bearer request → verify → role check → route`. Registration returned 201 with `role: "student"`; login returned a token; `/me` with that token returned the subject and role; `/admin/reports` with the same student token returned 403. Missing, altered and expired tokens returned 401. A client-supplied `role: "admin"` at registration still resulted in `student`. The extracted code passed **14 isolated HTTP integration assertions** on 2026-12-01 with Node 24.22.3, Express 5.3.0, bcrypt 6.0.0 and jsonwebtoken 9.0.3. The written Node 22 target and a persistent production database were not tested.
+The execution flow is `register → hash stored → login → compare → sign → Bearer request → verify → role check → route`. Registration returned 201 with `role: "student"`; login returned a token; `/me` with that token returned the subject and role; `/admin/reports` with the same student token returned 403. Missing, altered and expired tokens returned 401. A client-supplied `role: "admin"` at registration still resulted in `student`. The extracted code passed **16 isolated HTTP and claim assertions** on 2026-12-02 with Node 24.22.3, Express 5.3.0, bcrypt 6.0.0 and jsonwebtoken 9.0.3. These included invalid input, bad password, missing/altered/expired token and denied role. A persistent database was not tested. The reproducible fixture is [[11-Tracking/verification/web_auth.cjs|here]].
 
 ### Limits of the teaching example
 
-The in-memory map is not durable or safe for multiple processes. A real service needs a persistent database with a unique email constraint, rate limiting/abuse controls, account-state checks on protected requests, a plan for token revocation and key rotation, and HTTPS. The demo's email check is deliberately minimal. These are implementation requirements for a real system, not extra official 5.1–5.3 syllabus subsections.
+The in-memory map is not durable or safe for multiple processes. There is also a **check-then-insert race** even within one process. Suppose requests A and B register the same email at nearly the same time. A calls `users.has` and sees no account, then yields while `bcrypt.hash` runs. B also sees no account and starts hashing. Both resume and call `users.set`, so **both can return 201**, while the later write replaces the earlier account. An isolated concurrent test reproduced those two 201 responses. The first response's ID and password may no longer identify the stored account. A second `users.has` check after hashing still does not provide a cross-process or database guarantee.
+
+A production PostgreSQL design must enforce uniqueness **at the database write**, for example with a normalized email column declared `email TEXT NOT NULL UNIQUE`. Use a parameterized `INSERT` and catch PostgreSQL SQLSTATE `23505` (`unique_violation`) for that email constraint, returning the registration policy's duplicate-account response (409 in this teaching API). Handle other database errors separately rather than calling every failure a duplicate. The precise response policy should also consider account enumeration risk. This database pattern is illustrative here; it was checked against PostgreSQL documentation but **not run against PostgreSQL**. The in-memory example remains intentionally simple so the bcrypt/JWT/middleware flow is visible.
+
+A real service additionally needs rate limiting and abuse controls, account-state checks on protected requests, a plan for token revocation and key rotation, and HTTPS. The demo's email check is deliberately minimal. These are implementation requirements for a real system, not extra official 5.1–5.3 syllabus subsections.
 
 ## Solved reasoning example
 
@@ -171,6 +175,10 @@ Do not call a password hash encryption, confuse a salt with a secret key, trust 
 2. Explain why two equal passwords can have different stored hashes and still verify correctly.
 3. Predict the responses for missing Bearer header, altered signature, valid student token on `/me`, and valid student token on `/admin/reports`.
 4. Add a server-side account lookup in `requireAuth` so a revoked or deleted user's token is rejected. Explain why reading only a signed role may be stale.
+5. Two users submit the same email while bcrypt hashes asynchronously. Draw the interleaving around `users.has`, `await bcrypt.hash` and `users.set`. Explain why the database must enforce uniqueness.
+
+> [!question]- Check the concurrent-registration problem
+> A checks the map (absent), yields at `await`; B checks the map (absent), yields; A completes and stores its account; B completes and overwrites it. Both handlers may send 201. A normalized `UNIQUE NOT NULL` database column lets at most one insert succeed; handle that constraint's `23505` error as a duplicate while treating unrelated errors separately.
 
 ## Examination Preparation, Quick Revision and Mastery Checklist
 
@@ -186,5 +194,6 @@ For a short answer, distinguish authentication from authorization and explain bc
 - SPPU syllabus PDF p. 57 (official scope).
 - [bcrypt maintainer README](https://github.com/kelektiv/node.bcrypt.js/) (API and 72-byte limit); [OWASP Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) (work factor and password storage guidance).
 - [RFC 7519](https://www.rfc-editor.org/rfc/rfc7519.html) (JWT format); [`jsonwebtoken` maintainer README](https://github.com/auth0/node-jsonwebtoken/blob/master/README.md) (`sign`, `verify` and validation options); [Express middleware guide](https://expressjs.com/en/guide/using-middleware/) (middleware order).
+- [PostgreSQL unique constraints](https://www.postgresql.org/docs/current/ddl-constraints.html#DDL-CONSTRAINTS-UNIQUE) and [SQLSTATE `23505`](https://www.postgresql.org/docs/current/errcodes-appendix.html) (production account uniqueness and duplicate handling).
 
 [[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Unit-4|Previous]] · [[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Revision|Revision]] · [[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Important-Questions|Practice questions]] · [[08-Resources/Web-Technology-II-Forms-and-Deployment-Supplementary|Supplementary forms and deployment]]

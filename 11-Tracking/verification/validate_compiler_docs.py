@@ -1,4 +1,4 @@
-"""Structural checks for the CS-354 Phase II checkpoint.
+"""Structural checks for the Compiler and Web-auth Phase II checkpoint.
 
 Run: python3 11-Tracking/verification/validate_compiler_docs.py
 Requires PyYAML. This does not establish academic correctness.
@@ -10,6 +10,7 @@ import yaml
 
 root = Path(__file__).parents[2]
 notes = sorted((root / '02-Semester-VI/CS-354-MJ-T-Compiler-Construction').glob('Unit-*.md'))
+notes.append(root / '02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Unit-5.md')
 ledger = root / '11-Tracking/Semester-VI-Verification-Ledger.md'
 files = notes + [ledger]
 
@@ -43,7 +44,8 @@ for file in files:
             headings = set(re.findall(r'^#{1,6}\s+(.+?)\s*$', target.read_text(), re.M))
             assert anchor in headings, (file, raw)
 
-rows = [line for line in ledger.read_text().splitlines() if re.match(r'^\| [1-5]\.\d', line)]
+compiler_section = ledger.read_text().split('## Compiler Construction (CS-354-MJ-T)', 1)[1].split('## Web Technology-II', 1)[0]
+rows = [line for line in compiler_section.splitlines() if re.match(r'^\| [1-5]\.\d', line)]
 assert len(rows) == 103, len(rows)
 allowed = {'Reviewed', 'Calculation verified', 'Compiled', 'Build verified',
            'Runtime tested', 'Reference checked', 'Not tested', 'Requires correction'}

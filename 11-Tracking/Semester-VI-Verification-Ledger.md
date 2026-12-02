@@ -122,9 +122,21 @@ Reproduce with `python3 11-Tracking/verification/compiler_parsing.py`, `python3 
 | 5.4.5 Frequency reduction (PDF p. 61) | [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Unit-5#5.4.5 Frequency reduction]] | Read and LLVM documentation cross-check | Loop motion respects zero iterations and effects | Added visible-assignment counterexample and guarded-hoist condition | **Reference checked** | No real optimizer or target-machine performance run |
 | 5.4.6 Strength reduction (PDF p. 61) | [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Unit-5#5.4.6 Strength reduction]] | Integer sequence comparison | base+i*4 equals incremental address sequence | 100, 104, 108 matched for i=0,1,2 | **Calculation verified** | No overflow, pointer or target performance measurement |
 
+## Web Technology-II (CS-353-MJ-T), Chapter 5 checkpoint
+
+Official scope: SPPU PDF p. 57. Fixture: `npm install --prefix /tmp/sem6-auth-phase2 express@5 bcrypt@6 jsonwebtoken@9`, then `node 11-Tracking/verification/web_auth.cjs`. The fixture extracts the note's actual CommonJS server, supplies a random test key and listens on an ephemeral loopback port. It does not use a persistent database.
+
+| Official subsection | File and heading | Method and reference | Expected | Actual | Status | Limitation |
+|---|---|---|---|---|---|---|
+| 5.1 Credential Security | [[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Unit-5#5.1 Credential Security]] | Extracted Express/bcrypt HTTP test; [bcrypt maintainer](https://github.com/kelektiv/node.bcrypt.js/) | Valid password accepted; short and over-72-byte password rejected; bad password denied | Registration 201; invalid lengths 400; bad password 401 under Node 24.22.3/bcrypt 6.0.0 | **Runtime tested** | No password-storage database or cost benchmark |
+| 5.2 Token-Based Authentication | [[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Unit-5#5.2 Token-Based Authentication]] | Extracted HTTP test; [RFC 7519](https://www.rfc-editor.org/rfc/rfc7519.html), [jsonwebtoken maintainer](https://github.com/auth0/node-jsonwebtoken/blob/master/README.md) | Login signs token; missing, altered and expired tokens fail | Valid login and `/me` 200; missing, altered and expired tokens 401 | **Runtime tested** | Revocation, key rotation and persistent account state not implemented |
+| 5.3 Access Control | [[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Unit-5#5.3 Access Control]] | Extracted Express test; [Express middleware guide](https://expressjs.com/en/guide/using-middleware/) | Client cannot assign admin; authenticated student denied admin route | Client role ignored, `student` returned; `/admin/reports` 403; 16 assertions total. Parallel same-email registration returned two 201 responses | **Runtime tested** | Demo has a confirmed check-then-insert race; [PostgreSQL uniqueness and `23505`](https://www.postgresql.org/docs/current/ddl-constraints.html#DDL-CONSTRAINTS-UNIQUE) response described but **not tested** against a database |
+
+The previous Node 22 target statement was changed to Node 24, which matches the other Web Technology-II chapters and the tested runtime. The race is deliberately explained as a limitation of the teaching demo; it is not presented as production-safe registration.
+
 ## Other theory subjects
 
-Independent per-subsection verification for CS-351, CS-352, CS-353 and elective theories CS-357/359/3511 has **not yet been entered** in this ledger. Their Phase I drafts and prior checks are described in [[11-Tracking/Semester-VI-Rebuild-Progress|rebuild progress]]; do not treat those as Phase II acceptance.
+Independent per-subsection verification for CS-351, CS-352, CS-353 Chapters 1–4 and elective theories CS-357/359/3511 has **not yet been entered** in this ledger. Their Phase I drafts and prior checks are described in [[11-Tracking/Semester-VI-Rebuild-Progress|rebuild progress]]; do not treat those as Phase II acceptance.
 
 ## Remaining Compiler checks
 
