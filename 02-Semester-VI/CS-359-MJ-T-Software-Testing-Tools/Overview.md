@@ -33,10 +33,10 @@ Study in official order. Personal difficulty ratings are **estimates**, not univ
 | Chapter | Official hours | Purpose | Difficulty estimate | Teaching note |
 |---|---:|---|---|---|
 | 1. Introduction to Software Testing | 4 | Build vocabulary and separate observation from assumption | 2/5 | [[02-Semester-VI/CS-359-MJ-T-Software-Testing-Tools/Unit-1|Chapter 1]] |
-| 2. Software Testing Life Cycle & Types of Software Testing | 7 | Match techniques and levels to risks | 3/5 | In progress |
-| 3. Introduction to Test case design | 7 | Turn requirements into cases and defect records | 4/5 | In progress |
-| 4. Writing Test Cases and Test Plan | 6 | Prepare and report a coherent test effort | 3/5 | In progress |
-| 5. Software Testing Tools | 6 | Choose and use acceptance, browser and load tools | 4/5 | In progress |
+| 2. Software Testing Life Cycle & Types of Software Testing | 7 | Match techniques and levels to risks | 3/5 | [[02-Semester-VI/CS-359-MJ-T-Software-Testing-Tools/Unit-2|Chapter 2]] |
+| 3. Introduction to Test case design | 7 | Turn requirements into cases and defect records | 4/5 | [[02-Semester-VI/CS-359-MJ-T-Software-Testing-Tools/Unit-3|Chapter 3]] |
+| 4. Writing Test Cases and Test Plan | 6 | Prepare and report a coherent test effort | 3/5 | [[02-Semester-VI/CS-359-MJ-T-Software-Testing-Tools/Unit-4|Chapter 4]] |
+| 5. Software Testing Tools | 6 | Choose and use acceptance, browser and load tools | 4/5 | [[02-Semester-VI/CS-359-MJ-T-Software-Testing-Tools/Unit-5|Chapter 5]] |
 
 After Chapters 1–2, practice deriving cases for a small mark-entry program. Chapters 3–4 then organize those cases into a plan and report. Chapter 5 adds tools only after the expected behavior is clear.
 
@@ -52,12 +52,12 @@ The paired CS-3510-MJ-P practical prescribes six assignments: spreadsheet cases 
 - [ ] Chapter 4 studied and test plan/report prepared
 - [ ] Chapter 5 studied and tool choices justified
 
-Editorial status is tracked separately in [[11-Tracking/Semester-VI-Rebuild-Progress|the rebuild record]]. Do not treat these study boxes as completed automatically.
+Editorial status is tracked separately in [[11-Tracking/Semester-VI-Rebuild-Progress|the rebuild record]]. Do not treat these study boxes as completed automatically. Review with [[02-Semester-VI/CS-359-MJ-T-Software-Testing-Tools/Revision|quick revision]], [[02-Semester-VI/CS-359-MJ-T-Software-Testing-Tools/Important-Questions|practice questions]] and [[02-Semester-VI/CS-359-MJ-T-Software-Testing-Tools/Interview-Prep|supplementary interviews]].
 
 ## References and navigation
 
 - SPPU, *T.Y.B.Sc. (Computer Science)_02072026.pdf*, PDF pp. 72–76.
 - [ISTQB Foundation Level syllabus](https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf) for terminology and process.
-- Official tool documentation will be linked in Chapter 5 as it is built.
+- Official FitNesse, Cucumber, TestComplete, Selenium, JMeter and OpenText documentation is linked in [[02-Semester-VI/CS-359-MJ-T-Software-Testing-Tools/Unit-5#References and navigation|Chapter 5]].
 
 [[02-Semester-VI/Semester-VI-Dashboard|Semester dashboard]] · [[02-Semester-VI/CS-359-MJ-T-Software-Testing-Tools/Syllabus|Syllabus]]

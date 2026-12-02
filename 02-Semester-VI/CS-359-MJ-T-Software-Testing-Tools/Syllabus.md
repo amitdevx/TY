@@ -80,6 +80,8 @@ Source: SPPU, *T.Y.B.Sc. (Computer Science)_02072026.pdf*, PDF pp. 72–74. This
 
 The PDF uses roman numerals and letters for the unnumbered subtopics under 2.3.1; all are preserved here.
 
+[[02-Semester-VI/CS-359-MJ-T-Software-Testing-Tools/Unit-2|Teaching note]].
+
 ## Chapter 3 — Introduction to Test case design (7 hours; PDF p. 73)
 
 - [ ] 3.1 Introduction to Defects
@@ -106,6 +108,8 @@ The PDF uses roman numerals and letters for the unnumbered subtopics under 2.3.1
   - [ ] 3.7.1 simple programs
   - [ ] 3.7.2 programs using loops and control structures
 
+[[02-Semester-VI/CS-359-MJ-T-Software-Testing-Tools/Unit-3|Teaching note]].
+
 ## Chapter 4 — Writing Test Cases and Test Plan (6 hours; PDF pp. 73–74)
 
 - [ ] 4.1 Write Test Plan for given Application with Resources required
@@ -119,6 +123,8 @@ The PDF uses roman numerals and letters for the unnumbered subtopics under 2.3.1
   - [ ] 4.3.2 Test Summary Report
 - [ ] 4.4 Case Study
 
+[[02-Semester-VI/CS-359-MJ-T-Software-Testing-Tools/Unit-4|Teaching note]].
+
 ## Chapter 5 — Software Testing Tools (6 hours; PDF p. 74)
 
 - [ ] 5.1 Software Testing Tools: definition, need, advantages and limitations
@@ -131,6 +137,8 @@ The PDF uses roman numerals and letters for the unnumbered subtopics under 2.3.1
 - [ ] 5.4 Performance Testing Tools
   - [ ] 5.4.1 Apache JMeter
   - [ ] 5.4.2 LoadRunner
+
+[[02-Semester-VI/CS-359-MJ-T-Software-Testing-Tools/Unit-5|Teaching note]].
 
 ## Official reference books (PDF p. 74)
 

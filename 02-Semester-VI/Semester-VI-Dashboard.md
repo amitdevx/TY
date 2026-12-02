@@ -42,6 +42,7 @@ tags: [semester-vi, dashboard, ty-cs]
 - CS-353 Web Technology-II: [[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Syllabus|Syllabus]] | [[02-Semester-VI/CS-353-MJ-T-Web-Technology-II/Revision|Revision]]
 - CS-354 Compiler Const.: [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Syllabus|Syllabus]] | [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Revision|Revision]]
 - CS-357 Android Prog.: [[02-Semester-VI/CS-357-MJ-T-Android-Programming/Syllabus|Syllabus]] | [[02-Semester-VI/CS-357-MJ-T-Android-Programming/Revision|Revision]]
+- CS-359 Software Testing Tools (elective): [[02-Semester-VI/CS-359-MJ-T-Software-Testing-Tools/Syllabus|Syllabus]] | [[02-Semester-VI/CS-359-MJ-T-Software-Testing-Tools/Revision|Revision]]
 - CS-371 Agile Processes: [[02-Semester-VI/CS-371-VSC-P-Agile-Processes/Syllabus|Syllabus]] | [[02-Semester-VI/CS-371-VSC-P-Agile-Processes/Revision|Revision]]
 
 See detailed tracking in the [[11-Tracking/Tracking-Dashboard|Tracking Hub]].
