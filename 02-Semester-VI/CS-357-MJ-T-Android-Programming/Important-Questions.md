@@ -44,7 +44,7 @@ These are **generated practice questions**, not verified previous-year questions
 
 ## Chapter 5 — Components and SQLite
 
-**Difference:** Started service versus broadcast receiver. **Answer:** A started service can remain active until stopped; a receiver is active for its `onReceive` call and should finish quickly. A Service still runs callbacks on the main thread by default. [[02-Semester-VI/CS-357-MJ-T-Android-Programming/Unit-5#5.2 Life Cycle of Android Components Services Broadcast Receiver|5.2]].
+**Difference:** Started service versus broadcast receiver. **Answer:** A started service can remain active until stopped; a receiver is active for its `onReceive` call and should finish quickly. A Service still runs callbacks on the main thread by default. [[02-Semester-VI/CS-357-MJ-T-Android-Programming/Unit-5#5.2 Life Cycle of Android Components: Services, Broadcast Receiver|5.2]].
 
 **Program:** What happens after insert ID 7/name Asha, then repeat ID 7? **Answer:** First insert returns row ID 7; repeating violates the primary key and `insertOrThrow` throws. A subsequent `renameStudent(7, "Asha P.")` affects one row. [[02-Semester-VI/CS-357-MJ-T-Android-Programming/Unit-5#5.3 SQLite Database|5.3]].
 

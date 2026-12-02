@@ -31,6 +31,8 @@ Every 2-credit course is 50 marks (15 internal + 35 university/external). OJT is
 
 ## Confirmed discrepancies
 
+The table below records the **initial repository state**, before the changes tracked in [[11-Tracking/Semester-VI-Rebuild-Progress|the rebuild progress record]]. It remains as audit evidence; a listed problem may already have a draft correction. In particular, CS-359 and CS-3511 now have dedicated theory notes. Their paired practical courses remain for the later assignment phase. Chapter drafts still require the independent checks recorded below.
+
 | Area | Evidence in working tree | Official evidence | Required work |
 |---|---|---|---|
 | Dashboard | States 24 credits and presents Android as if compulsory | Scheme p. 9: 22 credits, one of three elective pairs | Correct scheme, alternatives and OJT link |
@@ -45,7 +47,7 @@ Every 2-credit course is 50 marks (15 internal + 35 university/external). OJT is
 | CS-356 lab | Seven assignment files; overview has literal `\\n` characters | pp. 65–66: eleven assignments, 8–11 absent | Complete assignments and normalize Markdown |
 | CS-358 lab | Five files with mismatched titles and sequence | p. 71: six Java/XML Android assignments | Realign and add missing work |
 | CS-371 lab | Three assignment files | pp. 82–84: eight assignments | Complete five remaining assignment guides |
-| Electives | No dedicated CS-359/CS-3510 or CS-3511/CS-3512 notes | pp. 72–80: two alternative pairs | Add accurate elective learning paths |
+| Electives | Initially no dedicated CS-359/CS-3510 or CS-3511/CS-3512 notes | pp. 72–80: two alternative pairs | Add accurate elective learning paths; theory drafts now present, practical guides later |
 | OJT | Existing overview and tracker; details require alignment | pp. 85–86: 4–6 weeks, minimum 120–160 hours, 4 credits, assessment and report list | Verify and expand without inventing student work |
 | Exam guidance | “Definitely Going to Come”, “Expected PYQ” and similar claims in exam files | No verified 2026–27 papers supplied | Relabel generated questions and remove certainty claims |
 | Revision and navigation | Semester VI final revision calls CS-352 Computer Networks; some lab overview links target nonexistent generic pages | CS-352 is Design Framework, p. 53 | Reconcile after chapter work; fix broken links |

@@ -22,8 +22,8 @@ This is an **editorial** record. It does not indicate that the student has studi
 | 9 | Agile and practical assignments | Agile 4–8 and CS-356 8–11 drafted; other labs pending | Official tasks, deliverables and runtime review |
 | 10 | Elective alternatives | Software Testing Tools and four-chapter IoT theory drafts plus companions present | Independent chapter acceptance, hardware/tool execution and final editorial review |
 | 11 | OJT | Official rubric and report list added | Coordinator interpretation of 120–160-hour printed range |
-| 12 | Revision, questions, dashboards and links | Pending | Cross-file consistency |
-| 13 | Independent validation | Pending | Diff, links, YAML, code and mathematics |
+| 12 | Revision, questions, dashboards and links | Theory companions drafted; five stale heading anchors repaired; Agile exam prediction removed | Full cross-file semantic consistency and practical companions |
+| 13 | Independent validation | Semester VI Markdown structure and local links checked; mathematical and runtime review ongoing | Full compiler derivation review, framework builds and external reference checks |
 
 ## Changed files and checks
 
@@ -45,3 +45,4 @@ Update this table after each subject review. Do not mark a chapter complete base
 | CS-356 practical | Guides 8–11 and lab overview | PDF assignment text/slots; extracted A11 code passed nine local HTTP checks | A8–A10 not executed; existing 1–7 and viva still need review |
 | Agile practical | Overview, lab map, guides 4–8 and syllabus links | PDF confirms eight assignments and A4 one slot; extracted A6 code passed six Python unit tests | Guides 1–3, five supporting theory units, viva and supplementary claims need review |
 | OJT | `OJT-Overview.md`, `Progress-Tracker.md` | PDF pp. 85–86 rubric, eligible organizations and required report contents | Printed “minimum 120–160 hours” needs coordinator interpretation; no placement facts entered |
+| Theory-wide navigation and claims | Compiler `Revision.md` and `Important-Questions.md`; Android `Important-Questions.md`; Agile `Important-Questions.md`; audit and this record | Local validation of all 80 Semester VI Markdown files: YAML mappings, balanced fences, path-qualified wikilink targets and heading anchors, and local Markdown targets; 0 remaining issues in those checks. CS-371 15 + 35 marks confirmed on PDF p. 81 | Short wikilinks, external URLs, Canvas embeds and mathematical/code correctness need separate verification; Agile model answers remain to be written during its practical course phase |

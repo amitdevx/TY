@@ -9,12 +9,12 @@ type: important-questions
 
 # Agile Processes - Important Questions
 
-> [!summary] About
-> Highly probable exam questions for CS-371 (University Exam: 25 Marks). 
+> [!info] Practice questions
+> These questions are generated study prompts, not verified previous-year questions or predictions. The official CS-371 scheme is 15 internal and 35 university marks (SPPU syllabus PDF pp. 81–84). Suggested answer lengths below are study aids, not an official question pattern.
 
 ---
 
-## Short Answer Questions (2-3 Marks)
+## Short Answer Practice Questions
 
 1. State the 4 core values of the Agile Manifesto.
 2. Define 'Increment' in the context of Scrum.
@@ -29,7 +29,7 @@ type: important-questions
 
 ---
 
-## Medium Answer Questions (5 Marks)
+## Medium Answer Practice Questions
 
 11. Explain the differences between traditional Waterfall model and Agile methodology.
 12. Detail the responsibilities of a Scrum Master. How does it differ from a traditional Project Manager?
@@ -41,7 +41,7 @@ type: important-questions
 
 ---
 
-## Long Answer / Scenario Questions (Not typical for 25-mark paper, but good for understanding)
+## Long Answer / Scenario Practice Questions
 
 18. **Scenario:** Your Development Team consistently fails to complete all the items in the Sprint Backlog by the end of the Sprint. 
     - Identify possible reasons for this failure.

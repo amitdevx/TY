@@ -15,7 +15,7 @@ This is a retrieval aid after studying the chapters. SPPU syllabus PDF pp. 58–
 
 ## Chapter 1 — Context-Free Grammars and Languages
 
-A CFG is $G=(V,T,P,S)$: disjoint non-terminals $V$ and terminals $T$, productions $A\to\alpha$, and start symbol $S$. A derivation replaces a non-terminal; **LMD** always replaces the leftmost and **RMD** the rightmost. The parse tree's root is $S$, internal nodes are non-terminals, and leaves yield the input. A grammar is ambiguous if one string has two distinct parse trees (equivalently two LMDs). For `E→E+E|E*E|id`, `id+id*id` can have `*` at the root or `+` at the root. Separate `E`, `T`, `F` levels to enforce `*` before `+`. See [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Unit-1#1.5 Ambiguous Grammar|worked trees]].
+A CFG is $G=(V,T,P,S)$: disjoint non-terminals $V$ and terminals $T$, productions $A\to\alpha$, and start symbol $S$. A derivation replaces a non-terminal; **LMD** always replaces the leftmost and **RMD** the rightmost. The parse tree's root is $S$, internal nodes are non-terminals, and leaves yield the input. A grammar is ambiguous if one string has two distinct parse trees (equivalently two LMDs). For `E→E+E|E*E|id`, `id+id*id` can have `*` at the root or `+` at the root. Separate `E`, `T`, `F` levels to enforce `*` before `+`. See [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Unit-1#1.2 Ambiguous Grammar|worked trees]].
 
 ## Chapter 2 — Introduction to Compiler
 

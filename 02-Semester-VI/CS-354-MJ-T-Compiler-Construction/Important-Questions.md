@@ -15,11 +15,11 @@ These are **generated practice questions**, not verified previous-year questions
 
 ## Chapter 1 — Context-Free Grammars and Languages
 
-**Short definition (suggested 2 marks): Define ambiguity.** A CFG is ambiguous if at least one string in its language has two distinct parse trees. Two distinct leftmost derivations or rightmost derivations for that string give equivalent evidence. See [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Unit-1#1.5 Ambiguous Grammar|Chapter 1]].
+**Short definition (suggested 2 marks): Define ambiguity.** A CFG is ambiguous if at least one string in its language has two distinct parse trees. Two distinct leftmost derivations or rightmost derivations for that string give equivalent evidence. See [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Unit-1#1.2 Ambiguous Grammar|Chapter 1]].
 
-**Diagram and derivation (suggested 5 marks): Show two interpretations of `id+id*id` for `E→E+E|E*E|id`.** First choose `E→E*E` at the root and `E→E+E` on the left, giving `(id+id)*id`. LMD: `E⇒E*E⇒E+E*E⇒id+E*E⇒id+id*E⇒id+id*id`. Second choose `E→E+E` at the root and `E→E*E` on the right, giving `id+(id*id)`. LMD: `E⇒E+E⇒id+E⇒id+E*E⇒id+id*E⇒id+id*id`. Same yield, different root operator: ambiguity proven. See [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Unit-1#1.5 Ambiguous Grammar|both trees]].
+**Diagram and derivation (suggested 5 marks): Show two interpretations of `id+id*id` for `E→E+E|E*E|id`.** First choose `E→E*E` at the root and `E→E+E` on the left, giving `(id+id)*id`. LMD: `E⇒E*E⇒E+E*E⇒id+E*E⇒id+id*E⇒id+id*id`. Second choose `E→E+E` at the root and `E→E*E` on the right, giving `id+(id*id)`. LMD: `E⇒E+E⇒id+E⇒id+E*E⇒id+id*E⇒id+id*id`. Same yield, different root operator: ambiguity proven. See [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Unit-1#1.2 Ambiguous Grammar|both trees]].
 
-**Conceptual explanation (suggested 5 marks): Resolve the expression ambiguity.** Use `E→E+T|T`, `T→T*F|F`, `F→(E)|id`. `T` must finish a multiplication before `E` can combine terms by addition. Left recursion gives left associativity for the repeated `+` and `*` at their own levels. This grammar derives `id+(id*id)`, not `(id+id)*id` without parentheses. See [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Unit-1#1.6 Resolving Ambiguity|Chapter 1]].
+**Conceptual explanation (suggested 5 marks): Resolve the expression ambiguity.** Use `E→E+T|T`, `T→T*F|F`, `F→(E)|id`. `T` must finish a multiplication before `E` can combine terms by addition. Left recursion gives left associativity for the repeated `+` and `*` at their own levels. This grammar derives `id+(id*id)`, not `(id+id)*id` without parentheses. See [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Unit-1#1.2 Ambiguous Grammar|Chapter 1]].
 
 ## Chapter 2 — Introduction to Compiler
 
