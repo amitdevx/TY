@@ -26,7 +26,7 @@ tags: [semester-vi, dashboard, ty-cs]
 |---|---|---|
 | CS-357-MJ-T Android Programming | CS-358-MJ-P | [[02-Semester-VI/CS-357-MJ-T-Android-Programming/Overview|Theory]] · [[04-Labs/Semester-VI/CS-358-MJ-P/Lab-Overview|Lab]] |
 | CS-359-MJ-T Software Testing Tools | CS-3510-MJ-P | [[02-Semester-VI/CS-359-MJ-T-Software-Testing-Tools/Overview|Theory (in progress)]] · Practical guides pending |
-| CS-3511-MJ-T Internet of Things | CS-3512-MJ-P | Dedicated notes pending |
+| CS-3511-MJ-T Internet of Things | CS-3512-MJ-P | [[02-Semester-VI/CS-3511-MJ-T-Internet-of-Things/Overview|Theory (in progress)]] · Practical guides pending |
 
 ## VSC and OJT (6 credits, 150 marks)
 
@@ -43,6 +43,7 @@ tags: [semester-vi, dashboard, ty-cs]
 - CS-354 Compiler Const.: [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Syllabus|Syllabus]] | [[02-Semester-VI/CS-354-MJ-T-Compiler-Construction/Revision|Revision]]
 - CS-357 Android Prog.: [[02-Semester-VI/CS-357-MJ-T-Android-Programming/Syllabus|Syllabus]] | [[02-Semester-VI/CS-357-MJ-T-Android-Programming/Revision|Revision]]
 - CS-359 Software Testing Tools (elective): [[02-Semester-VI/CS-359-MJ-T-Software-Testing-Tools/Syllabus|Syllabus]] | [[02-Semester-VI/CS-359-MJ-T-Software-Testing-Tools/Revision|Revision]]
+- CS-3511 Internet of Things (elective): [[02-Semester-VI/CS-3511-MJ-T-Internet-of-Things/Syllabus|Syllabus]] | [[02-Semester-VI/CS-3511-MJ-T-Internet-of-Things/Revision|Revision]]
 - CS-371 Agile Processes: [[02-Semester-VI/CS-371-VSC-P-Agile-Processes/Syllabus|Syllabus]] | [[02-Semester-VI/CS-371-VSC-P-Agile-Processes/Revision|Revision]]
 
 See detailed tracking in the [[11-Tracking/Tracking-Dashboard|Tracking Hub]].
