@@ -25,7 +25,7 @@ tags: [semester-vi, dashboard, ty-cs]
 | Theory (2 credits, 50 marks) | Linked practical (2 credits, 50 marks) | Notes |
 |---|---|---|
 | CS-357-MJ-T Android Programming | CS-358-MJ-P | [[02-Semester-VI/CS-357-MJ-T-Android-Programming/Overview|Theory]] · [[04-Labs/Semester-VI/CS-358-MJ-P/Lab-Overview|Lab]] |
-| CS-359-MJ-T Software Testing Tools | CS-3510-MJ-P | Dedicated notes pending |
+| CS-359-MJ-T Software Testing Tools | CS-3510-MJ-P | [[02-Semester-VI/CS-359-MJ-T-Software-Testing-Tools/Overview|Theory (in progress)]] · Practical guides pending |
 | CS-3511-MJ-T Internet of Things | CS-3512-MJ-P | Dedicated notes pending |
 
 ## VSC and OJT (6 credits, 150 marks)

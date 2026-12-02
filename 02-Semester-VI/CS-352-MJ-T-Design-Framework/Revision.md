@@ -1,105 +1,46 @@
 ---
-title: "CS-352 Design Framework (Angular) Revision"
-tags: [cs-352, angular, frontend, framework, semester-vi, revision]
-subject_code: CS-352-MJ-T
+title: "Design Framework — quick revision"
+subject: "Design Framework"
+subject_code: "CS-352-MJ-T"
+semester: VI
 type: revision
+content_status: in-progress
+study_status: not-started
+tags: [semester-vi, angular, revision]
 ---
 
-[[00-Dashboard/Home|Home]] | [[02-Semester-VI/Semester-VI-Dashboard|Semester VI]] | [[Overview]] | [[Syllabus]] | [[Unit-1]] | [[Unit-2]] | [[Unit-3]] | [[Unit-4]] | [[Unit-5]] | [[Important-Questions|Imp. Qs]] | [[Revision]] | [[Interview-Prep]]
+# Design Framework — quick revision
 
-# Design Framework (Angular) - Quick Revision Summary
+This page recalls material taught in [[02-Semester-VI/CS-352-MJ-T-Design-Framework/Syllabus|the official syllabus]] and the five chapter notes. It is for review after studying the explanations; no question here is certified as a previous-year question.
 
-> [!tip] How to use this guide
-> Review this page for a rapid recall of all Angular concepts. Focus heavily on Data Binding, Decorators, and Services for exams.
+## Chapter 1 — Introduction to Angular
 
----
+Angular builds a single-page application from components, templates, services and a router. A browser initially loads the application; later client-side navigation changes the view without requesting a new full HTML page. The server still supplies data and must authorize requests. AngularJS 1.x uses controllers and scopes; modern Angular uses components and TypeScript. TypeScript types help check code before execution but disappear from emitted JavaScript. A class describes behavior, an interface describes a type contract, a module exports/imports code, and a decorator supplies Angular metadata. Revisit [[02-Semester-VI/CS-352-MJ-T-Design-Framework/Unit-1|Chapter 1]].
 
-## 1. Angular Architecture & Basics
+## Chapter 2 — Components and Data Bindings
 
-- **Angular vs AngularJS:** Angular is a complete rewrite using TypeScript, component-based, faster, and mobile-oriented. AngularJS is JavaScript-based and uses scope/controllers.
-- **TypeScript:** A superset of JavaScript that adds static typing and OOP features. Transpiles to standard JS.
-- **Core Building Blocks:** Modules, Components, Templates, Metadata, Data Binding, Directives, Services, Dependency Injection.
+A component has a class, template and metadata. Data flows into a child through an input; events flow outward through an output or callback. Interpolation `{{ expression }}` and property binding `[disabled]="condition"` carry component data to the view; event binding `(click)="save()"` carries user action to the class. `[(ngModel)]` combines input and output conventions for two-way form binding and requires `FormsModule`. `ngOnChanges` responds to changed inputs, `ngOnInit` runs once after initial input setup, and `ngOnDestroy` releases resources. In new templates `@if` and `@for` are available; `*ngIf` and `*ngFor` are the traditional structural directives in the syllabus. Pipes format displayed values; they do not persist changed source data. Revisit [[02-Semester-VI/CS-352-MJ-T-Design-Framework/Unit-2|Chapter 2]].
 
-### Important CLI Commands
-| Command | Purpose |
-|---|---|
-| `ng new <app-name>` | Create a new Angular workspace/app |
-| `ng serve --open` | Build and serve the app locally, open browser |
-| `ng generate component <name>` | Generate a new component (`ng g c <name>`) |
-| `ng generate service <name>` | Generate a new service (`ng g s <name>`) |
+## Chapter 3 — Angular Routing
 
----
+A route maps a URL path to a component or lazy-loaded feature. `router-outlet` displays the selected view, while `routerLink` navigates. A parameter such as `:id` is read from the activated route. Put the empty/default route before a wildcard `**` route and use an explicit 404 component. Child routes render in a child outlet. `CanActivate` and `CanDeactivate` affect navigation, but the backend must enforce authorization. Lazy loading defers a feature until requested; preloading fetches selected lazy routes after initial navigation. `PreloadAllModules` and custom preloading policies are distinct. The official `RouterModule`/lazy NgModule language describes traditional apps; the current standalone style uses `provideRouter` and lazy route/component functions. Revisit [[02-Semester-VI/CS-352-MJ-T-Design-Framework/Unit-3|Chapter 3]].
 
-## 2. Components and Data Binding
+## Chapter 4 — Services and Dependency Injection
 
-A component controls a patch of screen (a view). It consists of:
-1. A TypeScript class (logic)
-2. An HTML template (view)
-3. A CSS file (styles)
+A service centralizes shared behavior such as HTTP calls. The injector creates or supplies a dependency when a component or another service requests it. `providedIn: 'root'` provides one application-level instance in the root injector; a component-level provider creates an instance in that component's injector subtree. `InjectionToken` identifies dependencies that have no class token, such as configuration. `HttpClient` returns an Observable; an HTTP request is sent when subscribed to (directly or through an Angular facility such as the async pipe). In standalone setup, `provideHttpClient()` registers HTTP support; `HttpClientModule` belongs to older NgModule examples. Revisit [[02-Semester-VI/CS-352-MJ-T-Design-Framework/Unit-4|Chapter 4]].
 
-### Data Binding Types
+## Chapter 5 — Forms and Validation
 
-| Type | Syntax | Direction | Description |
-|---|---|---|---|
-| **Interpolation** | `{{ value }}` | Component $\rightarrow$ DOM | Evaluates expression and embeds in HTML |
-| **Property Binding** | `[property]="value"` | Component $\rightarrow$ DOM | Sets an element property to a component value |
-| **Event Binding** | `(event)="handler()"` | DOM $\rightarrow$ Component | Listens for DOM events and calls component method |
-| **Two-Way Binding** | `[(ngModel)]="value"` | Component $\leftrightarrow$ DOM | Keeps property and input field in sync |
+A template-driven form builds its model through directives such as `ngModel` and `ngModelGroup`; a reactive form declares `FormGroup` and `FormControl` in TypeScript. Both expose state such as valid, invalid, touched and dirty. Built-in validators include required, email and minimum length; a custom validator returns `null` when valid or an error object when invalid. Dynamic reactive forms add or remove controls from the model as requirements change. Show a message after interaction or submission and for the specific error key, such as `required`; server validation is still necessary. The PDF prints `ngGroup`; Angular's actual template-driven grouping directive is `ngModelGroup`. Revisit [[02-Semester-VI/CS-352-MJ-T-Design-Framework/Unit-5|Chapter 5]].
 
-*(Note: Two-way binding requires importing `FormsModule`).*
+## Rapid recall and common mistakes
 
----
+1. Trace click → handler → state update → Angular render → DOM change.
+2. Explain why a route guard cannot secure an API.
+3. Explain why adding a reactive control only to HTML does not update the form model.
+4. Compare root and component provider scope.
+5. Name the actual grouping directive when the printed syllabus says `ngGroup`.
 
-## 3. Directives
+Avoid treating AngularJS and Angular as interchangeable, importing only `RouterModule` in a standalone example, assuming every Observable emits repeatedly, or using a browser validator as the sole security check.
 
-Directives are classes that add new behavior to the elements in the template.
-
-- **Component Directives:** Directives with a template.
-- **Structural Directives:** Change the DOM layout by adding/removing elements. Prefix with `*`.
-  - `*ngIf`: Conditionally includes a template.
-  - `*ngFor`: Repeats a node for each item in a list.
-  - `*ngSwitch`: Conditionally switches between multiple templates.
-- **Attribute Directives:** Change the appearance or behavior of an element.
-  - `ngClass`: Adds/removes CSS classes dynamically.
-  - `ngStyle`: Adds/removes inline styles dynamically.
-
----
-
-## 4. Routing and Navigation
-
-Enables navigation from one view to the next as users perform application tasks.
-- **RouterModule:** Module that provides routing services.
-- **Routes Array:** Maps URL paths to components.
-  `{ path: 'home', component: HomeComponent }`
-- **RouterOutlet:** Directive (`<router-outlet>`) acting as a placeholder where router inserts components.
-- **RouterLink:** Directive used to bind clickable HTML elements to a route.
-  `<a routerLink="/home">Home</a>`
-
----
-
-## 5. Services and Dependency Injection (DI)
-
-- **Service:** A broad category encompassing any value, function, or feature that an app needs (e.g., fetching data, logging). Keeps components lean.
-- **Dependency Injection (DI):** A design pattern where a class receives its dependencies from external sources rather than creating them itself.
-- **`@Injectable()`:** Decorator marking a class as participating in the DI system. The `providedIn: 'root'` option creates a single, shared instance (singleton).
-
-### HttpClient and Observables
-- `HttpClientModule` is used to make HTTP requests (GET, POST, PUT, DELETE).
-- Returns **Observables** (from RxJS library) instead of Promises.
-- Observables emit multiple values over time. Must `.subscribe()` to them to execute the request.
-
----
-
-## 6. Forms
-
-| Feature | Template-Driven Forms | Reactive Forms |
-|---|---|---|
-| **Setup** | Import `FormsModule` | Import `ReactiveFormsModule` |
-| **Logic Location** | HTML Template | Component Class |
-| **Form Model** | Created automatically by Angular | Created explicitly in code (`FormGroup`, `FormControl`) |
-| **Use Case** | Simple forms | Complex forms, dynamic validation |
-| **Validation** | HTML5 attributes (`required`, `minlength`) | Custom Validator functions in class |
-
----
-
-[[02-Semester-VI/CS-352-MJ-T-Design-Framework/Important-Questions|Important Questions]] | [[02-Semester-VI/CS-352-MJ-T-Design-Framework/Unit-1|Unit 1]]
+[[02-Semester-VI/CS-352-MJ-T-Design-Framework/Overview|Overview]] · [[02-Semester-VI/CS-352-MJ-T-Design-Framework/Important-Questions|Practice questions]]
